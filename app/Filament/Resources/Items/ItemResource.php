@@ -52,7 +52,7 @@ class ItemResource extends Resource
 
     public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
     {
-        return ['Kode' => $record->code, 'Jenis' => $record->type];
+        return ['Kode' => $record->code, 'Kategori' => $record->type];
     }
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
@@ -82,7 +82,7 @@ class ItemResource extends Resource
                 TextInput::make('code')->label('Kode')->required()->maxLength(40)->unique(ignoreRecord: true)
                     ->placeholder('BB-SABUT')->helperText('Kode unik, boleh SKU pemasok atau kode sendiri.'),
                 TextInput::make('name')->label('Nama barang')->required()->maxLength(255)->columnSpan(2),
-                Select::make('type')->label('Jenis')->options(Item::JENIS)->required()->native(false)->live()
+                Select::make('type')->label('Kategori')->options(Item::JENIS)->required()->native(false)->live()
                     ->helperText(fn (Get $get) => Item::KETERANGAN_JENIS[$get('type')] ?? 'Bahan baku dan komponen menjadi dasar resep produksi.'),
                 Select::make('procurement')->label('Cara pengadaan')->options(Item::PENGADAAN)->default('Beli')->required()->native(false)->live(),
                 TextInput::make('unit')->label('Satuan dasar stok')->required()->maxLength(20)->default('pcs')
@@ -149,7 +149,9 @@ class ItemResource extends Resource
             ->defaultSort('code')
             ->columns([
                 TextColumn::make('code')->label('Kode')->searchable()->sortable()->weight('bold')->size('sm'),
-                TextColumn::make('name')->label('Barang')->searchable()->sortable()->wrap()->description(fn (Item $r) => $r->type),
+                TextColumn::make('name')->label('Barang')->searchable()->sortable()->wrap(),
+                TextColumn::make('type')->label('Kategori')->badge()->sortable()
+                    ->color(fn (?string $state) => match ($state) { 'Bahan baku' => 'warning', 'Komponen' => 'info', 'Produk' => 'success', default => 'gray' }),
                 TextColumn::make('total_qty')->label('Stok')->default(0)->sortable()->alignEnd()
                     ->formatStateUsing(fn ($state, Item $r) => Item::angka($state ?? 0).' '.$r->unit)
                     ->color(fn (Item $r) => match ($r->keadaan()) { 'Habis' => 'danger', 'Menipis' => 'warning', default => null })
@@ -163,7 +165,7 @@ class ItemResource extends Resource
                 TextColumn::make('supplier.name')->label('Pemasok')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('type')->label('Jenis')->options(Item::JENIS),
+                SelectFilter::make('type')->label('Kategori')->options(Item::JENIS),
                 SelectFilter::make('procurement')->label('Pengadaan')->options(Item::PENGADAAN),
                 Filter::make('menipis')->label('Stok menipis atau habis')->query(fn (Builder $query) => $query
                     ->whereRaw('COALESCE((select sum(qty) from stock_levels where stock_levels.item_id = items.id), 0) <= items.min_stock')),
