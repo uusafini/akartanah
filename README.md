@@ -288,3 +288,7 @@ Hasil pencarian tujuan di-cache 7 hari dan tarif 6 jam agar hemat kuota.
 - Menu: 6 grup (Gudang = persediaan, pembelian, produksi). Lencana hanya untuk yang perlu tindakan. Pencarian global: produk, pesanan, pelanggan, artikel, barang.
 - Formulir Produk, Artikel, Kabar, Pembelian memakai tab; tombol Simpan menempel di bawah; peringatan bila meninggalkan halaman dengan perubahan belum disimpan.
 - Kode produk lama dari data awal dirapikan otomatis (`App\Support\KodeProduk`), termasuk tautan produk terkait di artikel.
+
+## Medsos
+
+Pengaturan › **Medsos** menyimpan akun media sosial perusahaan (tabel `social_accounts`): platform, username, tautan, nama tampilan, keterangan internal, aktif, tampil di website, urutan. Tautan terisi otomatis dari username untuk platform yang dikenal. Untuk website tersedia `SocialAccount::untukSitus()` (hanya akun aktif dan "tampil di website", di-cache 10 menit).
