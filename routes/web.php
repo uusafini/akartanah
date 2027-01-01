@@ -35,5 +35,6 @@ Route::controller(\App\Http\Controllers\KeranjangController::class)->group(funct
 });
 
 // Lembar kerja produksi siap cetak (untuk tim di area produksi)
+Route::get('/admin/keuangan/bukti/{transaksi}', \App\Http\Controllers\BuktiKasController::class)->name('admin.keuangan.bukti');
 Route::get('/admin/produksi/{production}/lembar-kerja', \App\Http\Controllers\LembarKerjaController::class)
     ->name('admin.produksi.lembar-kerja');

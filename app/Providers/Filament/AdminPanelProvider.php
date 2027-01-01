@@ -59,6 +59,7 @@ class AdminPanelProvider extends PanelProvider
                 \Filament\Navigation\NavigationGroup::make('Gudang')->icon(\Filament\Support\Icons\Heroicon::OutlinedArchiveBox),
                 \Filament\Navigation\NavigationGroup::make('Produksi')->icon(\Filament\Support\Icons\Heroicon::OutlinedWrenchScrewdriver),
                 \Filament\Navigation\NavigationGroup::make('Pembibitan')->icon('at-bibit'),
+                \Filament\Navigation\NavigationGroup::make('Keuangan')->icon(\Filament\Support\Icons\Heroicon::OutlinedBanknotes),
                 \Filament\Navigation\NavigationGroup::make('Konten')->icon(\Filament\Support\Icons\Heroicon::OutlinedNewspaper),
                 \Filament\Navigation\NavigationGroup::make('Chat & AI')->icon(\Filament\Support\Icons\Heroicon::OutlinedChatBubbleLeftRight),
                 \Filament\Navigation\NavigationGroup::make('Pengaturan')->icon(\Filament\Support\Icons\Heroicon::OutlinedCog6Tooth),

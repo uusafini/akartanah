@@ -308,7 +308,12 @@ class PurchaseResource extends Resource
             ->schema(fn (Purchase $record) => [
                 DatePicker::make('paid_on')->label('Tanggal bayar')->default(today())->required()->native(false)->maxDate(today()),
                 TextInput::make('amount')->label('Jumlah (Rp)')->numeric()->required()->gt(0)->maxValue($record->sisaBayar())->default($record->sisaBayar()),
-                Select::make('method')->label('Cara bayar')->options(Purchase::CARA_BAYAR)->default('Transfer')->required()->native(false),
+                Select::make('method')->label('Cara bayar')->options(Purchase::CARA_BAYAR)->default('Transfer')->required()->native(false)->live()
+                    ->afterStateUpdated(fn ($state, \Filament\Schemas\Components\Utilities\Set $set) => $set('cash_account_id', $state === 'Tunai' ? \App\Support\Pembukuan::akunTunai() : \App\Support\Pembukuan::akunTransfer())),
+                Select::make('cash_account_id')->label('Dibayar dari')->required()->native(false)
+                    ->options(fn () => \App\Models\Account::query()->kas()->pluck('name', 'id'))
+                    ->default(fn () => \App\Support\Pembukuan::akunTransfer())
+                    ->helperText('Kas atau rekening yang dipakai membayar. Tercatat otomatis di Keuangan.'),
                 FileUpload::make('proof_file')->label('Bukti bayar')->image()->disk('local')->directory('bukti-bayar-pembelian')->visibility('private')->maxSize(5120),
                 TextInput::make('note')->label('Catatan')->maxLength(255),
             ])

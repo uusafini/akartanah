@@ -22,6 +22,7 @@ class Izin
         'pembelian' => ['lihat', 'ubah'],
         'produksi' => ['lihat', 'ubah'],
         'pembibitan' => ['lihat', 'ubah'],
+        'keuangan' => ['lihat', 'ubah'],
         'chat' => ['lihat', 'ubah'],
         'pengguna' => ['lihat', 'ubah'],
         'pengaturan' => ['lihat', 'ubah'],
@@ -29,7 +30,7 @@ class Izin
 
     public const PERAN = [
         'Superadmin' => '*',
-        'Owner' => ['ringkasan.lihat', 'promo.lihat', 'pembelian.lihat', 'produksi.lihat', 'pembibitan.lihat', 'pesanan.lihat', 'pelanggan.lihat', 'produk.lihat', 'stok.lihat', 'batch.lihat', 'artikel.lihat', 'kabar.lihat', 'website.lihat', 'chat.lihat', 'pengaturan.lihat'],
+        'Owner' => ['ringkasan.lihat', 'promo.lihat', 'pembelian.lihat', 'produksi.lihat', 'pembibitan.lihat', 'pesanan.lihat', 'pelanggan.lihat', 'produk.lihat', 'stok.lihat', 'batch.lihat', 'artikel.lihat', 'kabar.lihat', 'website.lihat', 'chat.lihat', 'pengaturan.lihat', 'keuangan.lihat', 'keuangan.ubah'],
         'Admin' => ['pembelian.lihat', 'pembelian.ubah', 'produksi.lihat', 'pembibitan.lihat', 'pembibitan.ubah', 'pesanan.lihat', 'pesanan.ubah', 'pelanggan.lihat', 'pelanggan.ubah', 'produk.lihat', 'produk.ubah', 'stok.lihat', 'stok.ubah', 'batch.lihat', 'batch.ubah', 'artikel.lihat', 'artikel.tulis', 'artikel.terbit', 'kabar.lihat', 'kabar.tulis', 'kabar.terbit', 'chat.lihat'],
         'Admin Online' => ['pesanan.lihat', 'pesanan.ubah', 'pelanggan.lihat', 'pelanggan.ubah', 'produk.lihat', 'stok.lihat', 'chat.lihat', 'chat.ubah', 'kabar.lihat'],
         'Tim Konten' => ['produk.lihat', 'artikel.lihat', 'artikel.tulis', 'kabar.lihat', 'kabar.tulis'],

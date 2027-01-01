@@ -127,6 +127,7 @@ class Purchase extends Model
         $diterima = $baris->sum(fn ($b) => (float) $b->received_qty);
         $semua = $baris->every(fn ($b) => (float) $b->received_qty >= (float) $b->qty);
         $this->forceFill(['receive_status' => $diterima <= 0 ? 'Belum diterima' : ($semua ? 'Diterima' : 'Sebagian')])->saveQuietly();
+        \App\Support\Pembukuan::aman(fn () => \App\Support\Pembukuan::penyesuaianBeli($this));
     }
 
     public function segarkanStatusBayar(): void

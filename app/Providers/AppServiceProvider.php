@@ -23,6 +23,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Keuangan: jurnal otomatis dari transaksi operasional (galat dicatat di log, tidak menggagalkan transaksi)
+        $P = \App\Support\Pembukuan::class;
+        \App\Models\StockMovement::created(fn ($m) => $P::aman(fn () => $P::mutasiStok($m)));
+        \App\Models\StockMovement::deleted(fn ($m) => $P::aman(fn () => $P::hapus('stok:'.$m->id)));
+        \App\Models\Order::saved(fn ($o) => $P::aman(fn () => $P::pesanan($o)));
+        \App\Models\Order::deleted(fn ($o) => $P::aman(fn () => $P::pesanan($o)));
+        \App\Models\PurchasePayment::saved(fn ($p) => $P::aman(fn () => $P::pembayaranBeli($p)));
+        \App\Models\PurchasePayment::deleted(fn ($p) => $P::aman(fn () => $P::hapus('bayarbeli:'.$p->id)));
+        \App\Models\Purchase::saved(fn ($b) => $P::aman(fn () => $P::penyesuaianBeli($b)));
+        \App\Models\FixedAsset::saved(fn ($a) => $P::aman(fn () => $P::aset($a)));
+        \App\Models\FixedAsset::deleted(fn ($a) => $P::aman(fn () => \App\Models\Journal::query()->where('source_key', 'like', 'aset:'.$a->id.':%')->orWhere('source_key', 'like', 'susut:'.$a->id.':%')->get()->each->delete()));
+        \App\Models\CashTransaction::deleted(fn ($t) => $P::aman(fn () => $P::hapus('kas:'.$t->id)));
+
         // Superadmin boleh semua; peran lain mengikuti izin di database.
         Gate::before(fn ($user) => $user->hasRole('Superadmin') ? true : null);
 
