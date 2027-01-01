@@ -2,40 +2,91 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Articles\ArticleResource;
+use App\Filament\Resources\KbItems\KbItemResource;
+use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Testimonials\TestimonialResource;
 use App\Models\Article;
 use App\Models\KbItem;
+use App\Models\News;
 use App\Models\Order;
+use App\Models\Persona;
 use App\Models\Product;
+use App\Models\StockLevel;
 use App\Models\Testimonial;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
+use Illuminate\Support\Carbon;
 
-class RingkasanWidget extends StatsOverviewWidget
+/**
+ * Ringkasan dashboard, mengikuti tata letak prototipe:
+ * strip chat, empat kartu angka, grafik 12 bulan, dan panel "Perlu perhatian".
+ */
+class RingkasanWidget extends Widget
 {
+    protected string $view = 'filament.widgets.ringkasan';
+
     protected static ?int $sort = 1;
+
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {
         return (bool) auth()->user()?->can('ringkasan.lihat');
     }
 
-    protected function getStats(): array
+    protected function getViewData(): array
     {
-        $rp = fn (int $n) => 'Rp '.number_format($n, 0, ',', '.');
-        $bulanIni = Order::query()->whereNotIn('status', ['Dibatalkan', 'Menunggu bayar'])
-            ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year);
+        $user = auth()->user();
+        $lunas = fn () => Order::query()->whereNotIn('status', ['Dibatalkan', 'Menunggu bayar']);
+        $bulan = fn (Carbon $t) => $lunas()->whereBetween('created_at', [$t->copy()->startOfMonth(), $t->copy()->endOfMonth()]);
+
+        $ini = (int) $bulan(now())->sum('total');
+        $lalu = (int) $bulan(now()->subMonthNoOverflow())->sum('total');
+        $perubahan = $lalu > 0 ? (int) round(($ini - $lalu) / $lalu * 100) : ($ini > 0 ? 100 : 0);
+
+        $grafik = collect(range(11, 0))->map(function (int $mundur) use ($bulan) {
+            $t = now()->startOfMonth()->subMonthsNoOverflow($mundur);
+            $q = $bulan($t);
+
+            return ['label' => $t->locale('id')->translatedFormat('M'), 'nilai' => (int) $q->sum('total'), 'jumlah' => $q->count()];
+        });
+        $puncak = max(1, $grafik->max('nilai'));
+        $terbaik = $grafik->sortByDesc('nilai')->first();
+
+        $perluProses = Order::query()->whereIn('status', ['Dibayar', 'Dikemas'])->count();
+        $menungguBayar = Order::query()->where('status', 'Menunggu bayar')->count();
+        $tinjauArtikel = Article::query()->where('status', 'Perlu ditinjau')->count() + News::query()->where('status', 'Perlu ditinjau')->count();
+        $testiTanpaIzin = Testimonial::query()->where('consent', false)->count();
+        $kbKedaluwarsa = KbItem::query()->where('status', 'Aktif')->whereNotNull('valid_until')->where('valid_until', '<', today())->count();
+        $stokMenipis = StockLevel::query()->whereColumn('qty', '<=', 'min_qty')->where('min_qty', '>', 0)->count();
+
+        $perhatian = array_values(array_filter([
+            $perluProses ? ['teks' => "$perluProses pesanan sudah dibayar dan perlu dikemas atau dikirim", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,
+            $menungguBayar ? ['teks' => "$menungguBayar pesanan menunggu pembayaran", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,
+            $tinjauArtikel ? ['teks' => "$tinjauArtikel tulisan menunggu ditinjau sebelum terbit", 'url' => $user->can('artikel.lihat') ? ArticleResource::getUrl() : null] : null,
+            $stokMenipis ? ['teks' => "$stokMenipis varian stoknya di bawah batas minimum", 'url' => null] : null,
+            $kbKedaluwarsa ? ['teks' => "$kbKedaluwarsa item basis pengetahuan sudah lewat masa berlaku", 'url' => $user->can('chat.lihat') ? KbItemResource::getUrl() : null] : null,
+            $testiTanpaIzin ? ['teks' => "$testiTanpaIzin testimoni belum punya izin tayang", 'url' => $user->can('website.lihat') ? TestimonialResource::getUrl() : null] : null,
+        ]));
 
         return [
-            Stat::make('Penjualan bulan ini', $rp((int) $bulanIni->sum('total')))
-                ->description($bulanIni->count().' pesanan lunas'),
-            Stat::make('Perlu diproses', Order::query()->whereIn('status', ['Menunggu bayar', 'Dibayar', 'Dikemas'])->count())
-                ->description('menunggu bayar, dibayar, atau dikemas'),
-            Stat::make('Produk aktif', Product::query()->where('status', 'Aktif')->count())
-                ->description(Product::query()->where('status', 'Uji pasar')->count().' uji pasar'),
-            Stat::make('Perlu ditinjau', Article::query()->where('status', 'Perlu ditinjau')->count() + Testimonial::query()->where('status', 'Tampil')->where('consent', false)->count())
-                ->description('artikel menunggu terbit, testimoni tanpa izin'),
-            Stat::make('Basis pengetahuan', KbItem::query()->where('status', 'Aktif')->count().' item')
-                ->description(KbItem::query()->whereNotNull('valid_until')->where('valid_until', '<', now())->count().' kedaluwarsa'),
+            'rp' => fn (int $n) => 'Rp '.number_format($n, 0, ',', '.'),
+            'lihatUang' => $user->can('pesanan.lihat'),
+            'ini' => $ini,
+            'jumlahIni' => $bulan(now())->count(),
+            'perubahan' => $perubahan,
+            'perluProses' => $perluProses,
+            'menungguBayar' => $menungguBayar,
+            'produkAktif' => Product::query()->where('status', 'Aktif')->count(),
+            'produkUji' => Product::query()->where('status', 'Uji pasar')->count(),
+            'kbAktif' => KbItem::query()->where('status', 'Aktif')->count(),
+            'personaAktif' => Persona::query()->where('is_active', true)->count(),
+            'grafik' => $grafik,
+            'puncak' => $puncak,
+            'total12' => $grafik->sum('nilai'),
+            'jumlah12' => $grafik->sum('jumlah'),
+            'terbaik' => $terbaik['nilai'] > 0 ? $terbaik : null,
+            'perhatian' => $perhatian,
         ];
     }
 }
