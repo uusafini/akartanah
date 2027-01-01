@@ -42,4 +42,5 @@ class ProductVariant extends Model
     public function product(): BelongsTo { return $this->belongsTo(Product::class); }
     public function priceTiers(): HasMany { return $this->hasMany(PriceTier::class); }
     public function item(): BelongsTo { return $this->belongsTo(Item::class); }
+    public function components(): HasMany { return $this->hasMany(VariantComponent::class)->orderBy('sort')->orderBy('id'); }
 }

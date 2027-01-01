@@ -26,7 +26,10 @@ class Keranjang
     {
         $ids = array_slice(array_values(array_unique(array_map('intval', $ids))), 0, self::MAKS_BARIS);
 
-        return ProductVariant::query()->whereIn('id', $ids)->with('product:id,slug,name,image,status')->get()
+        $varian = ProductVariant::query()->whereIn('id', $ids)->with(['product:id,slug,name,image,status', 'components'])->get();
+        Ketersediaan::muat($varian->flatMap(fn ($v) => array_keys(Ketersediaan::kebutuhan($v)))->all());
+
+        return $varian
             ->map(fn (ProductVariant $v) => [
                 'id' => $v->id,
                 'produk' => $v->product?->name,
@@ -35,7 +38,8 @@ class Keranjang
                 'coret' => $v->compare_price ? (int) $v->compare_price : null,
                 'gambar' => Situs::gambar($v->image ?: $v->product?->image),
                 'url' => $v->product ? route('produk', $v->product->slug) : null,
-                'tersedia' => $v->is_active && in_array($v->product?->status, ['Aktif', 'Uji pasar'], true),
+                'tersedia' => $v->is_active && in_array($v->product?->status, ['Aktif', 'Uji pasar'], true) && Ketersediaan::bolehBeli($v),
+                'stok' => Ketersediaan::status($v),
             ])->keyBy('id');
     }
 
@@ -61,7 +65,7 @@ class Keranjang
             'normal' => $p->hargaNormal(),
             'label' => $p->label(),
             'gambar' => Situs::gambar($p->gambarUtama()),
-            'tersedia' => $berlaku && $p->bisaDibeli(),
+            'tersedia' => $berlaku && $p->bisaDibeli() && $p->items->every(fn ($i) => $i->variant && Ketersediaan::bolehBeli($i->variant, (int) $i->qty)),
             'maks' => $sisa === null ? (int) $p->max_per_order : min((int) $p->max_per_order, $sisa),
             'berakhir' => $p->ends_at?->toIso8601String(),
         ];
@@ -156,6 +160,21 @@ class Keranjang
                 $pertama = false;
             }
             $diskon += max(0, $p->hargaNormal() - (int) $p->promo_price) * $q;
+        }
+
+        // Stok: hanya bila "Hubungkan stok ke penjualan" menyala; varian pre-order tetap boleh.
+        if (Ketersediaan::aktif()) {
+            $perVarian = [];
+            foreach ($item as $b) {
+                $perVarian[$b['product_variant_id']] = ($perVarian[$b['product_variant_id']] ?? 0) + $b['qty'];
+            }
+            $cek = ProductVariant::query()->whereIn('id', array_keys($perVarian))->with(['components', 'product:id,name'])->get();
+            Ketersediaan::muat($cek->flatMap(fn ($v) => array_keys(Ketersediaan::kebutuhan($v)))->all());
+            foreach ($cek as $v) {
+                if (! Ketersediaan::bolehBeli($v, $perVarian[$v->id])) {
+                    return [null, 'Stok '.$v->product?->name.' – '.$v->name.' tidak mencukupi jumlah yang dipesan. Kurangi jumlahnya atau tanyakan stok lewat WhatsApp.'];
+                }
+            }
         }
 
         $subtotal = array_sum(array_column($item, 'total'));

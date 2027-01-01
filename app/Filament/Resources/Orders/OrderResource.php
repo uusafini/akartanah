@@ -88,6 +88,10 @@ class OrderResource extends Resource
                 Select::make('customer_id')->label('Pelanggan')->relationship('customer', 'name')->searchable()->preload()
                     ->createOptionForm([TextInput::make('name')->label('Nama')->required(), TextInput::make('phone')->label('No. WA')->required()]),
                 Select::make('channel')->label('Kanal')->options(Order::KANAL)->default('web')->required(),
+                Select::make('warehouse_id')->label('Dikirim dari gudang')->relationship('warehouse', 'name', fn ($query) => $query->where('is_active', true))
+                    ->default(fn () => \App\Models\Warehouse::query()->where('is_active', true)->value('id'))
+                    ->disabled(fn (?Order $record) => filled($record?->stock_snapshot))->dehydrated()
+                    ->helperText(fn (?Order $record) => filled($record?->stock_snapshot) ? 'Terkunci karena stok pesanan ini sudah dicadangkan atau dikirim.' : null),
                 Select::make('status')->options(Order::STATUS)->default('Menunggu bayar')->required()
                     ->helperText('Pesanan dari situs masuk sebagai "Menunggu konfirmasi". Isi ongkir, kirim rincian ke WhatsApp, lalu ubah ke "Menunggu bayar".'),
                 Select::make('payment_method')->label('Pembayaran')->options(['transfer' => 'Transfer bank', 'qris' => 'QRIS', 'cash' => 'Tunai', 'gateway' => 'Payment gateway']),

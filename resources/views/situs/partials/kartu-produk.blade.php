@@ -4,6 +4,7 @@
     $label = $galuh ? 'Seri Galuh' : ($p->badge ?: \Illuminate\Support\Str::after((string) $p->line, 'AkarTanah '));
     $harga = $p->variants_min_price ?? $p->variants->min('price');
     $coret = $p->relationLoaded('variants') ? optional($p->variants->firstWhere('price', $harga))->compare_price : null;
+    $habis = \App\Support\Ketersediaan::produkHabis($p);
 @endphp
 <article class="rounded-[20px] bg-[#FFFFFF] border border-[#E4DDCF] overflow-hidden flex flex-col shadow-2xs hover:border-[#2D4F3E] transition">
     <a href="{{ route('produk', $p->slug) }}" class="text-left flex-1 flex flex-col">
@@ -11,6 +12,7 @@
             @if ($p->image)
                 <img src="{{ Situs::gambar($p->image) }}" alt="{{ $p->name }} — AkarTanah" width="240" height="240" class="w-full h-full object-cover" @if (($lazy ?? true)) loading="lazy" @endif decoding="async">
             @endif
+            @if ($habis)<span class="at-kartu-habis">Stok habis</span>@endif
             @if ($label)
                 <span @class(['absolute top-2 left-2 px-2 py-0.5 rounded-md text-[12px] font-semibold bg-[#2D4F3E] text-[#FAF8EF]', 'at-gl-badge' => $galuh])>
                     @if ($galuh)<img src="{{ Situs::aset('d49e35da2254.webp') }}" alt="" aria-hidden="true" class="at-gl-ic">@endif{{ $label }}
@@ -36,6 +38,6 @@
         @endif
         @if ($coret)<s class="at-old">{{ Situs::rupiah($coret) }}</s>@endif
         @php $satu = ($p->variants_count ?? 0) === 1 && $p->relationLoaded('variants') ? $p->variants->first() : null; @endphp
-        <a href="{{ route('produk', $p->slug) }}" @if ($satu) data-tambah="{{ $satu->id }}" aria-label="Tambah {{ $p->name }} ke keranjang" @else aria-label="Pilih varian {{ $p->name }}" @endif class="tap-target relative w-9 h-9 rounded-full bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center shrink-0 transition at-hitb"><x-ikon nama="plus" class="w-4 h-4" /></a>
+        <a href="{{ route('produk', $p->slug) }}" @if ($satu && ! $habis) data-tambah="{{ $satu->id }}" aria-label="Tambah {{ $p->name }} ke keranjang" @else aria-label="Pilih varian {{ $p->name }}" @endif class="tap-target relative w-9 h-9 rounded-full bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center shrink-0 transition at-hitb"><x-ikon nama="plus" class="w-4 h-4" /></a>
     </div>
 </article>

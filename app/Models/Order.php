@@ -20,6 +20,7 @@ class Order extends Model
         return [
             'paid_at' => 'datetime',
             'consent_at' => 'datetime',
+            'stock_snapshot' => 'array',
         ];
     }
 
@@ -28,6 +29,13 @@ class Order extends Model
 
     /** Status yang masih perlu ditindaklanjuti tim. */
     public const PERLU_TINDAK = ['Menunggu konfirmasi', 'Dibayar', 'Dikemas'];
+
+    protected static function booted(): void
+    {
+        static::deleting(fn (Order $o) => \App\Support\PenjualanStok::lepas($o));
+    }
+
+    public function warehouse(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(Warehouse::class); }
 
     public function urlStatus(): ?string
     {

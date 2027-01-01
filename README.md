@@ -115,6 +115,25 @@ tanpa mengubah izin lain.
     bila status batch kembali ke selain Lolos, stok ditahan lagi.
 - Produk Seri Galuh dikenali dari koleksi `seri-galuh`; migrasi `2027_01_09_000200` memperbaiki jenis barangnya.
 
+### Penjualan dan laporan (Tahap 4)
+
+- Saklar **Pengaturan Situs › Persediaan dan penjualan › Hubungkan stok ke penjualan** (bawaan mati). Nyalakan setelah
+  stok awal diisi lewat Opname. Selama mati, website dan pesanan berjalan seperti sebelumnya.
+- Bila menyala:
+  - Website menampilkan **Tersedia / Sisa sedikit / Habis / Pre-order** per varian (tanpa angka), kartu katalog menandai
+    produk yang semua variannya habis, tombol beli nonaktif untuk varian habis kecuali varian **Boleh pre-order**.
+  - Keranjang dan checkout menolak jumlah yang melebihi stok (kecuali pre-order). Promo hanya bisa dibeli bila isinya tersedia.
+  - Pesanan: stok **dicadangkan** saat status Menunggu bayar / Dibayar / Dikemas, **keluar** (mutasi "Penjualan", HPP
+    disimpan per baris) saat Dikirim / Selesai, dan kembali (**Batal jual**) atau cadangan dilepas saat Dibatalkan atau
+    dihapus. Perubahan isi pesanan ikut menyesuaikan cadangan. Stok kurang = simpan dibatalkan dengan pesan jelas
+    (Superadmin boleh). Gudang pengirim dipilih di form pesanan.
+- **Isi paket**: varian tanpa barang (kategori Paket & Edukasi) bisa diberi isi paket di form produk; stok paket dihitung
+  dari isinya dan stok isinya berkurang saat paket dikirim. Varian tanpa barang dan tanpa isi tidak dilacak.
+- **Persediaan › Laporan**: nilai persediaan, laba kotor per bulan (omzet − HPP pesanan yang dikirim), hutang, stok
+  menipis, margin per varian, dan unduhan CSV (dibuka di Excel): stok, mutasi bulan terpilih, margin. Angka uang hanya
+  untuk Superadmin, Owner, Admin.
+- Inti logika: `App\Support\Ketersediaan` (ketersediaan varian) dan `App\Support\PenjualanStok` (sinkron stok–pesanan).
+
 ### Cek Batch & QR Kartu Mutu
 
 Halaman `/batch` bisa memindai QR dari kamera HP, membaca QR dari foto, atau menerima nomor batch yang diketik.

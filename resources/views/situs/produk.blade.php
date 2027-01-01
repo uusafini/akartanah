@@ -90,7 +90,8 @@
                             <a href="{{ route('batch', $batch->code) }}" class="atp-kmchip at-hitb">Kartu Mutu ✓</a>
                         @endif
                     </div>
-                    <span class="text-[12px] font-medium text-[#2D4F3E]">{{ $p->status === 'Uji pasar' ? 'Stok terbatas' : 'Tersedia' }}</span>
+                    @php $asalStok = $p->status === 'Uji pasar' ? 'Stok terbatas' : 'Tersedia'; @endphp
+                    <span class="text-[12px] font-medium text-[#2D4F3E]" data-stok-teks data-asal="{{ $asalStok }}">{{ ($v1 ? \App\Support\Ketersediaan::status($v1) : null) ?? $asalStok }}</span>
                 </div>
                 <nav aria-label="Jalur kategori" class="flex items-center flex-wrap gap-x-1 gap-y-0.5 text-[12px] text-[#5C635E]">
                     <a href="{{ route('katalog') }}" class="hover:text-[#2D4F3E] hover:underline at-hitb">Katalog</a>
@@ -139,11 +140,14 @@
                             <legend class="text-[14px] font-semibold text-[#242926]">Pilih varian</legend>
                             <span class="text-[12px] font-medium text-[#BA532D]" data-varian-nama>{{ $v1->name }}</span>
                         </div>
+                        @php $stok1 = \App\Support\Ketersediaan::status($v1); @endphp
+                        <span class="at-stok" data-stok-label data-s="{{ $stok1 }}" @if (! $stok1) hidden @endif>{{ $stok1 }}</span>
                         <div class="grid grid-cols-3 gap-2">
                             @foreach ($p->variants as $v)
-                                <label class="atp-var p-1.5 rounded-xl border text-left flex flex-col gap-1.5 transition bg-[#FFFFFF] text-[#242926] border-[#E4DDCF] hover:border-[#BA532D] cursor-pointer">
+                                <label @class(['is-habis' => \App\Support\Ketersediaan::status($v) === 'Habis']) class="atp-var p-1.5 rounded-xl border text-left flex flex-col gap-1.5 transition bg-[#FFFFFF] text-[#242926] border-[#E4DDCF] hover:border-[#BA532D] cursor-pointer">
+                                    @php $stokV = \App\Support\Ketersediaan::status($v); @endphp
                                     <input type="radio" name="varian" value="{{ $v->id }}" class="sr-only" @checked($loop->first)
-                                        data-nama="{{ $v->name }}" data-harga="{{ $v->price }}" data-sku="{{ $v->sku }}"
+                                        data-nama="{{ $v->name }}" data-harga="{{ $v->price }}" data-sku="{{ $v->sku }}" data-stok="{{ $stokV }}"
                                         data-coret="{{ $v->compare_price ? Situs::rupiah($v->compare_price) : '' }}" data-gambar="{{ $v->image ? Situs::gambar($v->image) : '' }}">
                                     <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#ECE7DC]">
                                         @if ($v->image || $p->image)<img src="{{ Situs::gambar($v->image ?: $p->image) }}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">@endif
@@ -152,6 +156,7 @@
                                         <span class="text-[12px] font-semibold block leading-tight line-clamp-1">{{ $v->name }}</span>
                                         <span class="atp-var-h text-[12px] font-medium block mt-0.5 text-[#BA532D]">{{ Situs::rupiah($v->price) }}</span>
                                         @if ($v->compare_price)<s class="at-old">{{ Situs::rupiah($v->compare_price) }}</s>@endif
+                                        @if (in_array($stokV, ['Habis', 'Pre-order'], true))<span class="at-var-stok">{{ $stokV }}</span>@endif
                                     </div>
                                 </label>
                             @endforeach
@@ -267,11 +272,11 @@
             <a href="{{ Situs::wa('Halo AkarTanah, saya mau tanya tentang '.$p->name.': '.route('produk', $p->slug)) }}" target="_blank" rel="noopener" aria-label="Tanya lewat WhatsApp" title="Tanya lewat WhatsApp" class="w-[62px] bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center border-r border-[#FAF8EF]/20 active:scale-95 transition shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h7a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H8.4L5 16.2V13a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"></path><path d="M15 8h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3v3.2L15.6 18H13a3 3 0 0 1-3-3v-2" style="stroke:#B5532E"></path><circle cx="6.2" cy="8.5" r="1" style="fill:#B5532E;stroke:none"></circle><circle cx="8.5" cy="8.5" r="1" style="fill:#B5532E;stroke:none"></circle><circle cx="10.8" cy="8.5" r="1" style="fill:#B5532E;stroke:none"></circle></svg>
             </a>
-            <button type="button" data-ke-keranjang class="flex-1 bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center gap-2 px-2 active:scale-[0.99] transition border-r border-[#FAF8EF]/15" title="Tambah ke keranjang">
+            <button type="button" data-ke-keranjang @disabled(\App\Support\Ketersediaan::status($v1) === 'Habis') class="flex-1 bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center gap-2 px-2 active:scale-[0.99] transition border-r border-[#FAF8EF]/15" title="Tambah ke keranjang">
                 <x-ikon nama="shopping-bag" class="w-[20px] h-[20px] shrink-0" /><span class="text-[14px] font-bold leading-tight">Keranjang</span>
             </button>
-            <a href="{{ route('checkout') }}" data-beli class="flex-1 bg-[#BA532D] hover:bg-[#9F4423] text-white flex flex-col items-center justify-center px-3 active:scale-[0.99] transition">
-                <span class="text-[14px] font-bold leading-tight">Beli sekarang</span>
+            <a href="{{ route('checkout') }}" data-beli aria-disabled="{{ \App\Support\Ketersediaan::status($v1) === 'Habis' ? 'true' : 'false' }}" class="flex-1 bg-[#BA532D] hover:bg-[#9F4423] text-white flex flex-col items-center justify-center px-3 active:scale-[0.99] transition">
+                <span class="text-[14px] font-bold leading-tight">{{ match (\App\Support\Ketersediaan::status($v1)) { 'Habis' => 'Stok habis', 'Pre-order' => 'Pre-order', default => 'Beli sekarang' } }}</span>
                 <span class="text-[12px] font-semibold text-white/90 leading-tight mt-0.5" data-total>{{ Situs::rupiah($v1->price) }}</span>
             </a>
         </div>

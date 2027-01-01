@@ -99,12 +99,22 @@ class ProductResource extends Resource
                         ->rule(fn ($get) => fn ($attr, $value, $fail) => $value && $value <= (int) $get('price') ? $fail('Harga coret harus lebih tinggi dari harga jual.') : null),
                     TextInput::make('weight_gram')->label('Berat (gram)')->numeric()->minValue(0),
                     Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
-                    Select::make('item_id')->label('Barang (stok)')->columnSpan(4)->searchable()
+                    Select::make('item_id')->label('Barang (stok)')->columnSpan(4)->searchable()->live()
                         ->relationship('item', 'name', fn ($query) => $query->whereIn('type', ['Barang jadi beli', 'Barang jadi produksi']))
                         ->getOptionLabelFromRecordUsing(fn (\App\Models\Item $r) => $r->code.' · '.$r->name)
                         ->unique('product_variants', 'item_id', ignoreRecord: true)
                         ->helperText('Stok varian ini diambil dari barang tersebut. Kosong = stok tidak dilacak (mis. paket, kelas).'),
                     Toggle::make('allow_preorder')->label('Boleh pre-order saat habis')->inline(false)->columnSpan(2),
+                    Repeater::make('components')->label('Isi paket')->relationship()->orderColumn('sort')->columnSpanFull()->columns(6)
+                        ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => blank($get('item_id')))
+                        ->defaultItems(0)->addActionLabel('Tambah isi paket')->collapsible()
+                        ->helperText('Untuk paket yang dirakit saat terjual: stok paket dihitung dari isinya, dan stok isinya berkurang saat paket dikirim. Kosongkan untuk varian yang stoknya tidak dilacak (mis. kelas online).')
+                        ->itemLabel(fn (array $state): ?string => filled($state['item_id'] ?? null) ? \App\Models\Item::query()->whereKey($state['item_id'])->value('name').' × '.\App\Models\Item::angka($state['qty'] ?? 0) : null)
+                        ->schema([
+                            Select::make('item_id')->label('Barang')->required()->searchable()->distinct()->columnSpan(4)
+                                ->options(fn () => \App\Models\Item::query()->aktif()->orderBy('code')->get()->mapWithKeys(fn ($i) => [$i->id => $i->code.' · '.$i->name])),
+                            TextInput::make('qty')->label('Jumlah per paket')->numeric()->required()->gt(0)->default(1)->columnSpan(2),
+                        ]),
                 ])->columns(6)->minItems(1)->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
             ]),
             Section::make('Foto dan SEO')->columns(2)->schema([

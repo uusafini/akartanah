@@ -95,6 +95,15 @@
                 '\nHarga: ' + rp(d.harga) + (jumlah > 1 ? ' (total ' + rp(d.harga * jumlah) + ')' : '') + '\n' + pv.dataset.url;
             set('[data-pesan]', function (e) { e.href = 'https://wa.me/' + pv.dataset.wa + '?text=' + encodeURIComponent(pesan); });
             if (d.gambar) set('[data-gambar-utama]', function (e) { e.src = d.gambar; });
+            // Status stok varian (hanya tampil bila stok terhubung ke penjualan)
+            var habis = d.stok === 'Habis';
+            set('[data-stok-label]', function (e) { e.hidden = !d.stok; e.textContent = d.stok || ''; e.dataset.s = d.stok || ''; });
+            set('[data-stok-teks]', function (e) { e.textContent = d.stok || e.dataset.asal; });
+            set('[data-ke-keranjang]', function (e) { e.disabled = habis; });
+            set('[data-beli]', function (e) {
+                e.setAttribute('aria-disabled', habis ? 'true' : 'false');
+                var t = e.querySelector('span'); if (t) t.textContent = habis ? 'Stok habis' : (d.stok === 'Pre-order' ? 'Pre-order' : 'Beli sekarang');
+            });
         };
         pv.querySelectorAll('input[name=varian]').forEach(function (r) { r.addEventListener('change', perbarui); });
         pv.querySelectorAll('[data-jumlah]').forEach(function (b) {
@@ -195,7 +204,7 @@
             .then(function (r) { return r.json(); })
             .then(function (j) {
                 var info = {};
-                Object.keys(j.varian || {}).forEach(function (k) { var x = j.varian[k]; info['v' + k] = { nama: x.produk, sub: x.varian, harga: x.harga, coret: x.coret, gambar: x.gambar, url: x.url, tersedia: x.tersedia, maks: 999 }; });
+                Object.keys(j.varian || {}).forEach(function (k) { var x = j.varian[k]; info['v' + k] = { nama: x.produk, sub: x.varian, harga: x.harga, coret: x.coret, gambar: x.gambar, url: x.url, tersedia: x.tersedia, stok: x.stok, maks: 999 }; });
                 Object.keys(j.promo || {}).forEach(function (k) { var x = j.promo[k]; info['p' + k] = { nama: x.judul, sub: x.isi, harga: x.harga, coret: x.normal, gambar: x.gambar, url: null, tersedia: x.tersedia, maks: x.maks || 1, label: x.label, promo: true }; });
                 cb(d, info, j.minimal || 0);
             })
@@ -219,7 +228,8 @@
                     html += '<li class="at-k-baris' + (x.tersedia ? '' : ' habis') + (x.promo ? ' promo' : '') + '">' +
                         (x.gambar ? buka + ' class="at-k-img"><img src="' + esc(x.gambar) + '" alt="" width="72" height="72" loading="lazy">' + tutup : '<span class="at-k-img"></span>') +
                         '<div class="at-k-tx">' + (x.promo && x.label ? '<span class="at-k-lbl">' + esc(x.label) + '</span>' : '') + buka + ' class="at-k-nm">' + esc(x.nama) + tutup + '<span class="at-k-vr">' + esc(x.sub) + '</span>' +
-                        (x.tersedia ? '<span class="at-k-hg">' + rp(x.harga) + (x.coret && x.coret > x.harga ? ' <s>' + rp(x.coret) + '</s>' : '') + '</span>' : '<span class="at-k-hb">' + (x.promo ? 'Promo sudah berakhir' : 'Tidak tersedia') + '</span>') +
+                        (x.tersedia ? '<span class="at-k-hg">' + rp(x.harga) + (x.coret && x.coret > x.harga ? ' <s>' + rp(x.coret) + '</s>' : '') + '</span>' : '<span class="at-k-hb">' + (x.promo ? 'Promo sudah berakhir atau stok habis' : (x.stok === 'Habis' ? 'Stok habis' : 'Tidak tersedia')) + '</span>') +
+                        (x.tersedia && (x.stok === 'Pre-order' || x.stok === 'Sisa sedikit') ? '<span class="at-k-stok">' + esc(x.stok) + '</span>' : '') +
                         '<div class="at-k-aksi"><div class="at-k-qty" role="group" aria-label="Jumlah ' + esc(x.nama) + '">' +
                         '<button type="button" data-q="-1" data-k="' + k + '" aria-label="Kurangi">−</button><span>' + i.q + '</span><button type="button" data-q="1" data-k="' + k + '" data-maks="' + x.maks + '" aria-label="Tambah"' + (i.q >= x.maks ? ' disabled' : '') + '>+</button></div>' +
                         '<button type="button" class="at-k-hapus" data-hapus="' + k + '">Hapus</button></div>' +

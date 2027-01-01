@@ -594,3 +594,13 @@ a.at-perhatian-item:focus-visible {
         transition: none;
     }
 }
+
+/* Laporan persediaan */
+.at-lap-bulan{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.at-lap-select{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:6px 32px 6px 10px;font-size:14px;background-color:transparent}
+.at-lap-tabel{width:100%;border-collapse:collapse;font-size:14px}
+.at-lap-tabel th{text-align:left;font-weight:600;opacity:.7;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25)}
+.at-lap-tabel td{padding:8px;border-bottom:1px solid rgba(128,128,128,.15)}
+.at-lap-tabel .k{text-align:right;white-space:nowrap}
+.at-lap-rugi td{color:#b42318}
+.at-lap-link{text-decoration:underline;text-underline-offset:2px}

@@ -2,6 +2,11 @@
 
 namespace App\Filament\Resources\Orders\Pages;
 
+use App\Exceptions\StokKurang;
+use App\Support\PenjualanStok;
+use Filament\Support\Exceptions\Halt;
+use Illuminate\Support\Facades\DB;
+
 use App\Filament\Resources\Orders\OrderResource;
 use App\Support\Keranjang;
 use Filament\Actions\Action;
@@ -15,6 +20,19 @@ use Filament\Support\Icons\Heroicon;
 class EditOrder extends EditRecord
 {
     protected static string $resource = OrderResource::class;
+
+    protected ?bool $hasDatabaseTransactions = true;
+
+    /** Stok mengikuti status pesanan (cadang saat dikonfirmasi, keluar saat dikirim). Gagal = simpan dibatalkan. */
+    protected function afterSave(): void
+    {
+        try {
+            PenjualanStok::sinkron($this->record->refresh());
+        } catch (StokKurang $e) {
+            Notification::make()->danger()->title('Pesanan belum disimpan')->body($e->getMessage().' Isi stok lewat pembelian, produksi, atau opname dulu.')->persistent()->send();
+            throw (new Halt())->rollBackDatabaseTransaction();
+        }
+    }
 
     protected function getHeaderActions(): array
     {
@@ -33,8 +51,17 @@ class EditOrder extends EditRecord
                 ->visible(fn () => $this->record->status === 'Menunggu konfirmasi')
                 ->requiresConfirmation()
                 ->modalDescription('Pastikan ongkir sudah diisi dan rincian sudah dikirim ke pelanggan.')
-                ->action(function () {
-                    $this->record->update(['status' => 'Menunggu bayar']);
+                ->action(function (Action $action) {
+                    try {
+                        DB::transaction(function () {
+                            $this->record->update(['status' => 'Menunggu bayar']);
+                            PenjualanStok::sinkron($this->record->refresh());
+                        });
+                    } catch (StokKurang $e) {
+                        $this->record->refresh();
+                        Notification::make()->danger()->title('Status belum diubah')->body($e->getMessage())->persistent()->send();
+                        $action->halt();
+                    }
                     $this->refreshFormData(['status']);
                     Notification::make()->title('Status diubah ke Menunggu bayar')->success()->send();
                 }),

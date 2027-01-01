@@ -63,6 +63,10 @@ class PengaturanSitus extends Page
                     TextInput::make('atas_nama')->label('Atas nama')->required(),
                 ])->columns(3)->defaultItems(0)->addActionLabel('Tambah rekening'),
             ]),
+            Section::make('Persediaan dan penjualan')->description('Nyalakan setelah stok awal diisi lewat Opname. Selama mati, website tidak menampilkan status stok dan pesanan tidak memotong stok.')->schema([
+                \Filament\Forms\Components\Toggle::make('stok_aktif')->label('Hubungkan stok ke penjualan')
+                    ->helperText('Bila menyala: website menampilkan Tersedia / Sisa sedikit / Habis, pembelian dibatasi sesuai stok (kecuali varian pre-order), stok dicadangkan saat pesanan dikonfirmasi dan keluar saat dikirim.'),
+            ]),
             Section::make('Aturan belanja')->columns(2)->schema([
                 TextInput::make('min_belanja')->label('Minimal belanja (Rp)')->numeric()->minValue(0)->default(0)->helperText('Isi 0 bila tidak ada minimal.'),
                 Textarea::make('catatan_pesanan')->label('Catatan di halaman checkout')->rows(2)->helperText('Opsional, mis. jadwal pengiriman.'),
@@ -91,6 +95,7 @@ class PengaturanSitus extends Page
         $baru = $this->form->getState();
         $lama = (array) Setting::ambil('situs', []);
         $baru['min_belanja'] = (int) ($baru['min_belanja'] ?? 0);
+        $baru['stok_aktif'] = (bool) ($baru['stok_aktif'] ?? false);
         $baru['rekening'] = array_values((array) ($baru['rekening'] ?? []));
         Setting::simpan('situs', array_merge($lama, $baru));
         Cache::forget('situs:cfg');
