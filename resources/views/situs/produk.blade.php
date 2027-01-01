@@ -58,8 +58,8 @@
     </div>
 
     <div class="flex-1 -mt-[64px] pb-6">
-        {{-- Galeri --}}
-        <div class="relative w-full aspect-square bg-[#ECE7DC]">
+        {{-- Galeri: menempel di atas saat digulir, isi halaman bergeser menutupinya --}}
+        <div class="at-galeri-lekat relative w-full aspect-square bg-[#ECE7DC]">
             <div class="w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar [scrollbar-width:none]" aria-label="Galeri foto produk" data-galeri>
                 @foreach ($gambar as $g)
                     <div class="relative w-full h-full shrink-0 snap-center">
@@ -262,7 +262,7 @@
                 </section>
             @endif
 
-            @include('situs.partials.footer')
+            @include('situs.partials.footer', ['tanpaMedsos' => true])
         </div>
     </div>
 

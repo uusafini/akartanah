@@ -166,3 +166,6 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 .at-ms-kaki .at-ms-ikon:focus-visible, .at-ms-baris:focus-visible { outline: 2px solid #2D4F3E; outline-offset: 2px; }
 .at-ms-baris { display: flex; align-items: center; gap: 12px; padding: 12px 0; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .at-ms-ikon { transition: none; } }
+
+/* Halaman produk: foto menempel di atas saat digulir; panel isi (z-10, berlatar) bergeser menutupinya */
+.at-galeri-lekat{position:sticky!important;top:0;z-index:0}
