@@ -117,8 +117,20 @@
 
     // Tab lompat (mis. Profil: Tentang kami / Bantuan & kontak)
     document.querySelectorAll('.pf-tabs').forEach(function (g) {
-        var t = g.querySelectorAll('a');
-        t.forEach(function (a) { a.addEventListener('click', function () { t.forEach(function (x) { x.setAttribute('aria-selected', x === a ? 'true' : 'false'); }); }); });
+        var t = g.querySelectorAll('a'), root = g.closest('.pf-root');
+        // Isi tab dipilih lewat data-pfv pada .pf-root: "t" = Tentang kami, "b" = Bantuan & kontak
+        var pilih = function (a) {
+            t.forEach(function (x) { x.setAttribute('aria-selected', x === a ? 'true' : 'false'); });
+            if (root) root.dataset.pfv = (a.getAttribute('href') || '').indexOf('bantuan') > -1 ? 'b' : 't';
+        };
+        t.forEach(function (a) { a.addEventListener('click', function () { pilih(a); }); });
+        var awal = Array.prototype.find.call(t, function (a) { return location.hash && a.getAttribute('href') === location.hash; });
+        if (awal) pilih(awal);
+        // Tautan lain di halaman yang menuju bagian Bantuan (mis. #pf-bayar) ikut membuka tabnya
+        document.querySelectorAll('.pf-root a[href^="#pf-"]').forEach(function (l) {
+            if (g.contains(l)) return;
+            l.addEventListener('click', function () { var b = Array.prototype.find.call(t, function (a) { return (a.getAttribute('href') || '').indexOf('bantuan') > -1; }); if (b) pilih(b); });
+        });
     });
 
     // Salin teks (mis. alamat)

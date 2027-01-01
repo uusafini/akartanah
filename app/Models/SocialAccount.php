@@ -84,9 +84,10 @@ class SocialAccount extends Model
     /** Akun aktif untuk ditampilkan di website (di-cache, dihapus saat data berubah). */
     public static function untukSitus(): array
     {
-        return Cache::remember('medsos:situs', 600, fn () => self::query()->where('is_active', true)->where('show_on_site', true)
-            ->orderBy('sort')->orderBy('id')->get()
-            ->map(fn ($a) => ['platform' => $a->platform, 'nama' => $a->namaPlatform(), 'username' => $a->tampilUsername(), 'url' => $a->url, 'label' => $a->name])->all());
+        return Cache::remember('medsos:situs:v2', 600, fn () => self::query()->where('is_active', true)->where('show_on_site', true)
+            ->whereNotNull('url')->where('url', '!=', '')->orderBy('sort')->orderBy('id')->get()
+            ->map(fn ($a) => ['platform' => $a->platform, 'nama' => $a->namaPlatform(), 'username' => $a->tampilUsername(), 'url' => $a->url,
+                'label' => $a->name, 'warna' => $a->warna(), 'singkat' => $a->info(2)])->all());
     }
 
     protected static function booted(): void
@@ -97,7 +98,7 @@ class SocialAccount extends Model
                 $a->url = self::tautanDari($a->platform, $a->username) ?? '';
             }
         });
-        static::saved(fn () => Cache::forget('medsos:situs'));
-        static::deleted(fn () => Cache::forget('medsos:situs'));
+        static::saved(fn () => Cache::forget('medsos:situs:v2'));
+        static::deleted(fn () => Cache::forget('medsos:situs:v2'));
     }
 }
