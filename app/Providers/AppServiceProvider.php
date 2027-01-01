@@ -13,6 +13,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Ikon khusus AkarTanah (resources/svg), dipakai dengan awalan at-, mis. at-bibit
+        $this->callAfterResolving(\BladeUI\Icons\Factory::class, fn (\BladeUI\Icons\Factory $f) => $f->add('akartanah', ['path' => resource_path('svg'), 'prefix' => 'at']));
         //
     }
 

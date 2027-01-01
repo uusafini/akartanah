@@ -13,7 +13,7 @@
             }
             $nama = $ikon instanceof \BackedEnum ? $ikon->value : (string) $ikon;
             try {
-                $svg = (string) svg(str_contains($nama, '-') && ! str_starts_with($nama, 'heroicon-') ? 'heroicon-'.$nama : $nama)->toHtml();
+                $svg = (string) svg(str_contains($nama, '-') && ! str_starts_with($nama, 'heroicon-') && ! str_starts_with($nama, 'at-') ? 'heroicon-'.$nama : $nama)->toHtml();
             } catch (\Throwable $e) {
                 continue;
             }

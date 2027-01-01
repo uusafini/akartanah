@@ -15,7 +15,7 @@ class StockMovement extends Model
 
     public const JENIS = [
         'Pembelian masuk', 'Retur ke pemasok', 'Pakai produksi', 'Hasil produksi', 'Penjualan', 'Batal jual',
-        'Transfer keluar', 'Transfer masuk', 'Penyesuaian', 'Opname', 'Rusak',
+        'Transfer keluar', 'Transfer masuk', 'Penyesuaian', 'Opname', 'Rusak', 'Pakai pembibitan', 'Hasil pembibitan',
     ];
 
     protected function casts(): array

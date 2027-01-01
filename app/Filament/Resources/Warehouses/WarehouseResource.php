@@ -71,6 +71,19 @@ class WarehouseResource extends Resource
             TextInput::make('name')->label('Nama')->required(),
             Textarea::make('address')->label('Alamat')->rows(2)->columnSpanFull(),
             Toggle::make('is_active')->label('Aktif')->default(true),
+            \Filament\Schemas\Components\Section::make('Pembibitan')->columnSpanFull()->columns(3)->visible(\App\Support\Stok::bolehLihatHarga())
+                ->description('Dipakai menghitung HPP bibit secara otomatis. Kosongkan bila lokasi ini tidak dipakai untuk pembibitan.')
+                ->schema([
+                    TextInput::make('nursery_overhead_monthly')->label('Biaya overhead per bulan')->numeric()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true)
+                        ->helperText('Air, listrik, sewa area, penyusutan naungan/rak/paranet.'),
+                    TextInput::make('nursery_capacity')->label('Kapasitas bibit')->numeric()->integer()->minValue(0)->default(0)->suffix('bibit')->live(onBlur: true)
+                        ->helperText('Jumlah bibit yang muat di area ini.'),
+                    TextInput::make('labor_rate_hour')->label('Upah tenaga per jam')->numeric()->integer()->minValue(0)->default(0)->prefix('Rp'),
+                    \Filament\Forms\Components\Placeholder::make('tarif')->label('Tarif overhead')->columnSpanFull()
+                        ->content(fn (\Filament\Schemas\Components\Utilities\Get $get) => (int) $get('nursery_capacity') > 0
+                            ? 'Rp '.number_format((int) $get('nursery_overhead_monthly') / 30 / (int) $get('nursery_capacity'), 2, ',', '.').' per bibit per hari'
+                            : 'Isi biaya dan kapasitas untuk menghitung tarif.'),
+                ]),
         ]);
     }
 

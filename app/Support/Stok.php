@@ -20,7 +20,7 @@ use InvalidArgumentException;
 class Stok
 {
     /** Jenis masuk yang membawa harga pokok baru (menghitung ulang HPP). */
-    public const MASUK_BERHARGA = ['Pembelian masuk', 'Hasil produksi', 'Penyesuaian', 'Opname', 'Batal jual'];
+    public const MASUK_BERHARGA = ['Pembelian masuk', 'Hasil produksi', 'Hasil pembibitan', 'Penyesuaian', 'Opname', 'Batal jual'];
 
     /**
      * Catat mutasi. $jumlah positif = masuk, negatif = keluar (dalam satuan dasar barang).
