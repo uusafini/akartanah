@@ -81,6 +81,11 @@ class SupplierResource extends Resource
             ->recordActions([EditAction::make()]);
     }
 
+    public static function getRelations(): array
+    {
+        return [RelationManagers\PurchasesRelationManager::class];
+    }
+
     public static function getPages(): array
     {
         return [

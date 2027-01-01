@@ -50,6 +50,13 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->databaseNotifications(false)
             ->navigationGroups(['Penjualan', 'Katalog', 'Persediaan', 'Pembelian', 'Produksi & mutu', 'Konten', 'Chat & AI', 'Pengaturan'])
+            ->navigationItems([
+                \Filament\Navigation\NavigationItem::make('Hutang')
+                    ->group('Pembelian')->sort(3)->icon(\Filament\Support\Icons\Heroicon::OutlinedReceiptPercent)
+                    ->url(fn (): string => \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'hutang']))
+                    ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.purchases.index') && request()->query('tab') === 'hutang')
+                    ->visible(fn (): bool => \App\Support\Stok::bolehLihatHarga()),
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

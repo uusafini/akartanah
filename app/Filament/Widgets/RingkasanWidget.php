@@ -61,7 +61,13 @@ class RingkasanWidget extends Widget
         $stokMenipis = \App\Models\Item::query()->aktif()->where('min_stock', '>', 0)
             ->whereRaw('COALESCE((select sum(qty) from stock_levels where stock_levels.item_id = items.id), 0) <= items.min_stock')->count();
 
+        $hutangTempo = \App\Support\Stok::bolehLihatHarga() ? \App\Models\Purchase::query()->where('is_cancelled', false)->where('payment_status', '!=', 'Lunas')
+            ->whereNotNull('due_on')->whereDate('due_on', '<=', today()->addDays(7))->count() : 0;
+        $belumDiterima = $user->can('stok.lihat') || $user->can('pembelian.lihat') ? \App\Models\Purchase::query()->where('is_cancelled', false)->where('receive_status', '!=', 'Diterima')->count() : 0;
+
         $perhatian = array_values(array_filter([
+            $hutangTempo ? ['teks' => "$hutangTempo nota pembelian jatuh tempo dalam 7 hari", 'url' => \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'hutang'])] : null,
+            $belumDiterima ? ['teks' => "$belumDiterima nota pembelian barangnya belum diterima lengkap", 'url' => \App\Filament\Resources\Purchases\PurchaseResource::canViewAny() ? \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'terima']) : null] : null,
             $konfirmasi ? ['teks' => "$konfirmasi pesanan baru dari situs menunggu konfirmasi ongkir", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl('index', ['tableFilters' => ['status' => ['value' => 'Menunggu konfirmasi']]]) : null] : null,
             $perluProses ? ['teks' => "$perluProses pesanan sudah dibayar dan perlu dikemas atau dikirim", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,
             $menungguBayar ? ['teks' => "$menungguBayar pesanan menunggu pembayaran", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,

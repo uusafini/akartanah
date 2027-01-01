@@ -86,6 +86,21 @@ Stok tidak boleh minus kecuali Superadmin. Harga beli, HPP, dan nilai stok hanya
 `pembelian.lihat` (Superadmin, Owner, Admin). Izin baru `pembelian.*` dan `produksi.*` ditambahkan oleh migrasi
 tanpa mengubah izin lain.
 
+### Pembelian (Tahap 2)
+
+- **Pembelian › Pembelian**: nota pemasok (nomor otomatis PB-ymm-0001), gudang tujuan, nomor nota pemasok,
+  jatuh tempo otomatis dari termin pemasok, baris barang dengan satuan beli, ongkir, biaya lain, diskon, PPN, foto nota
+  (disimpan privat di `storage/app/private`).
+- **Terima barang** (boleh sebagian) membukukan mutasi "Pembelian masuk" per baris. Harga pokok per satuan dasar =
+  (nilai baris + bagian ongkir dan biaya lain − bagian diskon) ÷ (jumlah × isi satuan). PPN tidak masuk harga pokok.
+  Setelah ada barang diterima, isi dan biaya nota terkunci.
+- **Catat pembayaran** (cicilan atau lunas, bukti bayar). Status bayar dan sisa dihitung dari pembayaran.
+- Tab **Belum diterima** dan **Hutang** (menu Hutang, urut jatuh tempo). Lencana merah di menu Pembelian =
+  hutang jatuh tempo dalam 7 hari; ringkasan dashboard ikut menampilkannya.
+- **Riwayat pembelian** per barang (harga per pemasok) dan per pemasok.
+- Staf gudang (`stok.ubah`) bisa membuka daftar pembelian dan menekan Terima barang, tanpa melihat harga dan tanpa
+  membuka atau mengubah nota.
+
 ### Cek Batch & QR Kartu Mutu
 
 Halaman `/batch` bisa memindai QR dari kamera HP, membaca QR dari foto, atau menerima nomor batch yang diketik.

@@ -214,7 +214,7 @@ class ItemResource extends Resource
 
     public static function getRelations(): array
     {
-        return [LevelsRelationManager::class, MovementsRelationManager::class];
+        return [LevelsRelationManager::class, MovementsRelationManager::class, RelationManagers\PurchaseItemsRelationManager::class];
     }
 
     public static function getPages(): array
