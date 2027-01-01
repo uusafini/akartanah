@@ -101,6 +101,20 @@ tanpa mengubah izin lain.
 - Staf gudang (`stok.ubah`) bisa membuka daftar pembelian dan menekan Terima barang, tanpa melihat harga dan tanpa
   membuka atau mengubah nota.
 
+### Produksi (Tahap 3)
+
+- **Produksi & mutu › Resep**: barang hasil (cara pengadaan Produksi atau Beli & produksi), hasil per resep, perkiraan
+  susut, biaya tambahan per resep, komponen (bahan, kemasan) dalam satuan dasar. Perkiraan HPP dari HPP bahan saat ini.
+- **Produksi & mutu › Produksi**: Rencana → **Mulai produksi** → **Selesaikan**.
+  - Rencana: pilih resep dan target; kebutuhan bahan dihitung dan dibandingkan dengan stok gudang.
+  - Mulai: bila barang hasil punya kode lini dan kode produk (di menu Barang), batch Kartu Mutu dibuat otomatis
+    (mis. GL-CP-2701-01, status Menunggu uji).
+  - Selesai: isi hasil nyata dan bahan terpakai. Bahan keluar ("Pakai produksi"), hasil masuk ("Hasil produksi")
+    dengan HPP = (Σ terpakai × HPP bahan + biaya tambahan) ÷ hasil nyata. Stok hanya bergerak di langkah ini.
+  - Hasil dengan batch **tertahan** (kolom "Tertahan uji" di Stok) sampai status batch diubah ke **Lolos**;
+    bila status batch kembali ke selain Lolos, stok ditahan lagi.
+- Produk Seri Galuh dikenali dari koleksi `seri-galuh`; migrasi `2027_01_09_000200` memperbaiki jenis barangnya.
+
 ### Cek Batch & QR Kartu Mutu
 
 Halaman `/batch` bisa memindai QR dari kamera HP, membaca QR dari foto, atau menerima nomor batch yang diketik.

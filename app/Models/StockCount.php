@@ -11,6 +11,8 @@ class StockCount extends Model
 {
     protected $guarded = ['id'];
 
+    protected $attributes = ['status' => 'Draf'];
+
     protected function casts(): array
     {
         return ['counted_on' => 'date', 'approved_at' => 'datetime'];

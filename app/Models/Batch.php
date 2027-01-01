@@ -26,7 +26,18 @@ class Batch extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Status Lolos melepas stok hasil produksi yang tertahan; status lain menahannya lagi.
+        static::updated(function (Batch $b) {
+            if ($b->wasChanged('status')) {
+                Production::sesuaikanTahanan($b);
+            }
+        });
+    }
+
     public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+    public function productions(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(Production::class); }
 
     /** Kode batch selalu huruf besar tanpa spasi. */
     public function setCodeAttribute(?string $v): void

@@ -134,11 +134,11 @@ return new class extends Migration
             ->whereNull('p.deleted_at')
             ->when($paket, fn ($q) => $q->where(fn ($w) => $w->whereNull('p.category_id')->orWhere('p.category_id', '!=', $paket)))
             ->orderBy('p.id')->orderBy('v.sort')->orderBy('v.id')
-            ->get(['v.id', 'v.sku', 'v.name as varian', 'p.name as produk', 'p.line']);
+            ->get(['v.id', 'v.sku', 'v.name as varian', 'p.name as produk', 'p.collections']);
 
         $sekarang = now();
         foreach ($varian as $v) {
-            $galuh = $v->line === 'Seri Galuh';
+            $galuh = in_array('seri-galuh', (array) json_decode((string) $v->collections, true), true);
             $id = DB::table('items')->insertGetId([
                 'code' => $v->sku,
                 'name' => trim($v->produk.' · '.$v->varian),

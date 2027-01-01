@@ -45,6 +45,7 @@ class Item extends Model
     public function movements(): HasMany { return $this->hasMany(StockMovement::class); }
     public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
     public function purchaseItems(): HasMany { return $this->hasMany(PurchaseItem::class); }
+    public function recipes(): HasMany { return $this->hasMany(Recipe::class); }
     public function variant(): HasOne { return $this->hasOne(ProductVariant::class); }
 
     public function scopeAktif(Builder $q): Builder

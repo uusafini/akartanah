@@ -17,6 +17,8 @@ class Purchase extends Model
 {
     protected $guarded = ['id'];
 
+    protected $attributes = ['receive_status' => 'Belum diterima', 'payment_status' => 'Belum bayar', 'is_cancelled' => false, 'paid' => 0];
+
     public const CARA_BAYAR = ['Transfer' => 'Transfer', 'Tunai' => 'Tunai', 'Giro' => 'Giro', 'Lainnya' => 'Lainnya'];
 
     protected function casts(): array

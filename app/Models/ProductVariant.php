@@ -19,7 +19,7 @@ class ProductVariant extends Model
             if ($v->item_id || ! $v->product || $v->product->category?->name === 'Paket & Edukasi' || Item::query()->where('code', strtoupper($v->sku))->exists()) {
                 return;
             }
-            $galuh = $v->product->line === 'Seri Galuh';
+            $galuh = in_array('seri-galuh', (array) $v->product->collections, true);
             $item = Item::query()->create([
                 'code' => $v->sku,
                 'name' => trim($v->product->name.' · '.$v->name),
