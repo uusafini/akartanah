@@ -699,6 +699,7 @@ a.at-perhatian-item:focus-visible {
 .fi-sidebar-group[data-group-label="Penjualan"] { --at-grup: #C96A1B; }
 .fi-sidebar-group[data-group-label="Katalog"] { --at-grup: #2F6FB0; }
 .fi-sidebar-group[data-group-label="Gudang"] { --at-grup: #8A5A2B; }
+.fi-sidebar-group[data-group-label="Produksi"] { --at-grup: #B0413E; }
 .fi-sidebar-group[data-group-label="Konten"] { --at-grup: #7A4FC0; }
 .fi-sidebar-group[data-group-label="Chat & AI"] { --at-grup: #0F8C7E; }
 .fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #5A6675; }
@@ -706,6 +707,7 @@ a.at-perhatian-item:focus-visible {
 .dark .fi-sidebar-group[data-group-label="Penjualan"] { --at-grup: #F0A860; }
 .dark .fi-sidebar-group[data-group-label="Katalog"] { --at-grup: #7DB3E8; }
 .dark .fi-sidebar-group[data-group-label="Gudang"] { --at-grup: #D2A46E; }
+.dark .fi-sidebar-group[data-group-label="Produksi"] { --at-grup: #EE8F8B; }
 .dark .fi-sidebar-group[data-group-label="Konten"] { --at-grup: #B79BEA; }
 .dark .fi-sidebar-group[data-group-label="Chat & AI"] { --at-grup: #5CCFC0; }
 .dark .fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #A9B4C2; }

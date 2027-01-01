@@ -103,7 +103,7 @@ tanpa mengubah izin lain.
 
 ### Produksi (Tahap 3)
 
-- **Produksi & mutu › Resep**: barang hasil (cara pengadaan Produksi atau Beli & produksi), hasil per resep, perkiraan
+- **Produksi › Resep**: barang hasil (cara pengadaan Produksi atau Beli & produksi), hasil per resep, perkiraan
   susut, biaya tambahan per resep, komponen (bahan, kemasan) dalam satuan dasar. Perkiraan HPP dari HPP bahan saat ini.
 - **Produksi & mutu › Produksi**: Rencana → **Mulai produksi** → **Selesaikan**.
   - Rencana: pilih resep dan target; kebutuhan bahan dihitung dan dibandingkan dengan stok gudang.
