@@ -75,7 +75,6 @@ class ProductResource extends Resource
                 TextInput::make('subcategory')->label('Subkategori'),
                 Select::make('line')->label('Lini')->options(Product::LINI),
                 TextInput::make('badge')->label('Label kartu'),
-                TextInput::make('featured_rank')->label('Urutan di Produk pilihan')->numeric()->minValue(1)->helperText('Isi 1, 2, 3… agar tampil di beranda. Kosongkan bila tidak.'),
                 TagsInput::make('collections')->label('Koleksi')->columnSpanFull(),
             ]),
             Section::make('Deskripsi')->schema([

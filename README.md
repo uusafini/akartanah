@@ -59,6 +59,12 @@ ditulis di `resources/css/situs-tambahan.css`.
   **Kirim rincian ke WhatsApp** (berisi total, rekening, dan tautan status), lalu **Tandai menunggu bayar**.
 - Rekening pembayaran, minimal belanja, dan kontak diatur di **Pengaturan › Pengaturan situs**.
 
+### Produk Terlaris di beranda
+
+Dipilih dan diurutkan tim di **Penjualan › Produk terlaris** (bagian dari strategi penjualan, bukan hitungan otomatis).
+Atur judul bagian, label produk pertama, urutan produk (tombol naik/turun), dan varian yang ditampilkan.
+Urutan yang sama dipakai untuk urutan "Disarankan" di katalog.
+
 ### Promo khusus (kartu promo di beranda)
 
 Diatur di **Penjualan › Promo khusus** (Superadmin; Owner hanya melihat). Pilih satu produk atau beberapa varian

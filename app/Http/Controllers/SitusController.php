@@ -6,7 +6,6 @@ use App\Models\Article;
 use App\Models\Batch;
 use App\Models\Category;
 use App\Models\News;
-use App\Models\OrderItem;
 use App\Models\Page;
 use App\Models\Popup;
 use App\Models\Product;
@@ -36,6 +35,7 @@ class SitusController extends Controller
                 'promo' => $this->promoAktif(),
                 'unggulan' => $unggulan['produk'],
                 'judulUnggulan' => $unggulan['judul'],
+                'labelUnggulan' => $unggulan['label'],
                 'koleksi' => Cache::remember('situs:koleksi', 300, fn () => $this->hitungKoleksi()),
                 'panduan' => $this->artikelTerbit()->limit(6)->get(),
                 'testimoni' => Testimonial::query()->with('product:id,slug,name,image')
@@ -253,26 +253,36 @@ class SitusController extends Controller
             ->orderByDesc('pinned')->orderByDesc('date')->orderByDesc('id');
     }
 
-    /** Terlaris dari penjualan 90 hari terakhir bila datanya cukup; bila belum, pakai "Produk pilihan" dari dashboard. */
+    /**
+     * Produk Terlaris di beranda, dipilih dan diurutkan tim di dashboard (Penjualan › Produk terlaris).
+     * Setiap baris boleh menentukan varian yang ditampilkan; bila kosong dipakai varian pertama.
+     */
     private function produkTerlaris(): array
     {
+        $cfg = (array) \App\Models\Setting::ambil('terlaris', []);
+        $daftar = collect($cfg['daftar'] ?? [])->filter(fn ($b) => ! empty($b['product_id']))->values();
         $dasar = fn () => Product::query()->whereIn('status', ['Aktif', 'Uji pasar'])
             ->with(['variants' => fn ($q) => $q->where('is_active', true)->orderBy('sort')]);
 
-        $laku = OrderItem::query()->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->join('product_variants', 'product_variants.id', '=', 'order_items.product_variant_id')
-            ->whereIn('orders.status', ['Dibayar', 'Dikemas', 'Dikirim', 'Selesai'])
-            ->where('orders.created_at', '>=', now()->subDays(90))
-            ->selectRaw('product_variants.product_id as pid, sum(order_items.qty) as n')
-            ->groupBy('product_variants.product_id')->orderByDesc('n')->limit(5)->pluck('n', 'pid');
+        if ($daftar->isEmpty()) {
+            $produk = $dasar()->whereNotNull('featured_rank')->orderBy('featured_rank')->limit(5)->get();
+        } else {
+            $ada = $dasar()->whereIn('id', $daftar->pluck('product_id'))->get()->keyBy('id');
+            $produk = $daftar->map(function ($b) use ($ada) {
+                $p = $ada->get($b['product_id']);
+                if ($p) {
+                    $p->varianTampil = $p->variants->firstWhere('id', $b['variant_id'] ?? null) ?? $p->variants->first();
+                }
 
-        if ($laku->count() >= 5 && $laku->sum() >= 20) {
-            $produk = $dasar()->whereIn('id', $laku->keys())->get()->sortBy(fn ($p) => array_search($p->id, $laku->keys()->all()))->values();
-
-            return ['judul' => 'Produk Terlaris', 'produk' => $produk];
+                return $p;
+            })->filter()->values();
         }
 
-        return ['judul' => 'Produk pilihan', 'produk' => $dasar()->whereNotNull('featured_rank')->orderBy('featured_rank')->limit(5)->get()];
+        return [
+            'judul' => $cfg['judul'] ?? 'Produk Terlaris',
+            'label' => $cfg['label'] ?? 'No. 1 terlaris',
+            'produk' => $produk,
+        ];
     }
 
     /** Promo khusus untuk kartu beranda: yang berlaku, tampil di beranda, dan isinya masih bisa dibeli. */

@@ -110,7 +110,7 @@ class DataAwalSeeder extends Seeder
         return $teks ? \Illuminate\Support\Str::limit($teks, 155, '…') : null;
     }
 
-    /** Lima produk yang tampil sebagai "Produk pilihan" di beranda prototipe. */
+    /** Lima produk awal di "Produk Terlaris" beranda (bisa diubah di Penjualan › Produk terlaris). */
     private const UNGGULAN = ['pg1' => 1, 'p1' => 2, 'p3' => 3, 'p52' => 4, 'p4' => 5];
 
     private function konten(): void

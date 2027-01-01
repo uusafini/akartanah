@@ -144,7 +144,7 @@
 
     {{-- Produk pilihan / terlaris --}}
     @if ($unggulan->isNotEmpty())
-        @php $pertama = $unggulan->first(); $v1 = $pertama->variants->first(); @endphp
+        @php $pertama = $unggulan->first(); $v1 = $pertama->varianTampil ?? $pertama->variants->first(); @endphp
         <section aria-label="{{ $judulUnggulan }}" class="px-4 space-y-3">
             <div class="flex items-end justify-between">
                 <div><h2 class="text-[18px] font-bold text-[#242926]">{{ $judulUnggulan }}</h2></div>
@@ -155,7 +155,7 @@
                     @if ($pertama->image)<img src="{{ Situs::gambar($pertama->image) }}" alt="{{ $pertama->name }} — AkarTanah" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async">@endif
                 </a>
                 <div class="flex-1 min-w-0 flex flex-col" style="padding:14px 14px 14px 16px">
-                    <span class="self-start" style="font-size:12px;font-weight:800;color:#1E3D22;background:linear-gradient(135deg,#F3D78E 0%,#C99B3B 100%);padding:4px 10px;border-radius:999px">{{ $judulUnggulan === 'Produk Terlaris' ? 'No. 1 terlaris' : ($pertama->badge ?: 'Pilihan utama') }}</span>
+                    <span class="self-start" style="font-size:12px;font-weight:800;color:#1E3D22;background:linear-gradient(135deg,#F3D78E 0%,#C99B3B 100%);padding:4px 10px;border-radius:999px">{{ $labelUnggulan }}</span>
                     <a href="{{ route('produk', $pertama->slug) }}" class="text-left text-[14.5px] font-bold leading-snug line-clamp-3 mt-2.5">{{ $pertama->name }}@if ($v1) – {{ $v1->name }}@endif</a>
                     <span class="text-[12px] mt-1 flex items-center" style="color:rgba(250,248,239,.72)">{{ $lini($pertama) }}</span>
                     <div class="mt-auto pt-3 flex items-end justify-between gap-2">
@@ -170,7 +170,7 @@
             @if ($unggulan->count() > 1)
                 <ol class="bg-[#FFFFFF] border border-[#E4DDCF]" style="border-radius:20px;padding:2px 12px">
                     @foreach ($unggulan->skip(1) as $p)
-                        @php $v = $p->variants->first(); @endphp
+                        @php $v = $p->varianTampil ?? $p->variants->first(); @endphp
                         <li style="{{ $loop->first ? 'border-top:none' : 'border-top:1px solid #EEE8DC' }}">
                             <a href="{{ route('produk', $p->slug) }}" class="w-full flex items-center gap-3 text-left" style="padding:12px 0">
                                 <span class="text-center shrink-0" aria-hidden="true" style="width:18px;font-size:20px;font-weight:800;color:{{ $loop->iteration <= 2 ? '#8A6418' : '#5C635E' }}">{{ $loop->iteration + 1 }}</span>
