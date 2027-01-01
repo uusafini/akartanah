@@ -114,7 +114,11 @@ class OrderResource extends Resource
                 TextInput::make('discount')->label('Diskon (Rp)')->numeric()->default(0),
                 TextInput::make('total')->label('Total (Rp)')->numeric()->default(0)->helperText('Dihitung otomatis saat disimpan: subtotal + ongkir − diskon.'),
                 TextInput::make('courier')->label('Kurir'),
+                TextInput::make('shipping_service')->label('Layanan kurir')->placeholder('mis. REG'),
                 TextInput::make('tracking_number')->label('No. resi'),
+                TextInput::make('destination_label')->label('Tujuan (RajaOngkir)')->columnSpan(2)->disabled()->dehydrated(false)
+                    ->helperText(fn ($record) => $record?->weight_gram ? 'Berat dihitung '.number_format($record->weight_gram, 0, ',', '.').' g'.($record->shipping_etd ? ' · estimasi '.$record->shipping_etd.' hari' : '') : null)
+                    ->visible(fn ($record) => filled($record?->destination_label)),
                 TextInput::make('recipient_name')->label('Nama penerima'),
                 TextInput::make('recipient_phone')->label('WhatsApp penerima')->helperText('Format 62…'),
                 TextInput::make('city')->label('Kota/kabupaten'),

@@ -2,6 +2,12 @@
 
 return [
 
+    // RajaOngkir API V2 (Komerce). Kunci dari dashboard RajaOngkir / Komerce.
+    'rajaongkir' => [
+        'key' => env('RAJAONGKIR_KEY'),
+        'url' => env('RAJAONGKIR_URL', 'https://rajaongkir.komerce.id/api/v1'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

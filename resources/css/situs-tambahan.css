@@ -129,3 +129,23 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 .atp-var .at-var-stok{display:block;font-size:11px!important;line-height:1.3;font-weight:600;color:#8A918C;margin-top:1px}
 [data-ke-keranjang][disabled],[data-beli][aria-disabled="true"]{background:#8A918C!important;cursor:not-allowed;pointer-events:none}
 .at-kartu-habis{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:rgba(36,41,38,.82);color:#FAF8EF;font-size:11.5px;font-weight:600}
+/* Ongkir otomatis (checkout) */
+.at-tujuan{position:relative}
+.at-tujuan>label{font-size:13px;font-weight:700;color:#242926}
+.at-k-isian small,.at-tujuan small{font-size:12px;color:#5C635E}
+.at-tujuan-daftar{position:absolute;left:0;right:0;top:calc(100% - 18px);z-index:20;max-height:260px;overflow:auto;background:#fff;border:1px solid #BDB6A8;border-radius:12px;box-shadow:0 10px 24px rgba(36,41,38,.14);padding:4px}
+.at-tujuan-daftar li{padding:10px 10px;border-radius:8px;font-size:13.5px;line-height:1.35;color:#242926;cursor:pointer}
+.at-tujuan-daftar li:hover,.at-tujuan-daftar li[aria-selected="true"]{background:#EEF3EE}
+.at-tujuan-daftar li.kosong{color:#5C635E;cursor:default;background:none}
+.at-kurir{border:0;padding:0;margin:0}
+.at-kurir legend{font-size:13px;font-weight:700;color:#242926;margin-bottom:6px}
+.at-kurir>div{display:flex;flex-direction:column;gap:6px}
+.at-kurir-opsi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #D8D2C4;border-radius:12px;background:#FBFAF6;cursor:pointer}
+.at-kurir-opsi:has(input:checked){border-color:#2D4F3E;background:#EEF3EE;box-shadow:inset 0 0 0 1px #2D4F3E}
+.at-kurir-opsi input{accent-color:#2D4F3E;width:18px;height:18px;flex:none}
+.at-kurir-opsi .nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.at-kurir-opsi .nm b{font-size:14px;color:#242926}
+.at-kurir-opsi .nm small{font-size:12px;color:#5C635E}
+.at-kurir-opsi .hg{font-size:14px;font-weight:700;color:#2D4F3E;white-space:nowrap}
+.at-kurir-muat{font-size:13px;color:#5C635E;padding:6px 0}
+.at-k-total small{font-size:12px;font-weight:500;color:#5C635E}

@@ -15,7 +15,15 @@
                 <x-ikon nama="circle-check" class="w-8 h-8" />
                 <div>
                     <b>Pesanan diterima</b>
-                    <p>Nomor pesananmu <strong>{{ $o->number }}</strong>. Tim kami akan menghitung ongkir lalu mengirim total dan cara pembayaran ke WhatsApp {{ \App\Support\Keranjang::tampilHp($o->recipient_phone) }}.</p>
+                    @if ($o->status === 'Menunggu bayar' && $rekening)
+                        <p>Nomor pesananmu <strong>{{ $o->number }}</strong>. Silakan transfer <strong>{{ Situs::rupiah($o->total) }}</strong> ke rekening di bawah, lalu kirim bukti transfer lewat WhatsApp.</p>
+                    @elseif ($o->status === 'Menunggu bayar')
+                        <p>Nomor pesananmu <strong>{{ $o->number }}</strong>. Total <strong>{{ Situs::rupiah($o->total) }}</strong>. Tim kami mengirim nomor rekening ke WhatsApp {{ \App\Support\Keranjang::tampilHp($o->recipient_phone) }}.</p>
+                    @elseif ($o->shipping)
+                        <p>Nomor pesananmu <strong>{{ $o->number }}</strong>. Tim kami mengecek pesanan lalu mengirim konfirmasi dan cara pembayaran ke WhatsApp {{ \App\Support\Keranjang::tampilHp($o->recipient_phone) }}.</p>
+                    @else
+                        <p>Nomor pesananmu <strong>{{ $o->number }}</strong>. Tim kami akan menghitung ongkir lalu mengirim total dan cara pembayaran ke WhatsApp {{ \App\Support\Keranjang::tampilHp($o->recipient_phone) }}.</p>
+                    @endif
                 </div>
             </div>
             <a href="{{ $waPelanggan }}" target="_blank" rel="noopener" class="at-k-btn w-full">Kirim rincian ke WhatsApp (lebih cepat diproses)</a>
@@ -46,9 +54,9 @@
                 @endforeach
             </ul>
             <div class="at-k-total"><span>Subtotal</span><b>{{ Situs::rupiah($o->subtotal) }}</b></div>
-            <div class="at-k-total"><span>Ongkir{{ $o->courier ? ' ('.$o->courier.')' : '' }}</span><b>{{ $o->shipping ? Situs::rupiah($o->shipping) : 'Dihitung tim kami' }}</b></div>
+            <div class="at-k-total"><span>Ongkir{{ $o->courier ? ' ('.trim($o->courier.' '.$o->shipping_service).')' : '' }}@if ($o->shipping_etd) <small class="block text-[12px] font-normal text-[#5C635E]">Estimasi {{ $o->shipping_etd }} hari</small>@endif</span><b>{{ $o->shipping ? Situs::rupiah($o->shipping) : 'Dihitung tim kami' }}</b></div>
             @if ($o->discount)<div class="at-k-total"><span>Diskon promo</span><b class="text-[#2D4F3E]">−{{ Situs::rupiah($o->discount) }}</b></div>@endif
-            @if ($o->status !== 'Menunggu konfirmasi')
+            @if ($o->status !== 'Menunggu konfirmasi' || $o->shipping)
                 <div class="at-k-total besar"><span>Total</span><b>{{ Situs::rupiah($o->total) }}</b></div>
             @else
                 <div class="at-k-total besar"><span>Total sementara (belum ongkir)</span><b>{{ Situs::rupiah($o->subtotal - $o->discount) }}</b></div>
@@ -72,7 +80,7 @@
         <section class="at-k-kartu">
             <h2>Dikirim ke</h2>
             <p class="text-[14px] text-[#242926]"><b>{{ $o->recipient_name }}</b> · {{ \App\Support\Keranjang::tampilHp($o->recipient_phone) }}</p>
-            <p class="text-[13px] text-[#3D4440]">{{ $o->shipping_address }}, {{ $o->city }} {{ $o->postal_code }}</p>
+            <p class="text-[13px] text-[#3D4440]">{{ $o->shipping_address }}, {{ $o->destination_label ?: $o->city }}{{ $o->destination_label ? '' : ' '.$o->postal_code }}</p>
             @if ($o->notes)<p class="text-[13px] text-[#5C635E] mt-1">Catatan: {{ $o->notes }}</p>@endif
         </section>
 

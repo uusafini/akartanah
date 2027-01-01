@@ -39,7 +39,10 @@ class PengaturanSitus extends Page
 
     public function mount(): void
     {
-        $this->form->fill((array) Setting::ambil('situs', []));
+        $this->form->fill(array_merge(
+            ['ongkir_langsung_bayar' => true, 'ongkir_kurir' => ['jne', 'pos', 'sicepat', 'jnt'], 'ongkir_berat_bawaan' => 1000],
+            (array) Setting::ambil('situs', [])
+        ));
     }
 
     public function form(Schema $schema): Schema
@@ -63,6 +66,41 @@ class PengaturanSitus extends Page
                     TextInput::make('atas_nama')->label('Atas nama')->required(),
                 ])->columns(3)->defaultItems(0)->addActionLabel('Tambah rekening'),
             ]),
+            Section::make('Ongkir otomatis (RajaOngkir)')->columns(2)
+                ->description(fn () => \App\Support\Ongkir::kunci()
+                    ? 'Kunci API RajaOngkir sudah terpasang. Pelanggan memilih kecamatan dan kurir di checkout, ongkir langsung dihitung.'
+                    : 'Kunci API belum diisi: tambahkan RAJAONGKIR_KEY di file .env (dari dashboard RajaOngkir), lalu muat ulang halaman ini.')
+                ->headerActions([
+                    Action::make('ujiOngkir')->label('Cek koneksi')->icon(Heroicon::OutlinedSignal)->color('gray')
+                        ->action(function () {
+                            [$ok, $pesan] = \App\Support\Ongkir::uji();
+                            Notification::make()->title($ok ? 'RajaOngkir terhubung' : 'RajaOngkir belum terhubung')->body($pesan)->{$ok ? 'success' : 'danger'}()->send();
+                        }),
+                ])
+                ->schema([
+                    \Filament\Forms\Components\Toggle::make('ongkir_aktif')->label('Hitung ongkir otomatis di checkout')->columnSpanFull()
+                        ->helperText('Bila mati atau RajaOngkir sedang gangguan, checkout tetap bisa dipakai dan ongkir dikonfirmasi admin lewat WhatsApp seperti sebelumnya.'),
+                    \Filament\Forms\Components\Select::make('ongkir_asal_id')->label('Dikirim dari (kecamatan gudang)')->searchable()->columnSpanFull()
+                        ->getSearchResultsUsing(function (string $search) {
+                            $hasil = \App\Support\Ongkir::cariTujuan($search) ?? [];
+                            foreach ($hasil as $h) {
+                                Cache::put('ongkir:label:'.$h['id'], $h['label'], now()->addHour());
+                            }
+
+                            return collect($hasil)->pluck('label', 'id')->all();
+                        })
+                        ->getOptionLabelUsing(fn ($value) => Cache::get('ongkir:label:'.$value) ?? (\App\Support\Situs::cfg('ongkir_asal_label') ?: 'ID '.$value))
+                        ->live()->afterStateUpdated(fn ($state, $set) => $set('ongkir_asal_label', Cache::get('ongkir:label:'.$state)))
+                        ->helperText('Ketik nama kecamatan atau desa gudang, mis. "Cisaga".'),
+                    \Filament\Forms\Components\Hidden::make('ongkir_asal_label'),
+                    \Filament\Forms\Components\CheckboxList::make('ongkir_kurir')->label('Kurir yang ditawarkan')->options(\App\Support\Ongkir::KURIR)
+                        ->columns(3)->columnSpanFull()->default(['jne', 'pos', 'sicepat', 'jnt'])
+                        ->helperText('Semakin banyak kurir, semakin lama hitungan ongkir. Empat sampai enam kurir sudah cukup.'),
+                    TextInput::make('ongkir_berat_bawaan')->label('Berat bawaan per barang (gram)')->numeric()->minValue(1)->default(1000)
+                        ->helperText('Dipakai bila berat varian belum diisi di data produk.'),
+                    \Filament\Forms\Components\Toggle::make('ongkir_langsung_bayar')->label('Pesanan dengan ongkir otomatis langsung "Menunggu bayar"')->default(true)->inline(false)
+                        ->helperText('Pelanggan langsung melihat total dan rekening. Matikan bila admin ingin mengecek setiap pesanan dulu.'),
+                ]),
             Section::make('Mesin pencari')->description('Selama masa uji coba biarkan mati: Google dan mesin pencari lain diminta tidak membaca dan tidak menampilkan situs ini.')->schema([
                 \Filament\Forms\Components\Toggle::make('boleh_indeks')->label('Izinkan Google dan mesin pencari membaca situs')
                     ->helperText('Nyalakan saat situs siap diumumkan. Setelah dinyalakan, kirim sitemap (alamat-situs/sitemap.xml) di Google Search Console.'),
@@ -101,6 +139,11 @@ class PengaturanSitus extends Page
         $baru['min_belanja'] = (int) ($baru['min_belanja'] ?? 0);
         $baru['stok_aktif'] = (bool) ($baru['stok_aktif'] ?? false);
         $baru['boleh_indeks'] = (bool) ($baru['boleh_indeks'] ?? false);
+        $baru['ongkir_aktif'] = (bool) ($baru['ongkir_aktif'] ?? false);
+        $baru['ongkir_langsung_bayar'] = (bool) ($baru['ongkir_langsung_bayar'] ?? true);
+        $baru['ongkir_asal_id'] = ($baru['ongkir_asal_id'] ?? null) ? (int) $baru['ongkir_asal_id'] : null;
+        $baru['ongkir_berat_bawaan'] = max(1, (int) ($baru['ongkir_berat_bawaan'] ?? 1000));
+        $baru['ongkir_kurir'] = array_values((array) ($baru['ongkir_kurir'] ?? []));
         $baru['rekening'] = array_values((array) ($baru['rekening'] ?? []));
         Setting::simpan('situs', array_merge($lama, $baru));
         Cache::forget('situs:cfg');

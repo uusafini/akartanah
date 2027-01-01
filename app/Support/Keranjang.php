@@ -184,7 +184,11 @@ class Keranjang
 
         $hp = self::normalisasiHp($data['hp']);
 
-        $order = DB::transaction(function () use ($data, $hp, $item, $subtotal, $diskon, $paket) {
+        $ongkir = $data['ongkir'] ?? null;
+        $biayaKirim = $ongkir ? (int) $ongkir['biaya'] : 0;
+        $status = $ongkir && Situs::cfg('ongkir_langsung_bayar', true) ? 'Menunggu bayar' : 'Menunggu konfirmasi';
+
+        $order = DB::transaction(function () use ($data, $hp, $item, $subtotal, $diskon, $paket, $ongkir, $biayaKirim, $status) {
             // Kunci baris promo agar kuota tidak terlampaui oleh pesanan bersamaan
             if ($paket) {
                 foreach (Promo::query()->whereIn('id', array_keys($paket))->lockForUpdate()->get() as $p) {
@@ -213,11 +217,17 @@ class Keranjang
                 'recipient_name' => $data['nama'],
                 'recipient_phone' => $hp,
                 'channel' => 'web',
-                'status' => 'Menunggu konfirmasi',
+                'status' => $status,
                 'subtotal' => $subtotal,
-                'shipping' => 0,
+                'shipping' => $biayaKirim,
                 'discount' => $diskon,
-                'total' => $subtotal - $diskon,
+                'total' => $subtotal - $diskon + $biayaKirim,
+                'courier' => $ongkir ? (Ongkir::KURIR[$ongkir['kode']] ?? strtoupper($ongkir['kode'])) : null,
+                'shipping_service' => $ongkir['layanan'] ?? null,
+                'shipping_etd' => $ongkir ? Str::limit((string) $ongkir['etd'], 40, '') : null,
+                'destination_id' => $ongkir['tujuan_id'] ?? null,
+                'destination_label' => $ongkir ? Str::limit((string) ($ongkir['tujuan_label'] ?? ''), 255, '') : null,
+                'weight_gram' => $ongkir['berat'] ?? null,
                 'payment_method' => 'transfer',
                 'shipping_address' => $data['alamat'],
                 'city' => $data['kota'],
@@ -227,6 +237,11 @@ class Keranjang
                 'access_token' => Str::random(32),
             ]);
             $order->items()->createMany($item);
+
+            // Langsung "Menunggu bayar": stok dicadangkan sekarang (bila stok terhubung ke penjualan)
+            if ($status === 'Menunggu bayar') {
+                PenjualanStok::sinkron($order);
+            }
 
             return $order;
         });
@@ -242,6 +257,9 @@ class Keranjang
         } catch (\RuntimeException $e) {
             if ($e->getMessage() === 'KUOTA') {
                 return [null, 'Kuota promo baru saja habis. Hapus promo dari keranjang lalu coba lagi.'];
+            }
+            if ($e instanceof \App\Exceptions\StokKurang) {
+                return [null, $e->getMessage().' Kurangi jumlahnya atau tanyakan stok lewat WhatsApp.'];
             }
             throw $e;
         }
@@ -270,8 +288,14 @@ class Keranjang
             $baris[] = 'Diskon promo: -'.Situs::rupiah($o->discount);
             $baris[] = 'Setelah diskon: '.Situs::rupiah($o->subtotal - $o->discount);
         }
-        $baris[] = "Kirim ke: {$o->recipient_name}, {$o->shipping_address}, {$o->city}".($o->postal_code ? " {$o->postal_code}" : '');
-        $baris[] = 'Mohon info ongkir dan total pembayarannya. Terima kasih.';
+        $baris[] = "Kirim ke: {$o->recipient_name}, {$o->shipping_address}, ".($o->destination_label ?: $o->city).($o->postal_code && ! $o->destination_label ? " {$o->postal_code}" : '');
+        if ($o->shipping) {
+            $baris[] = 'Ongkir '.trim($o->courier.' '.$o->shipping_service).': '.Situs::rupiah($o->shipping);
+            $baris[] = '*Total: '.Situs::rupiah($o->total).'*';
+            $baris[] = 'Saya akan transfer ke rekening resmi AkarTanah. Terima kasih.';
+        } else {
+            $baris[] = 'Mohon info ongkir dan total pembayarannya. Terima kasih.';
+        }
 
         return implode("\n", $baris);
     }
@@ -285,7 +309,7 @@ class Keranjang
             $baris[] = "• {$i->name} × {$i->qty} = ".Situs::rupiah($i->total);
         }
         $baris[] = 'Subtotal: '.Situs::rupiah($o->subtotal);
-        $baris[] = 'Ongkir'.($o->courier ? " ({$o->courier})" : '').': '.Situs::rupiah($o->shipping);
+        $baris[] = 'Ongkir'.($o->courier ? ' ('.trim($o->courier.' '.$o->shipping_service).')' : '').': '.Situs::rupiah($o->shipping);
         if ($o->discount) {
             $baris[] = 'Diskon promo: -'.Situs::rupiah($o->discount);
         }

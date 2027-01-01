@@ -255,3 +255,16 @@ Rilis berikutnya: `cd ~/akartanah && bash deploy.sh` (menarik kode terbaru, migr
 - Jangan simpan `.env` di Git (sudah diabaikan).
 - Ganti kata sandi Superadmin setelah login pertama.
 - Sebelum pembayaran online diaktifkan, minta developer berpengalaman meninjau keamanan.
+
+## Ongkir otomatis (RajaOngkir)
+
+Checkout bisa menghitung ongkir langsung lewat RajaOngkir API V2 (Komerce).
+
+1. Daftar di https://rajaongkir.com (Komerce), buat kunci API (Shipping Cost).
+2. Isi di `.env`: `RAJAONGKIR_KEY=kunci-kamu`. Jangan pernah simpan kunci di Git.
+3. Dashboard › Pengaturan › Pengaturan situs › **Ongkir otomatis**: klik *Cek koneksi*, pilih kecamatan gudang (mis. Cisaga), centang kurir, nyalakan.
+4. Isi **berat (gram)** tiap varian di data produk. Varian tanpa berat memakai "berat bawaan".
+
+Alur: pelanggan mengetik kecamatan/kelurahan/kode pos → memilih kurir → total tampil. Saat pesanan dikirim, server menghitung ulang ongkir ke RajaOngkir (harga dari browser tidak dipakai). Bila pengaturan "langsung Menunggu bayar" menyala, pesanan langsung berstatus *Menunggu bayar* dan stok dicadangkan (bila stok terhubung).
+Bila kunci kosong, fitur mati, atau RajaOngkir gangguan, checkout kembali ke cara lama: pelanggan mengisi kota, admin mengonfirmasi ongkir lewat WhatsApp.
+Hasil pencarian tujuan di-cache 7 hari dan tarif 6 jam agar hemat kuota.

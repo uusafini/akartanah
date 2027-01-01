@@ -27,6 +27,8 @@ Route::controller(\App\Http\Controllers\KeranjangController::class)->group(funct
     Route::get('/keranjang/data', 'data')->middleware('throttle:60,1')->name('keranjang.data');
     Route::get('/checkout', 'checkout')->name('checkout');
     Route::post('/checkout', 'simpan')->middleware('throttle:10,1')->name('checkout.simpan');
+    Route::get('/ongkir/tujuan', 'ongkirTujuan')->middleware('throttle:40,1')->name('ongkir.tujuan');
+    Route::post('/ongkir/tarif', 'ongkirTarif')->middleware('throttle:30,1')->name('ongkir.tarif');
     Route::get('/pesanan', 'cek')->name('pesanan.cek');
     Route::post('/pesanan', 'cari')->middleware('throttle:10,1')->name('pesanan.cari');
     Route::get('/pesanan/{nomor}', 'lihat')->name('pesanan.lihat');

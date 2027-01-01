@@ -275,8 +275,125 @@
             hc.querySelector('input[name=isi]').value = JSON.stringify(valid);
             var kirim = hc.querySelector('[data-kirim-pesanan]');
             if (minimal > 0 && subtotal < minimal) { kirim.disabled = true; hc.querySelector('[data-info-min]').hidden = false; }
+            if (ongkirSiap) ongkirSiap(subtotal);
         });
-        hc.querySelector('form').addEventListener('submit', function () { var b = hc.querySelector('[data-kirim-pesanan]'); b.disabled = true; b.textContent = 'Mengirim pesanan…'; });
+        var ongkirSiap = null;
+        var fo = hc.querySelector('form[data-ongkir]');
+        if (fo) ongkirSiap = pasangOngkir(fo);
+        hc.querySelector('form').addEventListener('submit', function (e) {
+            var b = hc.querySelector('[data-kirim-pesanan]');
+            if (fo && !fo._manual) {
+                var pesan = !fo.tujuan_id.value ? 'Pilih kecamatan atau kelurahan tujuan dari daftar.' : (!fo.kurir.value ? 'Pilih kurir pengiriman dulu.' : '');
+                if (pesan) { e.preventDefault(); kabar(pesan); (fo.tujuan_id.value ? fo.querySelector('[data-pilih-kurir]') : fo.querySelector('[data-cari-tujuan]')).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+            }
+            b.disabled = true; b.textContent = 'Mengirim pesanan…';
+        });
+    }
+
+    // Ongkir otomatis (RajaOngkir): cari tujuan, lalu pilih kurir. Harga diverifikasi ulang di server saat pesanan dikirim.
+    function pasangOngkir(f) {
+        var cari = f.querySelector('[data-cari-tujuan]'), daftar = f.querySelector('[data-daftar-tujuan]'), info = f.querySelector('[data-tujuan-info]');
+        var kotak = f.querySelector('[data-pilih-kurir]'), isiKurir = f.querySelector('[data-daftar-kurir]');
+        var elBiaya = f.querySelector('[data-ongkir-biaya]'), elKurir = f.querySelector('[data-ongkir-kurir]'), elTotal = f.querySelector('[data-total]');
+        var subtotal = 0, hasil = [], aktifIdx = -1, tunda = null, minta = 0, tarif = [];
+        var token = (f.querySelector('input[name=_token]') || {}).value || '';
+        var totalkan = function () {
+            var t = tarif.find(function (x) { return x.kode + '|' + x.layanan === f.kurir.value; });
+            elBiaya.textContent = t ? rp(t.biaya) : (f.tujuan_id.value ? 'Pilih kurir' : 'Pilih tujuan');
+            elKurir.textContent = t ? '(' + t.nama.replace(/\s*\(.*\)$/, '') + ' ' + t.layanan + ')' : '';
+            elTotal.textContent = t ? rp(subtotal + t.biaya) : '–';
+        };
+        var manual = function (alasan) {
+            // RajaOngkir tidak bisa dihubungi: kembali ke cara lama, ongkir dikonfirmasi admin
+            f._manual = true; f.tujuan_id.value = ''; f.kurir.value = '';
+            var k = f.querySelector('[data-kota-manual]'); k.hidden = false; k.querySelector('input').required = true;
+            f.querySelector('[data-kodepos]').classList.remove('col-span-2');
+            f.querySelector('[data-tujuan]').hidden = true; kotak.hidden = true;
+            f.querySelector('[data-catatan-manual]').hidden = false;
+            elBiaya.textContent = 'Dikonfirmasi admin'; elKurir.textContent = ''; elTotal.textContent = rp(subtotal) + ' + ongkir';
+            if (alasan) kabar(alasan);
+        };
+        var tutup = function () { daftar.hidden = true; cari.setAttribute('aria-expanded', 'false'); aktifIdx = -1; };
+        var tandai = function (i) {
+            var li = daftar.children; aktifIdx = i;
+            for (var n = 0; n < li.length; n++) li[n].setAttribute('aria-selected', n === i ? 'true' : 'false');
+            if (li[i]) { cari.setAttribute('aria-activedescendant', li[i].id); li[i].scrollIntoView({ block: 'nearest' }); }
+        };
+        var tampil = function () {
+            daftar.innerHTML = '';
+            if (!hasil.length) { daftar.innerHTML = '<li class="kosong" role="option" aria-disabled="true">Tidak ditemukan. Coba nama kecamatan, kelurahan, atau kode pos.</li>'; }
+            hasil.forEach(function (h, i) {
+                var li = document.createElement('li'); li.id = 'tujuan-' + i; li.setAttribute('role', 'option'); li.textContent = h.label;
+                li.addEventListener('mousedown', function (e) { e.preventDefault(); pilih(i); });
+                daftar.appendChild(li);
+            });
+            daftar.hidden = false; cari.setAttribute('aria-expanded', 'true');
+        };
+        var pilih = function (i) {
+            var h = hasil[i]; if (!h) return;
+            cari.value = h.label; f.tujuan_id.value = h.id; f.tujuan_label.value = h.label;
+            if (h.kodepos && !f.kodepos.value) f.kodepos.value = h.kodepos;
+            tutup(); muatTarif();
+        };
+        var muatTarif = function () {
+            if (!f.tujuan_id.value || !f.isi.value) return;
+            var no = ++minta; f.kurir.value = ''; tarif = []; totalkan();
+            kotak.hidden = false; isiKurir.innerHTML = '<p class="at-kurir-muat">Menghitung ongkir…</p>';
+            var body = new URLSearchParams({ tujuan: f.tujuan_id.value, isi: f.isi.value, _token: token });
+            fetch(f.dataset.urlTarif, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token }, body: body })
+                .then(function (r) { return r.json(); })
+                .then(function (j) {
+                    if (no !== minta) return;
+                    if (!j.ok) { manual('Ongkir otomatis sedang tidak tersedia. Pesanan tetap bisa dikirim, ongkir dikonfirmasi admin.'); return; }
+                    tarif = j.data || [];
+                    if (!tarif.length) { isiKurir.innerHTML = '<p class="at-kurir-muat">Belum ada kurir yang melayani tujuan ini. Pilih kecamatan lain, atau kirim pesanan dan admin akan mengonfirmasi ongkir.</p>'; manual(); return; }
+                    isiKurir.innerHTML = '';
+                    var lama = f.dataset.kurirLama || '';
+                    tarif.forEach(function (t, i) {
+                        var nilai = t.kode + '|' + t.layanan;
+                        var l = document.createElement('label'); l.className = 'at-kurir-opsi';
+                        var r = document.createElement('input'); r.type = 'radio'; r.name = 'pilihan_kurir'; r.value = nilai;
+                        var a = document.createElement('span'); a.className = 'nm';
+                        var b = document.createElement('b'); b.textContent = t.nama.replace(/\s*\(.*\)$/, '') + ' ' + t.layanan;
+                        var c = document.createElement('small'); c.textContent = [t.deskripsi, t.etd ? 'estimasi ' + t.etd + ' hari' : ''].filter(Boolean).join(' · ');
+                        a.appendChild(b); a.appendChild(c);
+                        var h = document.createElement('span'); h.className = 'hg'; h.textContent = rp(t.biaya);
+                        r.addEventListener('change', function () { f.kurir.value = nilai; totalkan(); });
+                        l.appendChild(r); l.appendChild(a); l.appendChild(h); isiKurir.appendChild(l);
+                        if (nilai === lama || (!lama && i === 0)) { r.checked = true; f.kurir.value = nilai; }
+                    });
+                    f.dataset.kurirLama = '';
+                    info.textContent = 'Berat kiriman ± ' + (j.berat >= 1000 ? (Math.round(j.berat / 100) / 10).toLocaleString('id-ID') + ' kg' : j.berat + ' g') + '.';
+                    totalkan();
+                })
+                .catch(function () { if (no === minta) manual('Ongkir otomatis sedang tidak tersedia. Pesanan tetap bisa dikirim, ongkir dikonfirmasi admin.'); });
+        };
+        cari.addEventListener('input', function () {
+            f.tujuan_id.value = ''; f.tujuan_label.value = ''; f.kurir.value = ''; kotak.hidden = true; tarif = []; totalkan();
+            clearTimeout(tunda);
+            var q = cari.value.trim(); if (q.length < 3) { tutup(); return; }
+            tunda = setTimeout(function () {
+                fetch(f.dataset.urlTujuan + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (j) {
+                        if (cari.value.trim() !== q) return;
+                        if (!j.ok) { manual('Pencarian tujuan sedang tidak tersedia. Isi kota secara manual, ongkir dikonfirmasi admin.'); return; }
+                        hasil = j.data || []; tampil();
+                    })
+                    .catch(function () { manual('Pencarian tujuan sedang tidak tersedia. Isi kota secara manual, ongkir dikonfirmasi admin.'); });
+            }, 350);
+        });
+        cari.addEventListener('keydown', function (e) {
+            if (daftar.hidden || !hasil.length) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); tandai(Math.min(hasil.length - 1, aktifIdx + 1)); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); tandai(Math.max(0, aktifIdx - 1)); }
+            else if (e.key === 'Enter') { e.preventDefault(); pilih(aktifIdx < 0 ? 0 : aktifIdx); }
+            else if (e.key === 'Escape') tutup();
+        });
+        cari.addEventListener('blur', function () { setTimeout(tutup, 150); });
+        // Kembali dari galat validasi: tujuan dan kurir lama dipakai lagi
+        f.dataset.kurirLama = f.kurir.value;
+        return function (s) { subtotal = s; totalkan(); if (f.tujuan_id.value) muatTarif(); };
     }
 
     // Geser perbandingan sketsa dan hasil akhir (Layanan): sketsa menutup foto jadi sesuai posisi geser
