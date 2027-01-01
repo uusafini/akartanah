@@ -65,6 +65,27 @@ Dipilih dan diurutkan tim di **Penjualan › Produk terlaris** (bagian dari stra
 Atur judul bagian, label produk pertama, urutan produk (tombol naik/turun), dan varian yang ditampilkan.
 Urutan yang sama dipakai untuk urutan "Disarankan" di katalog.
 
+### Persediaan (Tahap 1: barang, stok, opname, pemasok)
+
+Rancangan lengkap ada di dokumen "Rancangan Stok, Pembelian & Produksi AkarTanah". Tahap 1 menambahkan:
+
+- **Persediaan › Barang**: semua yang berstok (bahan baku, kemasan, barang jadi beli/produksi, perlengkapan),
+  satuan dasar, satuan beli (mis. 1 karung = 25 kg), stok minimum, pemasok utama, kode lini/produk untuk nomor batch.
+  Aksi **Sesuaikan stok** (koreksi, rusak) dan **Pindah gudang**.
+- **Persediaan › Stok**: stok per gudang, dicadangkan, tertahan uji, bisa dijual, keadaan, nilai stok.
+- **Persediaan › Mutasi stok**: buku besar semua barang masuk/keluar. Mutasi tidak bisa diubah atau dihapus.
+- **Persediaan › Opname**: hitung fisik per gudang; selisih dibukukan setelah disetujui Superadmin/Admin.
+  Opname pertama dipakai untuk stok awal; kolom HPP awal mengisi harga pokok barang yang belum punya HPP.
+- **Pembelian › Pemasok**: data pemasok.
+- Varian produk terhubung ke satu barang jadi (kolom **Barang (stok)** di form produk) dan punya pilihan
+  **Boleh pre-order saat habis**. Migrasi membuatkan barang untuk setiap varian, kecuali kategori Paket & Edukasi.
+  Produk lini Seri Galuh otomatis berjenis "Barang jadi produksi"; periksa dan sesuaikan jenis barang lainnya.
+
+Aturan: semua perubahan stok lewat `App\Support\Stok::catat()`. HPP rata-rata tertimbang bergerak per barang.
+Stok tidak boleh minus kecuali Superadmin. Harga beli, HPP, dan nilai stok hanya terlihat oleh peran dengan izin
+`pembelian.lihat` (Superadmin, Owner, Admin). Izin baru `pembelian.*` dan `produksi.*` ditambahkan oleh migrasi
+tanpa mengubah izin lain.
+
 ### Cek Batch & QR Kartu Mutu
 
 Halaman `/batch` bisa memindai QR dari kamera HP, membaca QR dari foto, atau menerima nomor batch yang diketik.

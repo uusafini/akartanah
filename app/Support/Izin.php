@@ -19,6 +19,8 @@ class Izin
         'kabar' => ['lihat', 'tulis', 'terbit'],
         'website' => ['lihat', 'ubah'],
         'promo' => ['lihat', 'ubah'],
+        'pembelian' => ['lihat', 'ubah'],
+        'produksi' => ['lihat', 'ubah'],
         'chat' => ['lihat', 'ubah'],
         'pengguna' => ['lihat', 'ubah'],
         'pengaturan' => ['lihat', 'ubah'],
@@ -26,11 +28,11 @@ class Izin
 
     public const PERAN = [
         'Superadmin' => '*',
-        'Owner' => ['ringkasan.lihat', 'promo.lihat', 'pesanan.lihat', 'pelanggan.lihat', 'produk.lihat', 'stok.lihat', 'batch.lihat', 'artikel.lihat', 'kabar.lihat', 'website.lihat', 'chat.lihat', 'pengaturan.lihat'],
-        'Admin' => ['pesanan.lihat', 'pesanan.ubah', 'pelanggan.lihat', 'pelanggan.ubah', 'produk.lihat', 'produk.ubah', 'stok.lihat', 'stok.ubah', 'batch.lihat', 'batch.ubah', 'artikel.lihat', 'artikel.tulis', 'artikel.terbit', 'kabar.lihat', 'kabar.tulis', 'kabar.terbit', 'chat.lihat'],
+        'Owner' => ['ringkasan.lihat', 'promo.lihat', 'pembelian.lihat', 'produksi.lihat', 'pesanan.lihat', 'pelanggan.lihat', 'produk.lihat', 'stok.lihat', 'batch.lihat', 'artikel.lihat', 'kabar.lihat', 'website.lihat', 'chat.lihat', 'pengaturan.lihat'],
+        'Admin' => ['pembelian.lihat', 'pembelian.ubah', 'produksi.lihat', 'pesanan.lihat', 'pesanan.ubah', 'pelanggan.lihat', 'pelanggan.ubah', 'produk.lihat', 'produk.ubah', 'stok.lihat', 'stok.ubah', 'batch.lihat', 'batch.ubah', 'artikel.lihat', 'artikel.tulis', 'artikel.terbit', 'kabar.lihat', 'kabar.tulis', 'kabar.terbit', 'chat.lihat'],
         'Admin Online' => ['pesanan.lihat', 'pesanan.ubah', 'pelanggan.lihat', 'pelanggan.ubah', 'produk.lihat', 'stok.lihat', 'chat.lihat', 'chat.ubah', 'kabar.lihat'],
         'Tim Konten' => ['produk.lihat', 'artikel.lihat', 'artikel.tulis', 'kabar.lihat', 'kabar.tulis'],
-        'Staf' => ['pesanan.lihat', 'stok.lihat', 'stok.ubah', 'batch.lihat', 'batch.ubah'],
+        'Staf' => ['produksi.lihat', 'produksi.ubah', 'pesanan.lihat', 'stok.lihat', 'stok.ubah', 'batch.lihat', 'batch.ubah'],
     ];
 
     /** @return list<string> */

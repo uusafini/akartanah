@@ -12,7 +12,6 @@ use App\Models\News;
 use App\Models\Order;
 use App\Models\Persona;
 use App\Models\Product;
-use App\Models\StockLevel;
 use App\Models\Testimonial;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Carbon;
@@ -59,14 +58,15 @@ class RingkasanWidget extends Widget
         $tinjauArtikel = Article::query()->where('status', 'Perlu ditinjau')->count() + News::query()->where('status', 'Perlu ditinjau')->count();
         $testiTanpaIzin = Testimonial::query()->where('consent', false)->count();
         $kbKedaluwarsa = KbItem::query()->where('status', 'Aktif')->whereNotNull('valid_until')->where('valid_until', '<', today())->count();
-        $stokMenipis = StockLevel::query()->whereColumn('qty', '<=', 'min_qty')->where('min_qty', '>', 0)->count();
+        $stokMenipis = \App\Models\Item::query()->aktif()->where('min_stock', '>', 0)
+            ->whereRaw('COALESCE((select sum(qty) from stock_levels where stock_levels.item_id = items.id), 0) <= items.min_stock')->count();
 
         $perhatian = array_values(array_filter([
             $konfirmasi ? ['teks' => "$konfirmasi pesanan baru dari situs menunggu konfirmasi ongkir", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl('index', ['tableFilters' => ['status' => ['value' => 'Menunggu konfirmasi']]]) : null] : null,
             $perluProses ? ['teks' => "$perluProses pesanan sudah dibayar dan perlu dikemas atau dikirim", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,
             $menungguBayar ? ['teks' => "$menungguBayar pesanan menunggu pembayaran", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,
             $tinjauArtikel ? ['teks' => "$tinjauArtikel tulisan menunggu ditinjau sebelum terbit", 'url' => $user->can('artikel.lihat') ? ArticleResource::getUrl() : null] : null,
-            $stokMenipis ? ['teks' => "$stokMenipis varian stoknya di bawah batas minimum", 'url' => null] : null,
+            $stokMenipis ? ['teks' => "$stokMenipis barang stoknya di bawah batas minimum", 'url' => $user->can('stok.lihat') ? \App\Filament\Resources\StockLevels\StockLevelResource::getUrl() : null] : null,
             $kbKedaluwarsa ? ['teks' => "$kbKedaluwarsa item basis pengetahuan sudah lewat masa berlaku", 'url' => $user->can('chat.lihat') ? KbItemResource::getUrl() : null] : null,
             $testiTanpaIzin ? ['teks' => "$testiTanpaIzin testimoni belum punya izin tayang", 'url' => $user->can('website.lihat') ? TestimonialResource::getUrl() : null] : null,
         ]));

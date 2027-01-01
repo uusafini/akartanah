@@ -52,7 +52,7 @@ class BatchResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBeaker;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Gudang & mutu';
+    protected static string|UnitEnum|null $navigationGroup = 'Produksi & mutu';
 
     protected static ?int $navigationSort = 1;
 

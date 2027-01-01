@@ -99,6 +99,12 @@ class ProductResource extends Resource
                         ->rule(fn ($get) => fn ($attr, $value, $fail) => $value && $value <= (int) $get('price') ? $fail('Harga coret harus lebih tinggi dari harga jual.') : null),
                     TextInput::make('weight_gram')->label('Berat (gram)')->numeric()->minValue(0),
                     Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
+                    Select::make('item_id')->label('Barang (stok)')->columnSpan(4)->searchable()
+                        ->relationship('item', 'name', fn ($query) => $query->whereIn('type', ['Barang jadi beli', 'Barang jadi produksi']))
+                        ->getOptionLabelFromRecordUsing(fn (\App\Models\Item $r) => $r->code.' · '.$r->name)
+                        ->unique('product_variants', 'item_id', ignoreRecord: true)
+                        ->helperText('Stok varian ini diambil dari barang tersebut. Kosong = stok tidak dilacak (mis. paket, kelas).'),
+                    Toggle::make('allow_preorder')->label('Boleh pre-order saat habis')->inline(false)->columnSpan(2),
                 ])->columns(6)->minItems(1)->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
             ]),
             Section::make('Foto dan SEO')->columns(2)->schema([

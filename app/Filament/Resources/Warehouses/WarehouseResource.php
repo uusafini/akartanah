@@ -50,9 +50,9 @@ class WarehouseResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Gudang & mutu';
+    protected static string|UnitEnum|null $navigationGroup = 'Persediaan';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $modelLabel = 'gudang';
 

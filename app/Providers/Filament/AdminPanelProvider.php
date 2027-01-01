@@ -49,7 +49,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(true)
             ->sidebarCollapsibleOnDesktop()
             ->databaseNotifications(false)
-            ->navigationGroups(['Penjualan', 'Katalog', 'Gudang & mutu', 'Konten', 'Chat & AI', 'Pengaturan'])
+            ->navigationGroups(['Penjualan', 'Katalog', 'Persediaan', 'Pembelian', 'Produksi & mutu', 'Konten', 'Chat & AI', 'Pengaturan'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
