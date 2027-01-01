@@ -23,14 +23,51 @@
         });
     });
 
-    // Bagikan (pakai menu bagikan HP bila ada, atau salin tautan)
-    document.querySelectorAll('[data-bagikan]').forEach(function (b) {
-        b.addEventListener('click', function () {
-            var url = b.dataset.bagikan || location.href, judul = b.dataset.judul || document.title;
-            if (navigator.share) { navigator.share({ title: judul, url: url }).catch(function () {}); return; }
-            if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.setAttribute('title', 'Tautan disalin'); });
+    // Lembar "Bagikan" seperti prototipe: WhatsApp, Facebook, X, Telegram, LinkedIn, Pinterest, Email, IG/TikTok, salin tautan
+    (function () {
+        var lembar = document.getElementById('at-bagikan'); if (!lembar) return;
+        var data = {}, asal = null;
+        var enc = encodeURIComponent;
+        var tujuan = {
+            wa: function (d) { return 'https://wa.me/?text=' + enc(d.judul + '\n' + d.url); },
+            fb: function (d) { return 'https://www.facebook.com/sharer/sharer.php?u=' + enc(d.url); },
+            x: function (d) { return 'https://x.com/intent/post?text=' + enc(d.judul) + '&url=' + enc(d.url); },
+            tg: function (d) { return 'https://t.me/share/url?url=' + enc(d.url) + '&text=' + enc(d.judul); },
+            li: function (d) { return 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(d.url); },
+            pin: function (d) { return 'https://www.pinterest.com/pin/create/button/?url=' + enc(d.url) + '&description=' + enc(d.judul) + (d.gambar ? '&media=' + enc(d.gambar) : ''); },
+            mail: function (d) { return 'mailto:?subject=' + enc(d.judul) + '&body=' + enc(d.judul + '\n\n' + d.url); }
+        };
+        var salin = function (teks, pesan) {
+            var selesai = function () { kabar(pesan || 'Tautan disalin.'); };
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(teks).then(selesai, selesai);
+            else { var t = document.createElement('textarea'); t.value = teks; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); selesai(); }
+        };
+        var tutup = function () { lembar.hidden = true; document.documentElement.style.overflow = ''; if (asal) asal.focus(); };
+        var buka = function (b) {
+            asal = b;
+            var gambar = b.dataset.gambar || (document.querySelector('meta[property="og:image"]') || {}).content || '';
+            data = { url: b.dataset.bagikan || location.href, judul: b.dataset.judul || document.title, jenis: b.dataset.jenis || 'AkarTanah', gambar: gambar };
+            lembar.querySelector('[data-bg-judul]').textContent = data.judul;
+            lembar.querySelector('[data-bg-jenis]').textContent = data.jenis;
+            var img = lembar.querySelector('[data-bg-gambar]'); if (gambar) img.src = gambar;
+            lembar.querySelectorAll('[data-bg-ke]').forEach(function (a) { var f = tujuan[a.dataset.bgKe]; a.href = f ? f(data) : '#'; });
+            lembar.querySelector('[data-bg-lain]').hidden = !navigator.share;
+            lembar.hidden = false; document.documentElement.style.overflow = 'hidden';
+            lembar.querySelector('[data-tutup-bagikan].tap-target').focus();
+        };
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-bagikan]'); if (b) { e.preventDefault(); buka(b); }
         });
-    });
+        lembar.addEventListener('click', function (e) {
+            if (e.target.closest('[data-tutup-bagikan]')) { tutup(); return; }
+            var ke = e.target.closest('[data-bg-ke]');
+            if (ke && ke.dataset.bgKe === 'ig') { e.preventDefault(); salin(data.url, 'Tautan disalin. Tempel di Instagram atau TikTok.'); return; }
+            if (ke) { setTimeout(tutup, 300); return; }
+            if (e.target.closest('[data-bg-salin]')) { salin(data.url); tutup(); return; }
+            if (e.target.closest('[data-bg-lain]')) { navigator.share({ title: data.judul, url: data.url }).catch(function () {}); tutup(); }
+        });
+        document.addEventListener('keydown', function (e) { if (!lembar.hidden && e.key === 'Escape') tutup(); });
+    })();
 
     // Pilihan urutan di katalog langsung diterapkan
     document.querySelectorAll('select[data-kirim]').forEach(function (s) {

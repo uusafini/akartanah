@@ -33,7 +33,7 @@
 
 @section('penuh')
 <div class="w-full min-h-screen sm:min-h-[calc(100vh-2rem)] flex flex-col bg-[#F6F4EE]">
-    @include('situs.kabar.kepala', ['kembali' => route('kabar.index'), 'bagikan' => route('kabar.show', $k->slug)])
+    @include('situs.kabar.kepala', ['kembali' => route('kabar.index'), 'bagikan' => route('kabar.show', $k->slug), 'judulBagikan' => $k->title, 'gambarBagikan' => $gambarOg])
     <article class="flex-1 pb-10 space-y-5">
         @if ($k->image)
             <figure>

@@ -133,7 +133,7 @@
                             @if ($normal > $promo->promo_price)<span class="text-[11px] text-[#5C635E] line-through">{{ Situs::rupiah($normal) }}</span>@endif
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <button type="button" data-bagikan="{{ route('beranda') }}" data-judul="{{ $promo->title }}" aria-label="Bagikan promo" class="tap-target relative w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#F0CDBE] text-[#A4543B] flex items-center justify-center at-hitb"><x-ikon nama="share2" class="w-3.5 h-3.5" /></button>
+                            <button type="button" data-bagikan="{{ route('beranda') }}" data-judul="{{ $promo->title }}" data-jenis="Promo" data-gambar="{{ $gambarPromo ? Situs::gambar($gambarPromo) : '' }}" aria-label="Bagikan promo" class="tap-target relative w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#F0CDBE] text-[#A4543B] flex items-center justify-center at-hitb"><x-ikon nama="share2" class="w-3.5 h-3.5" /></button>
                             <a href="{{ route('keranjang') }}" data-tambah-promo="{{ $promo->id }}" data-maks="{{ $maks }}" class="px-3 py-1.5 rounded-full bg-[#BA532D] hover:bg-[#9F4423] text-white text-[12px] font-semibold at-hit">{{ $promo->cta_label ?: 'Pesan' }}</a>
                         </span>
                     </div>

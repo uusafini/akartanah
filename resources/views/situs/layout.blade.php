@@ -61,6 +61,7 @@
         @endif
     </div>
 </div>
+@include('situs.partials.bagikan')
 <script src="{{ asset('js/situs.js') }}?v={{ @filemtime(public_path('js/situs.js')) }}" defer></script>
 </body>
 </html>

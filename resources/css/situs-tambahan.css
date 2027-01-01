@@ -97,3 +97,10 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 .at-k-lbl{align-self:flex-start;display:inline-block;padding:2px 7px;border-radius:6px;background:#BA532D;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;letter-spacing:.02em;margin-bottom:2px}
 .at-k-baris.promo{border-color:#F0CDBE;background:#FFFBF8}
 .at-k-qty button:disabled{color:#C9C3B6;cursor:not-allowed}
+/* Lembar bagikan: muncul dari bawah */
+#at-bagikan:not([hidden]) .at-bg-lembar{animation:at-bg-naik .28s cubic-bezier(.2,.9,.3,1)}
+#at-bagikan:not([hidden])>button{animation:at-bg-pudar .2s ease}
+@keyframes at-bg-naik{from{transform:translate(-50%,40px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+@keyframes at-bg-pudar{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#at-bagikan .at-bg-lembar,#at-bagikan>button{animation:none!important}}
+#at-bagikan [data-bg-ke]:focus-visible span:first-child{outline:2px solid #BA532D;outline-offset:2px}

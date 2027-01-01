@@ -6,5 +6,5 @@
             <span class="text-[16px] font-bold text-[#242926] truncate block mt-0.5">Kabar AkarTanah</span>
         </div>
     </div>
-    <button type="button" data-bagikan="{{ $bagikan }}" aria-label="Bagikan" class="tap-target relative w-9 h-9 rounded-full bg-[#F6F4EE] border border-[#E4DDCF] text-[#2D4F3E] flex items-center justify-center shrink-0 at-hitb"><x-ikon nama="share2" class="w-[18px] h-[18px]" /></button>
+    <button type="button" data-bagikan="{{ $bagikan }}" data-judul="{{ $judulBagikan ?? 'Kabar AkarTanah' }}" data-jenis="Kabar AkarTanah" data-gambar="{{ $gambarBagikan ?? '' }}" aria-label="Bagikan" class="tap-target relative w-9 h-9 rounded-full bg-[#F6F4EE] border border-[#E4DDCF] text-[#2D4F3E] flex items-center justify-center shrink-0 at-hitb"><x-ikon nama="share2" class="w-[18px] h-[18px]" /></button>
 </div>

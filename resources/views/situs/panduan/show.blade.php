@@ -64,7 +64,7 @@
         <div class="bar">
             <a href="{{ route('panduan.index', array_filter(['pilar' => $a->pillar])) }}" aria-label="Kembali ke daftar panduan" class="bk at-hit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
             <div class="bt"><small>Panduan · {{ $a->pillar ?: 'Artikel' }}</small><b>{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::before($a->title, ':'), 40) }}</b></div>
-            <button type="button" data-bagikan="{{ route('panduan.show', $a->slug) }}" data-judul="{{ $a->title }}" aria-label="Bagikan artikel" class="sh at-hit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></button>
+            <button type="button" data-bagikan="{{ route('panduan.show', $a->slug) }}" data-judul="{{ $a->title }}" data-jenis="{{ $a->pillar ? 'Panduan · '.$a->pillar : 'Panduan' }}" data-gambar="{{ $gambarOg }}" aria-label="Bagikan artikel" class="sh at-hit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></button>
         </div>
         <article>{!! $a->body !!}</article>
         @include('situs.partials.footer')
@@ -82,7 +82,7 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-bagikan="{{ route('panduan.show', $a->slug) }}" data-judul="{{ $a->title }}" aria-label="Bagikan panduan" class="tap-target relative w-9 h-9 rounded-full bg-[#F6F4EE] hover:bg-white border border-[#E4DDCF] text-[#2D4F3E] flex items-center justify-center at-hitb"><x-ikon nama="share2" class="w-[18px] h-[18px]" /></button>
+            <button type="button" data-bagikan="{{ route('panduan.show', $a->slug) }}" data-judul="{{ $a->title }}" data-jenis="{{ $a->pillar ? 'Panduan · '.$a->pillar : 'Panduan' }}" data-gambar="{{ $gambarOg }}" aria-label="Bagikan panduan" class="tap-target relative w-9 h-9 rounded-full bg-[#F6F4EE] hover:bg-white border border-[#E4DDCF] text-[#2D4F3E] flex items-center justify-center at-hitb"><x-ikon nama="share2" class="w-[18px] h-[18px]" /></button>
             @if ($berikut)
                 <a href="{{ route('panduan.show', $berikut->slug) }}" aria-label="Buka artikel selanjutnya: {{ $berikut->title }}" class="pl-3 pr-2 py-1.5 rounded-full bg-[#2D4F3E] text-[#FAF8EF] text-[12px] font-semibold shrink-0 inline-flex items-center gap-0.5 at-hit"><span>Selanjutnya</span><x-ikon nama="chevron-right" class="w-3.5 h-3.5" /></a>
             @endif
@@ -194,7 +194,7 @@
                     <span class="text-[14px] font-semibold text-[#242926] block">Panduan ini bermanfaat?</span>
                     <span class="text-[12px] text-[#5C635E]">Bagikan ke teman yang sedang belajar berkebun.</span>
                 </div>
-                <button type="button" data-bagikan="{{ route('panduan.show', $a->slug) }}" data-judul="{{ $a->title }}" class="px-3.5 py-2 rounded-full bg-[#2D4F3E] text-[#FAF8EF] text-[14px] font-semibold inline-flex items-center gap-1.5 shrink-0 at-hit"><x-ikon nama="share2" class="w-4 h-4" /><span>Bagikan</span></button>
+                <button type="button" data-bagikan="{{ route('panduan.show', $a->slug) }}" data-judul="{{ $a->title }}" data-jenis="{{ $a->pillar ? 'Panduan · '.$a->pillar : 'Panduan' }}" data-gambar="{{ $gambarOg }}" class="px-3.5 py-2 rounded-full bg-[#2D4F3E] text-[#FAF8EF] text-[14px] font-semibold inline-flex items-center gap-1.5 shrink-0 at-hit"><x-ikon nama="share2" class="w-4 h-4" /><span>Bagikan</span></button>
             </div>
 
             @if ($lainnya->isNotEmpty())
