@@ -50,7 +50,12 @@ if [ ! -f "$APP/storage/app/sudah-seed" ]; then
   $PHP artisan db:seed --force || gagal "db:seed"
   touch "$APP/storage/app/sudah-seed"
 fi
-$PHP artisan storage:link || true
+# Jalan pintas gambar lewat shell (fungsi symlink PHP sering dimatikan di shared hosting)
+if [ ! -L public/storage ] || [ ! -e public/storage ]; then
+  rm -rf public/storage
+  ln -s "$APP/storage/app/public" public/storage && echo "public/storage dibuat"
+fi
+mkdir -p storage/app/public/media && cp -n database/seeders/media/* storage/app/public/media/ 2>/dev/null
 
 # Arahkan domain utama: public_html menjadi jalan pintas ke akartanah/public (isi lama disimpan, tidak dihapus)
 if [ ! -L "$HOME/public_html" ]; then
