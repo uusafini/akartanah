@@ -1,0 +1,32 @@
+[
+ {
+  "code": "cs1",
+  "name": "Rina Sari",
+  "role": "Order Katalog & Klaim Voucher Panen",
+  "whatsapp": "6281229163929",
+  "photo": "media/a2bdc427b383.webp",
+  "nickname": "Rina",
+  "intro": "dari AkarTanah",
+  "focus": "produk, rekomendasi media tanam, pesanan, promo dan voucher, cara belanja, pengiriman, garansi, dan kemitraan reseller"
+ },
+ {
+  "code": "cs2",
+  "name": "Dimas Pratama",
+  "role": "Jasa Landscape & Makeover Balkon",
+  "whatsapp": "6281229163929",
+  "photo": "media/8e2fbd5c8ae7.webp",
+  "nickname": "Dimas",
+  "intro": "dari tim layanan AkarTanah",
+  "focus": "jasa penataan balkon, teras, dak atap, dan taman, instalasi smart garden dan penyiraman otomatis, perkiraan biaya, wilayah layanan, dan contoh proyek"
+ },
+ {
+  "code": "cs3",
+  "name": "Nadia Putri, S.P.",
+  "role": "Pelatihan Urban Farming & Masa Pensiun",
+  "whatsapp": "6281229163929",
+  "photo": "media/cdbc80303db5.webp",
+  "nickname": "Nadia",
+  "intro": "dari tim agronomi AkarTanah",
+  "focus": "agronomi dan budidaya: memilih tanaman, media dan pemupukan, hama dan penyakit, hidroponik, urban farming, serta pelatihan dan Program Kebun Persiapan Pensiun"
+ }
+]

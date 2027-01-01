@@ -1,0 +1,86 @@
+[
+ {
+  "code": "PT",
+  "name": "Perlindungan Tanaman",
+  "slug": "perlindungan-tanaman",
+  "menu": "Plant Care"
+ },
+ {
+  "code": "PK",
+  "name": "Paket & Edukasi",
+  "slug": "paket-solusi",
+  "menu": "Starter Kits & Bundles"
+ },
+ {
+  "code": "HY",
+  "name": "Hidroponik",
+  "slug": "hidroponik",
+  "menu": "Greenhouse & Hydroponics"
+ },
+ {
+  "code": "PN",
+  "name": "Pupuk & Nutrisi",
+  "slug": "pupuk-nutrisi",
+  "menu": "Pupuk & Nutrisi"
+ },
+ {
+  "code": "MT",
+  "name": "Media Tanam",
+  "slug": "media-tanam",
+  "menu": "Media Tanam"
+ },
+ {
+  "code": "PW",
+  "name": "Pot & Wadah Tanam",
+  "slug": "pot-wadah",
+  "menu": "Pot & Planter"
+ },
+ {
+  "code": "PB",
+  "name": "Perbanyakan Tanaman",
+  "slug": "perbanyakan-tanaman",
+  "menu": "Nursery Supplies"
+ },
+ {
+  "code": "AK",
+  "name": "Aksesori Berkebun",
+  "slug": "aksesori-berkebun",
+  "menu": "Tools & Equipment"
+ },
+ {
+  "code": "PO",
+  "name": "Pengolahan Organik",
+  "slug": "pengolahan-organik",
+  "menu": "Composting & Sustainability"
+ },
+ {
+  "code": "LT",
+  "name": "Lanskap & Taman",
+  "slug": "lanskap-taman",
+  "menu": "Garden & Landscape"
+ },
+ {
+  "code": "AB",
+  "name": "Alat Berkebun",
+  "slug": "alat-berkebun",
+  "menu": "Tools & Equipment"
+ },
+ {
+  "code": "IR",
+  "name": "Irigasi & Penyiraman",
+  "slug": "irigasi-penyiraman",
+  "menu": "Tools & Equipment"
+ },
+ {
+  "code": "BB",
+  "name": "Benih & Bibit",
+  "slug": "benih-bibit",
+  "menu": "Benih & Bibit"
+ },
+ {
+  "code": "TK",
+  "name": "Teknologi Pertanian",
+  "slug": "teknologi-pertanian",
+  "menu": "Greenhouse & Hydroponics"
+ }
+]

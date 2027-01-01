@@ -1,0 +1,170 @@
+[
+ {
+  "code": "GL-CP-2611-08",
+  "pid": "pg1",
+  "prod": "Cocopeat Galuh Low EC Terukur",
+  "size": "Blok 1 kg",
+  "prodDate": "24 November 2026",
+  "packDate": "27 November 2026",
+  "origin": "Sabut: Kec. Cisaga & Rajadesa, Ciamis",
+  "best": "November 2027",
+  "par": [
+   [
+    "pH",
+    "6,1",
+    "5,5 – 6,5",
+    "EN 13037"
+   ],
+   [
+    "EC",
+    "0,38 mS/cm",
+    "< 0,5 mS/cm",
+    "EN 13038"
+   ],
+   [
+    "Kadar air",
+    "18%",
+    "15 – 20%",
+    "Metode oven"
+   ],
+   [
+    "Daya kembang",
+    "14 L/kg",
+    "≥ 13 L/kg",
+    "Uji internal"
+   ],
+   [
+    "Kebersihan bahan",
+    "Bersih",
+    "Bebas batu & plastik",
+    "Pemeriksaan visual"
+   ]
+  ],
+  "tl": [
+   [
+    "18 Nov",
+    "Sabut diterima & diperiksa"
+   ],
+   [
+    "19–22 Nov",
+    "Diurai, dicuci 5 siklus, dikeringkan"
+   ],
+   [
+    "24 Nov",
+    "Diuji pH, EC, kadar air"
+   ],
+   [
+    "27 Nov",
+    "Dikemas & diberi Kartu Mutu"
+   ]
+  ]
+ },
+ {
+  "code": "GL-TG-2611-03",
+  "pid": "pg3",
+  "prod": "Tri-Galuh Mix",
+  "size": "Kebun 20 L",
+  "prodDate": "20 November 2026",
+  "packDate": "23 November 2026",
+  "origin": "Sabut: Kec. Cisaga · Sekam: Kec. Lakbok · Kohe: Kec. Banjarsari",
+  "best": "November 2027",
+  "par": [
+   [
+    "pH",
+    "6,6",
+    "6,0 – 7,0",
+    "EN 13037"
+   ],
+   [
+    "EC",
+    "1,1 mS/cm",
+    "< 1,5 mS/cm",
+    "EN 13038"
+   ],
+   [
+    "Kadar air",
+    "32%",
+    "25 – 40%",
+    "Metode oven"
+   ],
+   [
+    "Kematangan kohe",
+    "Matang",
+    "Tidak panas & tidak berbau",
+    "Uji suhu & aroma"
+   ]
+  ],
+  "tl": [
+   [
+    "10 Nov",
+    "Kohe mulai difermentasi"
+   ],
+   [
+    "17 Nov",
+    "Sabut & sekam bakar disiapkan"
+   ],
+   [
+    "20 Nov",
+    "Dicampur & diuji"
+   ],
+   [
+    "23 Nov",
+    "Dikemas & diberi Kartu Mutu"
+   ]
+  ]
+ },
+ {
+  "code": "GL-RB-2612-01",
+  "pid": "pg2",
+  "prod": "Racik Base + Booster Aroid",
+  "size": "Racik Base 5 L",
+  "prodDate": "1 Desember 2026",
+  "packDate": "3 Desember 2026",
+  "origin": "Sabut: Kec. Cisaga · Sekam: Kec. Lakbok",
+  "best": "Desember 2027",
+  "par": [
+   [
+    "pH",
+    "6,0",
+    "5,5 – 6,5",
+    "EN 13037"
+   ],
+   [
+    "EC",
+    "0,42 mS/cm",
+    "< 0,6 mS/cm",
+    "EN 13038"
+   ],
+   [
+    "Kadar air",
+    "20%",
+    "15 – 25%",
+    "Metode oven"
+   ],
+   [
+    "Porositas udara",
+    "22%",
+    "≥ 18%",
+    "EN 13041"
+   ]
+  ],
+  "tl": [
+   [
+    "26 Nov",
+    "Bahan diterima & diperiksa"
+   ],
+   [
+    "28 Nov",
+    "Racik Base dicampur"
+   ],
+   [
+    "1 Des",
+    "Diuji pH, EC, porositas"
+   ],
+   [
+    "3 Des",
+    "Dikemas bersama sachet booster"
+   ]
+  ]
+ }
+]

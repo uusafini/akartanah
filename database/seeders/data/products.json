@@ -1,0 +1,3516 @@
+[
+ {
+  "code": "q1",
+  "slug": "neem-oil-siap-semprot",
+  "name": "Neem Oil Siap Semprot – Minyak Mimba",
+  "category": "perlindungan-tanaman",
+  "subcategory": "Produk Pengendali",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Pengendali kutu putih, tungau, dan kutu daun berbahan minyak mimba, aman dipakai di dalam rumah.",
+  "description": "Larutan minyak mimba (neem oil) siap semprot untuk membantu mengendalikan kutu putih, tungau, dan kutu daun. Berbahan nabati dan tidak berbau menyengat, cocok untuk tanaman di dalam rumah.",
+  "suitability": "Tanaman hias indoor, aroid, anggrek, sayuran",
+  "limitation": "Semprot sore hari; jangan saat terik.",
+  "specs": [
+   {
+    "label": "Bahan aktif",
+    "value": "Minyak mimba (Azadirachta indica)"
+   },
+   {
+    "label": "Bentuk",
+    "value": "Cair siap semprot"
+   },
+   {
+    "label": "Aplikasi",
+    "value": "Setiap 5–7 hari saat ada hama"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "indoor",
+   "anggrek",
+   "organik"
+  ],
+  "image": "media/e92b70c895d3.svg",
+  "variants": [
+   {
+    "sku": "AT-PT-NEEM-100",
+    "name": "100 mL siap semprot",
+    "price": 39000,
+    "image": "media/e92b70c895d3.svg"
+   },
+   {
+    "sku": "AT-PT-NEEM-250R",
+    "name": "Refill 250 mL",
+    "price": 59000,
+    "image": "media/7401f5191f10.svg"
+   }
+  ]
+ },
+ {
+  "code": "q2",
+  "slug": "pestisida-nabati-3in1",
+  "name": "Pestisida Nabati 3-in-1 – Insektisida, Fungisida, Bakterisida",
+  "category": "perlindungan-tanaman",
+  "subcategory": "Produk Pengendali",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Satu botol untuk hama serangga, jamur, dan bakteri; dari ekstrak tanaman.",
+  "description": "Pestisida nabati pekat dari ekstrak sereh, cengkih, sirih, dan mimba. Membantu mengendalikan hama serangga sekaligus menekan jamur dan bakteri pada daun.",
+  "suitability": "Sayuran, cabai, tomat, tanaman buah",
+  "limitation": "Encerkan sesuai takaran di label.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Ekstrak sereh, cengkih, sirih, mimba"
+   },
+   {
+    "label": "Bentuk",
+    "value": "Pekat, encerkan 5 mL/L"
+   },
+   {
+    "label": "Kemasan",
+    "value": "Botol HDPE"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "buah",
+   "organik"
+  ],
+  "image": "media/aa71c0eb5e00.svg",
+  "variants": [
+   {
+    "sku": "AT-PT-PN3-500",
+    "name": "500 mL",
+    "price": 49000,
+    "image": "media/aa71c0eb5e00.svg"
+   },
+   {
+    "sku": "AT-PT-PN3-1L",
+    "name": "1 L",
+    "price": 83000,
+    "image": "media/e4c392e42ec3.svg"
+   }
+  ]
+ },
+ {
+  "code": "q3",
+  "slug": "perangkap-kuning",
+  "name": "Perangkap Kuning (Yellow Sticky Trap)",
+  "category": "perlindungan-tanaman",
+  "subcategory": "Proteksi Fisik",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Kartu lengket kuning untuk menangkap lalat kecil, kutu kebul, dan kutu daun bersayap.",
+  "description": "Perangkap kuning berperekat untuk memantau dan mengurangi serangga terbang kecil seperti fungus gnat, kutu kebul, dan lalat buah. Tanpa bahan kimia.",
+  "suitability": "Pot indoor, kebun balkon, greenhouse mini",
+  "limitation": "Pasang dekat tanaman; ganti bila permukaan penuh.",
+  "specs": [
+   {
+    "label": "Ukuran",
+    "value": "10 × 15 cm"
+   },
+   {
+    "label": "Isi",
+    "value": "10 lembar + tusuk"
+   }
+  ],
+  "collections": [
+   "indoor",
+   "sayuran",
+   "aroid"
+  ],
+  "image": "media/b2f16212756e.svg",
+  "variants": [
+   {
+    "sku": "AT-PT-TRAP-10",
+    "name": "Isi 10 lembar",
+    "price": 25000,
+    "image": "media/b2f16212756e.svg"
+   }
+  ]
+ },
+ {
+  "code": "q4",
+  "slug": "kit-dokter-tanaman",
+  "name": "Kit Dokter Tanaman – Atasi Kutu, Jamur & Daun Menguning",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Aktivitas",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Paket Solusi",
+  "short_description": "Neem oil, sprayer, perangkap kuning, dan kartu gejala dalam satu kotak.",
+  "description": "Paket pertolongan pertama untuk tanaman yang sakit: Neem Oil siap semprot, sprayer 500 mL, perangkap kuning isi 5, dan kartu gejala bergambar. Bonus konsultasi WhatsApp dengan Tim Agronomi.",
+  "suitability": "Pecinta tanaman hias, pemula",
+  "limitation": "Ikuti kartu gejala untuk menentukan tindakan.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Neem oil 100 mL, sprayer, perangkap kuning × 5, kartu gejala"
+   },
+   {
+    "label": "Bonus",
+    "value": "Konsultasi WA 30 hari"
+   }
+  ],
+  "collections": [
+   "indoor",
+   "aroid",
+   "pemula"
+  ],
+  "image": "media/71eb4420c596.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-DOKTER-1SET",
+    "name": "1 set",
+    "price": 99000,
+    "image": "media/71eb4420c596.svg"
+   }
+  ]
+ },
+ {
+  "code": "q5",
+  "slug": "paket-hidroponik-wick-12",
+  "name": "Paket Hidroponik Pemula Wick 12 Lubang",
+  "category": "hidroponik",
+  "subcategory": "Sistem",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Paket Solusi",
+  "short_description": "Bak, netpot, sumbu, rockwool, AB Mix, dan benih: siap mulai hidroponik hari ini.",
+  "description": "Paket hidroponik sistem sumbu (wick) 12 lubang yang paling mudah untuk pemula. Berisi bak dan tutup berlubang, 12 netpot, sumbu flanel, rockwool, nutrisi AB Mix, dan benih sayur daun, lengkap dengan panduan.",
+  "suitability": "Pemula, keluarga, balkon",
+  "limitation": "Tempatkan di area yang mendapat cahaya 4–6 jam.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Bak + tutup, 12 netpot, sumbu, rockwool, AB Mix, benih"
+   },
+   {
+    "label": "Sistem",
+    "value": "Wick (sumbu)"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "pemula",
+   "kebun-balkon"
+  ],
+  "image": "media/ab48cb535df7.svg",
+  "variants": [
+   {
+    "sku": "AT-HY-WICK12",
+    "name": "12 lubang",
+    "price": 99000,
+    "image": "media/ab48cb535df7.svg"
+   }
+  ]
+ },
+ {
+  "code": "q6",
+  "slug": "nutrisi-ab-mix",
+  "name": "Nutrisi AB Mix Pekatan Cair",
+  "category": "hidroponik",
+  "subcategory": "Nutrisi & Pengukuran",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Nutrisi hidroponik pekatan A dan B, tinggal diencerkan.",
+  "description": "Nutrisi AB Mix dalam bentuk pekatan cair 2 × 500 mL. Varian sayur daun untuk selada, pakcoy, dan kangkung; varian buah untuk tomat, cabai, dan melon.",
+  "suitability": "Hidroponik sayur daun dan sayur buah",
+  "limitation": "Campur A dan B terpisah ke dalam air, jangan dicampur pekat.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Pekatan A 500 mL + B 500 mL"
+   },
+   {
+    "label": "Pengenceran",
+    "value": "5 mL A + 5 mL B per liter air"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "buah"
+  ],
+  "image": "media/eb8702d6aa43.svg",
+  "variants": [
+   {
+    "sku": "AT-HY-ABM-DAUN",
+    "name": "Sayur daun",
+    "price": 28000,
+    "image": "media/eb8702d6aa43.svg"
+   },
+   {
+    "sku": "AT-HY-ABM-BUAH",
+    "name": "Sayur buah",
+    "price": 35000,
+    "image": "media/13fdd7130876.svg"
+   }
+  ]
+ },
+ {
+  "code": "q7",
+  "slug": "rockwool-hidroponik",
+  "name": "Rockwool Semai Hidroponik",
+  "category": "hidroponik",
+  "subcategory": "Komponen",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Media semai hidroponik siap potong, menyimpan air dan udara seimbang.",
+  "description": "Rockwool untuk menyemai benih hidroponik sebelum dipindah ke netpot.",
+  "suitability": "Semai sayur hidroponik",
+  "limitation": "Basahi dan stabilkan pH sebelum dipakai.",
+  "specs": [
+   {
+    "label": "Ukuran lembar",
+    "value": "100 × 15 × 7,5 cm (dipotong 2,5 cm)"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "semai"
+  ],
+  "image": "media/6cce6bcef425.svg",
+  "variants": [
+   {
+    "sku": "AT-HY-RW-1",
+    "name": "1 lembar",
+    "price": 18000,
+    "image": "media/6cce6bcef425.svg"
+   },
+   {
+    "sku": "AT-HY-RW-3",
+    "name": "3 lembar",
+    "price": 48000,
+    "image": "media/6cce6bcef425.svg"
+   }
+  ]
+ },
+ {
+  "code": "q8",
+  "slug": "tds-ph-meter-digital",
+  "name": "TDS/EC & pH Meter Digital",
+  "category": "hidroponik",
+  "subcategory": "Nutrisi & Pengukuran",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Pena ukur untuk memastikan kepekatan nutrisi dan pH larutan.",
+  "description": "Alat ukur digital berbentuk pena. TDS/EC meter membaca kepekatan nutrisi dan garam, sementara pH meter membaca keasaman larutan. Berguna juga untuk mengecek air bilasan cocopeat.",
+  "suitability": "Hidroponik, cek air bilasan cocopeat",
+  "limitation": "Kalibrasi pH meter secara berkala.",
+  "specs": [
+   {
+    "label": "Rentang TDS",
+    "value": "0–9.990 ppm"
+   },
+   {
+    "label": "Rentang pH",
+    "value": "0,0–14,0"
+   }
+  ],
+  "collections": [
+   "sayuran"
+  ],
+  "image": "media/78daa9ade5a7.svg",
+  "variants": [
+   {
+    "sku": "AT-HY-TDS",
+    "name": "TDS/EC meter",
+    "price": 75000,
+    "image": "media/78daa9ade5a7.svg"
+   },
+   {
+    "sku": "AT-HY-PH",
+    "name": "pH meter",
+    "price": 69000,
+    "image": "media/78daa9ade5a7.svg"
+   },
+   {
+    "sku": "AT-HY-TDSPH",
+    "name": "Set TDS + pH",
+    "price": 135000,
+    "image": "media/78daa9ade5a7.svg"
+   }
+  ]
+ },
+ {
+  "code": "q9",
+  "slug": "poc-tanaman-hias",
+  "name": "POC Tanaman Hias – Daun Lebat & Mengilap",
+  "category": "pupuk-nutrisi",
+  "subcategory": "Pupuk Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Originals",
+  "short_description": "Pupuk organik cair untuk daun lebih lebat, hijau, dan mengilap.",
+  "description": "Pupuk organik cair racikan AkarTanah untuk tanaman hias daun. Diperkaya asam amino dan unsur mikro untuk mendukung pertumbuhan daun baru.",
+  "suitability": "Aroid, aglonema, tanaman hias daun",
+  "limitation": "Encerkan; siram ke media atau semprot ke daun.",
+  "specs": [
+   {
+    "label": "Bentuk",
+    "value": "Cair pekat"
+   },
+   {
+    "label": "Takaran",
+    "value": "2 mL per liter air, seminggu sekali"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "indoor",
+   "anggrek",
+   "originals"
+  ],
+  "image": "media/09b2ff91a34e.svg",
+  "variants": [
+   {
+    "sku": "AT-PN-POC-100",
+    "name": "100 mL",
+    "price": 29900,
+    "image": "media/09b2ff91a34e.svg"
+   },
+   {
+    "sku": "AT-PN-POC-250",
+    "name": "250 mL",
+    "price": 59000,
+    "image": "media/3298a8f4f8ee.svg"
+   }
+  ]
+ },
+ {
+  "code": "q10",
+  "slug": "plant-food-slow-release",
+  "name": "Plant Food Slow Release – Pupuk Granul Tabur",
+  "category": "pupuk-nutrisi",
+  "subcategory": "Pupuk Mineral",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Originals",
+  "short_description": "Granul tabur yang melepas hara perlahan hingga 3 bulan.",
+  "description": "Pupuk lepas lambat berbentuk granul. Cukup ditabur di permukaan media, hara dilepas sedikit demi sedikit setiap kali disiram.",
+  "suitability": "Tanaman pot, tanaman hias, tabulampot",
+  "limitation": "Tabur di permukaan media, jauhkan dari batang.",
+  "specs": [
+   {
+    "label": "Bentuk",
+    "value": "Granul"
+   },
+   {
+    "label": "Masa kerja",
+    "value": "± 3 bulan"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "indoor",
+   "buah",
+   "pemula",
+   "originals"
+  ],
+  "image": "media/eb703fee77a5.svg",
+  "variants": [
+   {
+    "sku": "AT-PN-SR-100",
+    "name": "100 g",
+    "price": 15000,
+    "image": "media/eb703fee77a5.svg"
+   },
+   {
+    "sku": "AT-PN-SR-250",
+    "name": "250 g",
+    "price": 32000,
+    "image": "media/1e3eb6fdda49.svg"
+   }
+  ]
+ },
+ {
+  "code": "q11",
+  "slug": "kit-siram-saat-mudik",
+  "name": "Kit Siram Saat Mudik – Tanaman Aman Ditinggal Pergi",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Aktivitas",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Paket Solusi",
+  "short_description": "Drip cone, sumbu, dan pot self-watering untuk tanaman yang ditinggal hingga 2 minggu.",
+  "description": "Paket penyiraman tanpa listrik untuk tanaman yang ditinggal mudik atau liburan: 4 drip cone, sumbu flanel, dan 1 pot self-watering, lengkap dengan panduan pemasangan.",
+  "suitability": "Pekerja kota, musim liburan",
+  "limitation": "Uji dulu 2–3 hari sebelum pergi.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "4 drip cone, sumbu flanel 5 m, 1 pot self-watering 18 cm"
+   },
+   {
+    "label": "Daya tahan",
+    "value": "Hingga ± 14 hari (tergantung tanaman)"
+   }
+  ],
+  "collections": [
+   "indoor",
+   "kebun-balkon",
+   "pemula"
+  ],
+  "image": "media/9d198daee338.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-MUDIK",
+    "name": "1 set",
+    "price": 79000,
+    "image": "media/9d198daee338.svg"
+   }
+  ]
+ },
+ {
+  "code": "q12",
+  "slug": "paket-microgreens-dapur",
+  "name": "Paket Microgreens Dapur",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Aktivitas",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Paket Solusi",
+  "short_description": "Tray, cocopeat, 3 jenis benih microgreens, dan sprayer. Panen 7–10 hari.",
+  "description": "Semua yang dibutuhkan untuk panen microgreens pertama di dapur: tray, Microgreens Coir Mat, benih sunflower, radish, dan pakcoy, plus sprayer dan kartu jadwal.",
+  "suitability": "Gen Z, keluarga, dapur apartemen",
+  "limitation": "Letakkan dekat jendela yang terang.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "2 tray, coir mat, 3 jenis benih, sprayer"
+   },
+   {
+    "label": "Panen",
+    "value": "7–10 hari"
+   }
+  ],
+  "collections": [
+   "semai",
+   "sayuran",
+   "pemula"
+  ],
+  "image": "media/bad657d069bd.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-MICRO",
+    "name": "1 set",
+    "price": 69000,
+    "image": "media/bad657d069bd.svg"
+   }
+  ]
+ },
+ {
+  "code": "q13",
+  "slug": "paket-tabulampot",
+  "name": "Paket Tabulampot – Buah dalam Pot",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Tanaman",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Paket Solusi",
+  "short_description": "Planter besar, Tri-Galuh Mix, POC buah, dan pupuk slow release untuk pohon buah dalam pot.",
+  "description": "Paket lengkap untuk menanam pohon buah dalam pot: planter bag 60 L, Tri-Galuh Mix 20 L × 2, Plant Food Slow Release 250 g, dan panduan pemangkasan.",
+  "suitability": "Jeruk, jambu, kelengkeng, mangga dalam pot",
+  "limitation": "Bibit tidak termasuk.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Planter 60 L, Tri-Galuh Mix 20 L × 2, slow release 250 g, panduan"
+   },
+   {
+    "label": "Cocok untuk",
+    "value": "Teras dan pekarangan"
+   }
+  ],
+  "collections": [
+   "buah"
+  ],
+  "image": "media/b07fded17db3.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-TABULAMPOT",
+    "name": "1 set",
+    "price": 189000,
+    "image": "media/b07fded17db3.svg"
+   }
+  ]
+ },
+ {
+  "code": "q14",
+  "slug": "paket-kebun-pensiun",
+  "name": "Paket Kebun Pensiun – Berkebun Tanpa Membungkuk",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Skala",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Paket Solusi",
+  "short_description": "Planter tinggi, alat ergonomis, bangku jongkok, dan panduan cetak huruf besar.",
+  "description": "Paket kebun ramah punggung untuk program Persiapan Pensiun: planter tinggi setinggi pinggang, set alat bergagang ergonomis, bangku jongkok, media tanam, dan panduan cetak berhuruf besar.",
+  "suitability": "Pensiunan aktif, keluarga dengan lansia",
+  "limitation": "Perakitan planter sekitar 20 menit.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Planter tinggi 100 × 40 cm, 3 alat ergonomis, bangku jongkok, media 40 L, panduan"
+   },
+   {
+    "label": "Tinggi planter",
+    "value": "± 80 cm"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "kebun-balkon"
+  ],
+  "image": "media/803c64b32c45.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-PENSIUN",
+    "name": "1 set",
+    "price": 349000,
+    "image": "media/803c64b32c45.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg1",
+  "slug": "cocopeat-galuh-low-ec",
+  "name": "Cocopeat Galuh Low EC Terukur",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Cocopeat cuci berulang dengan angka EC, pH, dan kadar air tercetak di Kartu Mutu setiap kemasan.",
+  "description": "Cocopeat dari sabut kelapa Ciamis yang dicuci berulang hingga ber-EC rendah, lalu diukur per batch. Hasil uji pH, EC, kadar air, dan daya kembang tercetak di Kartu Mutu pada setiap kemasan.",
+  "suitability": "Semai, sayuran, tanaman hias, campuran media",
+  "limitation": "Miskin hara: tambahkan pupuk atau booster Racik.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Serbuk sabut kelapa Ciamis"
+   },
+   {
+    "label": "Perlakuan",
+    "value": "Cuci berulang & diayak"
+   },
+   {
+    "label": "Kartu Mutu",
+    "value": "pH, EC, kadar air, daya kembang"
+   },
+   {
+    "label": "Asal bahan",
+    "value": "Kabupaten Ciamis"
+   }
+  ],
+  "collections": [
+   "semai",
+   "sayuran",
+   "pemula",
+   "organik",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/9cb2d0b286fa.webp",
+  "variants": [
+   {
+    "sku": "AT-SG-COCO-1KG-BLOK",
+    "name": "Blok 1 kg",
+    "price": 14900,
+    "image": "media/9cb2d0b286fa.webp"
+   },
+   {
+    "sku": "AT-SG-COCO-5KG-BLOK",
+    "name": "Blok 5 kg",
+    "price": 49900,
+    "image": "media/4d31c82e2e4a.webp"
+   }
+  ]
+ },
+ {
+  "code": "pg2",
+  "slug": "racik-base-booster",
+  "name": "Sistem Racik: Racik Base + Booster",
+  "category": "media-tanam",
+  "subcategory": "Media Siap Pakai",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Satu media dasar sabut-sekam ditambah booster berkode warna sesuai tanaman.",
+  "description": "Racik Base adalah media dasar dari sabut dan sekam Ciamis. Tambahkan satu sachet booster berkode warna sesuai tanaman untuk mendapat racikan yang pas, tanpa perlu membeli banyak karung media berbeda.",
+  "suitability": "Tujuh segmen: aroid, aglonema, anggrek, sukulen, sayuran, buah, bonsai",
+  "limitation": "Campur booster sesuai takaran di sachet.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Racik Base 5 L + 1 sachet booster"
+   },
+   {
+    "label": "Kode warna",
+    "value": "7 warna sesuai tanaman"
+   },
+   {
+    "label": "Bahan dasar",
+    "value": "Sabut kelapa & sekam bakar"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "anggrek",
+   "sukulen-kaktus",
+   "sayuran",
+   "buah",
+   "bonsai",
+   "indoor",
+   "repotting",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/5bda74e55c64.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-RCK-AROID",
+    "name": "Booster Aroid",
+    "price": 36000,
+    "image": "media/5bda74e55c64.svg"
+   },
+   {
+    "sku": "AT-SG-RCK-AGLO",
+    "name": "Booster Aglonema",
+    "price": 36000,
+    "image": "media/a2b58d910351.svg"
+   },
+   {
+    "sku": "AT-SG-RCK-ORCH",
+    "name": "Booster Anggrek",
+    "price": 36000,
+    "image": "media/c01c64b6c663.svg"
+   },
+   {
+    "sku": "AT-SG-RCK-SUKU",
+    "name": "Booster Sukulen & Kaktus",
+    "price": 36000,
+    "image": "media/bee109aba916.svg"
+   },
+   {
+    "sku": "AT-SG-RCK-SAYUR",
+    "name": "Booster Sayuran",
+    "price": 36000,
+    "image": "media/8c43b4522e6f.svg"
+   },
+   {
+    "sku": "AT-SG-RCK-BUAH",
+    "name": "Booster Buah / Tabulampot",
+    "price": 36000,
+    "image": "media/24041acf6da4.svg"
+   },
+   {
+    "sku": "AT-SG-RCK-BONSAI",
+    "name": "Booster Bonsai",
+    "price": 36000,
+    "image": "media/0a505c258a8f.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg3",
+  "slug": "tri-galuh-mix",
+  "name": "Tri-Galuh Mix – Media Sayur & Tabulampot",
+  "category": "media-tanam",
+  "subcategory": "Media Siap Pakai",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Tiga bahan khas Ciamis dalam satu karung: sabut, sekam bakar, dan kohe ayam fermentasi.",
+  "description": "Media siap pakai yang memadukan sabut kelapa, sekam bakar, dan kohe ayam fermentasi dari Ciamis. Gembur, menyimpan air dengan baik, dan membawa bahan organik untuk tanaman yang butuh hara lebih banyak.",
+  "suitability": "Sayur buah, cabai, tomat, tabulampot",
+  "limitation": "Untuk tanaman hias berakar halus, campur dengan Racik Base.",
+  "specs": [
+   {
+    "label": "Komposisi",
+    "value": "Sabut, sekam bakar, kohe ayam fermentasi"
+   },
+   {
+    "label": "Cocok untuk",
+    "value": "Sayur buah & tabulampot"
+   },
+   {
+    "label": "Asal bahan",
+    "value": "Kabupaten Ciamis"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "buah",
+   "kebun-balkon",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/79a62f11aa17.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-TRI-05L",
+    "name": "Rumah 5 L",
+    "price": 25000,
+    "image": "media/79a62f11aa17.svg"
+   },
+   {
+    "sku": "AT-SG-TRI-20L",
+    "name": "Kebun 20 L",
+    "price": 69000,
+    "image": "media/b7615fb99c0d.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg4",
+  "slug": "kohe-ayam-galuh",
+  "name": "Kohe Ayam Fermentasi – Halus",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Bahan organik halus dari kohe ayam Ciamis yang sudah difermentasi, siap ditabur atau dicampur ke media tanam.",
+  "description": "Kohe Ayam Fermentasi AkarTanah dibuat dari kotoran ayam pilihan dari peternakan di Ciamis, lalu difermentasi secara terkendali dengan bantuan mikroba pengurai. Selama proses ini bahan organik terurai menjadi bentuk yang lebih stabil: bau amonia jauh berkurang, bahan tidak lagi terasa panas di media, dan unsur haranya lebih mudah diserap akar. Teksturnya halus dan remah, sehingga mudah ditakar, merata saat dicampur ke media, dan bersih dipakai di pot, polybag, maupun bedengan.",
+  "suitability": "Sayuran daun, cabai dan tomat, tabulampot, tanaman berbuah, campuran media tanam",
+  "limitation": "Gunakan sesuai takaran dan jangan menempel langsung di batang. Simpan tertutup di tempat kering dan teduh.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Kohe ayam fermentasi"
+   },
+   {
+    "label": "Bentuk",
+    "value": "Halus dan remah"
+   },
+   {
+    "label": "Aroma",
+    "value": "Tidak menyengat"
+   },
+   {
+    "label": "Nitrogen (N)",
+    "value": "Mendukung pertumbuhan daun dan batang"
+   },
+   {
+    "label": "Fosfor (P)",
+    "value": "Membantu perakaran, pembungaan, dan pembentukan buah"
+   },
+   {
+    "label": "Kalium (K)",
+    "value": "Mendukung pengisian buah dan ketahanan tanaman"
+   },
+   {
+    "label": "C-organik",
+    "value": "Memperbaiki struktur tanah dan daya simpan air"
+   },
+   {
+    "label": "Unsur lain",
+    "value": "Kalsium, magnesium, dan unsur mikro alami"
+   },
+   {
+    "label": "Kadar hara",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "buah",
+   "organik",
+   "originals"
+  ],
+  "image": "media/bc336f2cde3d.webp",
+  "variants": [
+   {
+    "sku": "AT-SG-KOHE-01K",
+    "name": "1 kg",
+    "price": 18000,
+    "image": "media/bc336f2cde3d.webp"
+   },
+   {
+    "sku": "AT-SG-KOHE-05K",
+    "name": "5 kg",
+    "price": 65000,
+    "image": "media/77674af1f72f.webp"
+   }
+  ]
+ },
+ {
+  "code": "p53",
+  "slug": "kohe-kambing-fermentasi",
+  "name": "Kohe Kambing Fermentasi – Halus",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Originals",
+  "short_description": "Bahan organik halus dari kohe kambing yang sudah difermentasi, lembut untuk perawatan rutin tanaman pot.",
+  "description": "Kohe Kambing Fermentasi AkarTanah dibuat dari kotoran kambing pilihan dari peternak di Ciamis, lalu difermentasi secara terkendali dengan bantuan mikroba pengurai. Kohe kambing dikenal memiliki kandungan hara yang relatif seimbang. Setelah difermentasi, bahannya menjadi lebih stabil, aromanya tidak menyengat, dan aman dicampur ke media pot. Teksturnya halus dan remah, sehingga mudah ditakar dan merata saat dicampur. Cocok untuk perawatan rutin tanaman hias, aroid, dan tabulampot; untuk sayur dan tanaman berbuah yang butuh dorongan lebih cepat, pilih Kohe Ayam Fermentasi.",
+  "suitability": "Tanaman hias, aroid, tabulampot, campuran media pot",
+  "limitation": "Gunakan sesuai takaran dan jangan menempel langsung di batang. Simpan tertutup di tempat kering dan teduh.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Kohe kambing fermentasi"
+   },
+   {
+    "label": "Bentuk",
+    "value": "Halus dan remah"
+   },
+   {
+    "label": "Aroma",
+    "value": "Tidak menyengat"
+   },
+   {
+    "label": "Nitrogen (N)",
+    "value": "Mendukung pertumbuhan daun dan batang"
+   },
+   {
+    "label": "Fosfor (P)",
+    "value": "Membantu perakaran dan pembungaan"
+   },
+   {
+    "label": "Kalium (K)",
+    "value": "Mendukung ketahanan dan kualitas tanaman"
+   },
+   {
+    "label": "C-organik",
+    "value": "Memperbaiki struktur media dan daya simpan air"
+   },
+   {
+    "label": "Kadar hara",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "tanaman-hias",
+   "buah",
+   "organik",
+   "originals"
+  ],
+  "image": "media/389157335606.webp",
+  "variants": [
+   {
+    "sku": "AT-MT-KOKA-01K",
+    "name": "1 kg",
+    "price": 16900,
+    "image": "media/389157335606.webp"
+   },
+   {
+    "sku": "AT-MT-KOKA-05K",
+    "name": "5 kg",
+    "price": 59900,
+    "image": "media/2888e937d8e1.webp"
+   }
+  ]
+ },
+ {
+  "code": "pg5",
+  "slug": "coir-pot-galuh",
+  "name": "Coir Pot Galuh – Pot Sabut Kelapa",
+  "category": "pot-wadah",
+  "subcategory": "Pot",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Pot sabut kelapa yang bisa ditanam langsung bersama bibitnya.",
+  "description": "Pot dari serat sabut kelapa dengan perekat alami. Bibit bisa ditanam bersama potnya sehingga akar tidak terganggu saat pindah tanam.",
+  "suitability": "Semai, pindah tanam bibit sayur dan buah",
+  "limitation": "Pot akan terurai perlahan di tanah.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Serat sabut kelapa + perekat alami"
+   },
+   {
+    "label": "Sifat",
+    "value": "Dapat terurai"
+   }
+  ],
+  "collections": [
+   "semai",
+   "repotting",
+   "organik",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/b9510cb78e41.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-CPOT-08-10",
+    "name": "8 cm (isi 10)",
+    "price": 25000,
+    "image": "media/b9510cb78e41.svg"
+   },
+   {
+    "sku": "AT-SG-CPOT-12-06",
+    "name": "12 cm (isi 6)",
+    "price": 30000,
+    "image": "media/ffba6c5b44a8.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg6",
+  "slug": "microgreens-coir-mat",
+  "name": "Microgreens Coir Mat",
+  "category": "perbanyakan-tanaman",
+  "subcategory": "Penyemaian",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Alas tanam tipis dari sabut, pengganti tisu atau rockwool untuk microgreens.",
+  "description": "Lembaran tipis dari serat dan serbuk sabut kelapa yang pas untuk tray microgreens. Menyimpan air merata dan bisa dikomposkan setelah panen.",
+  "suitability": "Microgreens, semai di tray",
+  "limitation": "Sekali pakai; bisa dikomposkan setelah panen.",
+  "specs": [
+   {
+    "label": "Ukuran",
+    "value": "Sesuai tray 25 × 50 cm"
+   },
+   {
+    "label": "Bahan",
+    "value": "Serat & serbuk sabut kelapa"
+   }
+  ],
+  "collections": [
+   "semai",
+   "sayuran",
+   "pemula",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/71639d9881c7.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-CMAT-10",
+    "name": "Isi 10 lembar",
+    "price": 22000,
+    "image": "media/71639d9881c7.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg7",
+  "slug": "moss-pole-modular",
+  "name": "Moss Pole Modular Sambung",
+  "category": "aksesori-berkebun",
+  "subcategory": "Penataan Tanaman",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Coir pole yang bisa disambung bertahap mengikuti tinggi tanaman.",
+  "description": "Tiang rambat dari sabut kelapa dengan sambungan modular. Tambah ruas baru saat tanaman meninggi, tanpa perlu mengganti tiang lama.",
+  "suitability": "Monstera, philodendron, aroid merambat",
+  "limitation": "Basahi pole secara berkala agar akar udara menempel.",
+  "specs": [
+   {
+    "label": "Panjang per ruas",
+    "value": "30 cm"
+   },
+   {
+    "label": "Diameter",
+    "value": "4 cm"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "indoor",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/e1165e7a7882.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-POLE-1",
+    "name": "1 ruas 30 cm",
+    "price": 32000,
+    "image": "media/e1165e7a7882.svg"
+   },
+   {
+    "sku": "AT-SG-POLE-3",
+    "name": "Set 3 ruas",
+    "price": 85000,
+    "image": "media/5a2c5ade7d45.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg8",
+  "slug": "kit-takakura",
+  "name": "Kit Takakura AkarTanah – Komposter Rumah",
+  "category": "pengolahan-organik",
+  "subcategory": "Komposter",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Komposter rumah dengan bantal sekam dan starter buatan sendiri.",
+  "description": "Komposter metode Takakura lengkap: keranjang berlubang, bantal sekam, kardus pelapis, dan starter kompos. Mengolah sisa dapur menjadi kompos tanpa bau, lalu hasilnya kembali ke pot.",
+  "suitability": "Sampah dapur rumah tangga, dapur kos",
+  "limitation": "Jaga kelembapan kompos dan aduk rutin.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Keranjang, 2 bantal sekam, kardus, starter"
+   },
+   {
+    "label": "Kapasitas",
+    "value": "± 1,5 kg sampah organik/hari"
+   }
+  ],
+  "collections": [
+   "organik",
+   "pemula",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/953cfc9fce61.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-TAKA-STD",
+    "name": "Kit lengkap",
+    "price": 149000,
+    "image": "media/953cfc9fce61.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg9",
+  "slug": "grow-bag-siap-tanam",
+  "name": "Grow Bag Siap Tanam – Buka, Siram, Tanam",
+  "category": "pot-wadah",
+  "subcategory": "Planter & Grow Bag",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Planter bag berisi Racik Base terkompres: cukup disiram lalu ditanami.",
+  "description": "Planter bag yang sudah berisi Racik Base terkompres. Siram sampai mengembang, lalu langsung tanam. Praktis untuk memulai kebun balkon tanpa repot meracik.",
+  "suitability": "Sayur daun, cabai, tomat di balkon",
+  "limitation": "Tambahkan pupuk setelah 2–3 minggu.",
+  "specs": [
+   {
+    "label": "Ukuran",
+    "value": "15 L setelah mengembang"
+   },
+   {
+    "label": "Isi",
+    "value": "Planter bag + Racik Base terkompres"
+   }
+  ],
+  "collections": [
+   "sayuran",
+   "kebun-balkon",
+   "pemula",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/557f07c0cfe4.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-GBAG-15",
+    "name": "15 L",
+    "price": 39000,
+    "image": "media/557f07c0cfe4.svg"
+   }
+  ]
+ },
+ {
+  "code": "pg10",
+  "slug": "kokedama-kit-galuh",
+  "name": "Kokedama Kit Galuh",
+  "category": "lanskap-taman",
+  "subcategory": "Dekorasi Taman",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Seri Galuh",
+  "short_description": "Bola media, serat sabut, dan tali sabut dalam satu kit hadiah.",
+  "description": "Kit membuat kokedama: campuran media, serat sabut untuk lapisan luar, tali sabut, dan panduan langkah demi langkah. Cocok sebagai hadiah dan kegiatan keluarga.",
+  "suitability": "Hadiah, dekorasi meja, workshop",
+  "limitation": "Tanaman tidak termasuk.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Media, serat sabut, tali sabut, panduan"
+   },
+   {
+    "label": "Hasil",
+    "value": "2 bola kokedama"
+   }
+  ],
+  "collections": [
+   "indoor",
+   "pemula",
+   "originals",
+   "seri-galuh"
+  ],
+  "image": "media/18918d736aba.svg",
+  "variants": [
+   {
+    "sku": "AT-SG-KOKE-2",
+    "name": "Isi 2 bola",
+    "price": 55000,
+    "image": "media/18918d736aba.svg"
+   }
+  ]
+ },
+ {
+  "code": "p1",
+  "slug": "cocopeat",
+  "name": "Cocopeat Washed – Serbuk Sabut Kelapa",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Cocopeat cuci standar untuk bahan racik harian: menahan air, menggemburkan, harga bersahabat.",
+  "description": "Cocopeat Washed adalah cocopeat kelas Premium AkarTanah: sabut kelapa dari Ciamis yang dicuci untuk menurunkan kadar garam, lalu diayak dari debu dan serat kasar. Fungsinya sebagai bahan racik, yaitu menahan air dan menjaga media tetap gembur, dicampur kascing, kompos, atau sekam bakar. Untuk semai dan tanaman yang peka garam, pilih Cocopeat Galuh Low EC kelas Prestige, dengan treatment khusus dan mutu yang dicek per batch.",
+  "suitability": "Bahan racik media sayur, cabai, tomat, dan tanaman hias dewasa",
+  "limitation": "Dicuci, belum di-buffer, dan miskin hara. Campur kascing atau kompos agar daun muda tidak pucat di minggu awal.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Serbuk sabut kelapa"
+   },
+   {
+    "label": "Kelas",
+    "value": "Premium (bahan racik)"
+   },
+   {
+    "label": "Perlakuan",
+    "value": "Dicuci & diayak, belum di-buffer"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Retensi air, struktur media"
+   },
+   {
+    "label": "EC",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "pH",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "Kadar air",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "semai",
+   "sayuran",
+   "pemula",
+   "organik",
+   "originals"
+  ],
+  "image": "media/31b2a12de3bb.webp",
+  "variants": [
+   {
+    "sku": "AT-MT-COCO-01L-WASH",
+    "name": "1 L",
+    "price": 7900,
+    "image": "media/21c5f9a49f87.webp"
+   },
+   {
+    "sku": "AT-MT-COCO-05L-WASH",
+    "name": "5 L",
+    "price": 16900,
+    "image": "media/9554ba9c6f73.webp"
+   },
+   {
+    "sku": "AT-MT-COCO-10L-WASH",
+    "name": "10 L",
+    "price": 19900,
+    "image": "media/6cc4bf9fb61e.webp"
+   },
+   {
+    "sku": "AT-MT-COCO-25L-WASH",
+    "name": "25 L",
+    "price": 23400,
+    "image": "media/10ae2085432c.webp"
+   }
+  ]
+ },
+ {
+  "code": "p2",
+  "slug": "potting-mix",
+  "name": "AkarTanah Potting Mix – Media Tanam Serbaguna",
+  "category": "media-tanam",
+  "subcategory": "Media Siap Pakai",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Media siap pakai untuk kebutuhan umum tanaman dalam pot.",
+  "description": "Racikan siap pakai berbasis cocopeat, sekam bakar, dan kompos untuk tanaman hias, sayuran, dan tanaman buah dalam pot. Tinggal tuang, tanpa perlu meracik sendiri.",
+  "suitability": "Tanaman hias, sayuran pot, tanaman buah pot",
+  "limitation": "Untuk tanaman khusus (aroid, anggrek, sukulen) gunakan specialty mix.",
+  "specs": [
+   {
+    "label": "Komposisi",
+    "value": "Cocopeat, sekam bakar, kompos"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Media tanam serbaguna"
+   },
+   {
+    "label": "pH",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "EC",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "buah",
+   "repotting",
+   "kebun-balkon",
+   "pemula",
+   "originals",
+   "indoor"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-POTMIX-05L-STD",
+    "name": "5 L",
+    "price": 25000,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-MT-POTMIX-20L-STD",
+    "name": "20 L",
+    "price": 79000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p3",
+  "slug": "planter-bag",
+  "name": "Planter Bag HDPE Anti-UV",
+  "category": "pot-wadah",
+  "subcategory": "Planter & Grow Bag",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Select",
+  "short_description": "Wadah tanam ringan dari HDPE dengan pegangan dan lubang drainase.",
+  "description": "Planter bag HDPE untuk teras, dak, dan pekarangan. Ringan, bisa dilipat saat disimpan, dan memiliki lubang drainase.",
+  "suitability": "Sayur daun, cabai, tomat, tanaman buah kecil dalam pot",
+  "limitation": "Gunakan tatakan di lantai keramik agar tidak meninggalkan noda air.",
+  "specs": [
+   {
+    "label": "Ukuran",
+    "value": "15 L"
+   },
+   {
+    "label": "Warna",
+    "value": "Hijau, hitam"
+   },
+   {
+    "label": "Bahan",
+    "value": "HDPE woven"
+   },
+   {
+    "label": "Fitur",
+    "value": "Pegangan samping, lubang drainase"
+   },
+   {
+    "label": "Penggunaan",
+    "value": "Outdoor/indoor"
+   }
+  ],
+  "collections": [
+   "buah",
+   "sayuran",
+   "kebun-balkon",
+   "pemula"
+  ],
+  "image": "media/3c685d2762d8.webp",
+  "variants": [
+   {
+    "sku": "AT-PW-PLBAG-15L-1PCS-GRN",
+    "name": "Hijau, isi 1",
+    "price": 9900,
+    "image": "media/3489472603ef.webp"
+   },
+   {
+    "sku": "AT-PW-PLBAG-15L-5PCS-GRN",
+    "name": "Hijau, isi 5",
+    "price": 45000,
+    "image": "media/b042ef49a090.webp"
+   },
+   {
+    "sku": "AT-PW-PLBAG-15L-1PCS-BLK",
+    "name": "Hitam, isi 1",
+    "price": 9900,
+    "image": "media/f6e9893ec66b.webp"
+   },
+   {
+    "sku": "AT-PW-PLBAG-15L-5PCS-BLK",
+    "name": "Hitam, isi 5",
+    "price": 45000,
+    "image": "media/8a3fa865655a.webp"
+   }
+  ]
+ },
+ {
+  "code": "p52",
+  "slug": "cocopot",
+  "name": "Cocopot Sabut Kelapa",
+  "category": "pot-wadah",
+  "subcategory": "Pot",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Originals",
+  "short_description": "Pot dari serat sabut kelapa Ciamis. Berpori, ringan, dan bisa ditanam langsung bersama potnya.",
+  "description": "Cocopot dibuat dari serat sabut kelapa Ciamis yang dicetak menjadi pot. Dinding seratnya berpori sehingga udara dan air bisa lewat, dan akar tidak mudah melingkar. Saat pindah tanam, pot bisa langsung ditanam ke tanah atau pot yang lebih besar; dindingnya akan melunak dan terurai perlahan di dalam tanah.",
+  "suitability": "Pindah tanam bibit sayur dan cabai, tanaman hias kecil, herba, dan anggrek tanah",
+  "limitation": "Serat sabut menyerap air sehingga media lebih cepat kering; siram lebih sering dan pakai tatakan di dalam ruangan.",
+  "specs": [
+   {
+    "label": "Ukuran",
+    "value": "Kecil Ø10 × 9 cm, Medium Ø16 × 14 cm, Besar Ø20 × 18 cm"
+   },
+   {
+    "label": "Bahan",
+    "value": "Serat sabut kelapa (cocofiber) cetak"
+   },
+   {
+    "label": "Warna",
+    "value": "Cokelat alami sabut"
+   },
+   {
+    "label": "Isi kemasan",
+    "value": "1 pot per pembelian"
+   },
+   {
+    "label": "Penggunaan",
+    "value": "Indoor/outdoor"
+   }
+  ],
+  "collections": [
+   "originals",
+   "organik",
+   "semai",
+   "repotting",
+   "pemula"
+  ],
+  "image": "media/728e1ddae97d.webp",
+  "variants": [
+   {
+    "sku": "AT-PW-COCOPOT-10CM-1PCS",
+    "name": "Kecil Ø10 cm",
+    "price": 4900,
+    "image": "media/f18928f9c222.webp"
+   },
+   {
+    "sku": "AT-PW-COCOPOT-16CM-1PCS",
+    "name": "Medium Ø16 cm",
+    "price": 8000,
+    "image": "media/4ff4935bdef7.webp"
+   },
+   {
+    "sku": "AT-PW-COCOPOT-20CM-1PCS",
+    "name": "Besar Ø20 cm",
+    "price": 12900,
+    "image": "media/bbd397ce4ffb.webp"
+   }
+  ]
+ },
+ {
+  "code": "p4",
+  "slug": "coco-fiber",
+  "name": "Coco Fiber – Serat Sabut Kelapa",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Serat sabut kelapa untuk aerasi, mulsa, dan media anggrek.",
+  "description": "Serat sabut kelapa terayak untuk menambah aerasi media, sebagai mulsa penutup pot, atau media anggrek dan tanaman epifit.",
+  "suitability": "Anggrek, aroid, mulsa pot",
+  "limitation": "Perlu direndam singkat sebelum dipakai sebagai media anggrek.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Serat sabut kelapa"
+   },
+   {
+    "label": "Perlakuan",
+    "value": "Diayak dari debu"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Aerasi, mulsa, media epifit"
+   },
+   {
+    "label": "Kadar debu",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "anggrek",
+   "aroid",
+   "aerasi",
+   "originals",
+   "organik"
+  ],
+  "image": "media/6c6f3bc7d753.webp",
+  "variants": [
+   {
+    "sku": "AT-MT-FIBER-500G-STD",
+    "name": "500 g",
+    "price": 15000,
+    "image": "media/6c6f3bc7d753.webp"
+   },
+   {
+    "sku": "AT-MT-FIBER-01KG-STD",
+    "name": "1 kg",
+    "price": 27000,
+    "image": "media/b5b0d3c908fc.webp"
+   },
+   {
+    "sku": "AT-MT-FIBER-05KG-STD",
+    "name": "5 kg",
+    "price": 90900,
+    "image": "media/212474b67fe8.webp"
+   }
+  ]
+ },
+ {
+  "code": "p5",
+  "slug": "starter-kit-semai",
+  "name": "Starter Kit Semai – Paket Mulai Menanam",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Aktivitas",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Paket Solusi",
+  "short_description": "Semua kebutuhan menyemai dalam satu kotak untuk pemula.",
+  "description": "Paket untuk mulai menyemai di rumah: tray semai, media semai AkarTanah, sprayer, label, dan benih microgreens. Dilengkapi kartu panduan langkah demi langkah.",
+  "suitability": "Pemula, keluarga, kebun balkon",
+  "limitation": "Benih memiliki masa simpan; cek tanggal kemasan.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Lihat daftar isi paket"
+   },
+   {
+    "label": "Level",
+    "value": "Pemula"
+   }
+  ],
+  "collections": [
+   "semai",
+   "pemula",
+   "kebun-balkon"
+  ],
+  "image": "media/79ec81c9874b.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-KITSEMAI-1SET-BASIC",
+    "name": "1 set",
+    "price": 89000,
+    "image": "media/79ec81c9874b.svg"
+   }
+  ]
+ },
+ {
+  "code": "p6",
+  "slug": "kascing",
+  "name": "Kascing – Pupuk Organik Vermicompost",
+  "category": "pupuk-nutrisi",
+  "subcategory": "Pupuk Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Pupuk organik hasil pengomposan cacing untuk media dan pupuk susulan.",
+  "description": "Kascing AkarTanah dari proses vermikompos terkontrol. Dipakai sebagai campuran media tanam atau pupuk susulan di permukaan pot.",
+  "suitability": "Sayuran, tanaman hias, tanaman buah",
+  "limitation": "Simpan di tempat teduh; jangan biarkan kering total.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Vermicompost (kascing)"
+   },
+   {
+    "label": "Bentuk",
+    "value": "Butiran gembur"
+   },
+   {
+    "label": "Kadar air",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "pH",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "buah",
+   "sayuran",
+   "organik",
+   "originals",
+   "pemula"
+  ],
+  "image": "media/962ac88cc3b6.svg",
+  "variants": [
+   {
+    "sku": "AT-PN-KASC-02KG-STD",
+    "name": "2 kg",
+    "price": 18000,
+    "image": "media/962ac88cc3b6.svg"
+   },
+   {
+    "sku": "AT-PN-KASC-05KG-STD",
+    "name": "5 kg",
+    "price": 38000,
+    "image": "media/962ac88cc3b6.svg"
+   }
+  ]
+ },
+ {
+  "code": "p7",
+  "slug": "cocochips",
+  "name": "Cocochips – Potongan Sabut Kelapa",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Potongan sabut kelapa untuk aerasi dan struktur media.",
+  "description": "Cocochips dengan pilihan ukuran untuk menambah aerasi pada media aroid, anggrek, dan tanaman yang tidak suka media padat.",
+  "suitability": "Aroid, anggrek, campuran media porous",
+  "limitation": "Ukuran bervariasi karena bahan alami; toleransi dijelaskan per batch.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sabut kelapa potong"
+   },
+   {
+    "label": "Ukuran",
+    "value": "S 4–10 mm (0,5–1 cm) / M 10–16 mm (1–1,5 cm)"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Aerasi & struktur"
+   },
+   {
+    "label": "EC",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "anggrek",
+   "aerasi",
+   "originals"
+  ],
+  "image": "media/d53a6b34fcb0.webp",
+  "variants": [
+   {
+    "sku": "AT-MT-CHIP-05L-S",
+    "name": "Ukuran S – 5 L",
+    "price": 22000,
+    "image": "media/d53a6b34fcb0.webp"
+   },
+   {
+    "sku": "AT-MT-CHIP-05L-M",
+    "name": "Ukuran M – 5 L",
+    "price": 22000,
+    "image": "media/2a6b21062999.webp"
+   }
+  ]
+ },
+ {
+  "code": "p8",
+  "slug": "sekam-bakar",
+  "name": "AkarTanah Rice Husk Char – Sekam Bakar",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Sekam bakar terpilah untuk aerasi dan campuran media.",
+  "description": "Sekam bakar/arang sekam terpilah dengan konsistensi batch, untuk menambah aerasi dan drainase pada campuran media.",
+  "suitability": "Campuran media sayuran, semai, tanaman hias",
+  "limitation": "Bisa berdebu; basahi sedikit sebelum dicampur.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sekam padi dibakar"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Aerasi & drainase"
+   },
+   {
+    "label": "Derajat pembakaran",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "Kadar abu",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "buah",
+   "aerasi",
+   "drainase",
+   "sayuran",
+   "originals"
+  ],
+  "image": "media/962ac88cc3b6.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-SKBR-05L-STD",
+    "name": "5 L",
+    "price": 15000,
+    "image": "media/962ac88cc3b6.svg"
+   },
+   {
+    "sku": "AT-MT-SKBR-20L-STD",
+    "name": "20 L",
+    "price": 45000,
+    "image": "media/962ac88cc3b6.svg"
+   }
+  ]
+ },
+ {
+  "code": "p9",
+  "slug": "perlite",
+  "name": "Perlite Hortikultura",
+  "category": "media-tanam",
+  "subcategory": "Mineral & Anorganik",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Select",
+  "short_description": "Mineral ringan untuk aerasi dan drainase media.",
+  "description": "Perlite hortikultura untuk membuat media lebih ringan dan porous. Umum dipakai pada racikan aroid, sukulen, dan semai.",
+  "suitability": "Aroid, sukulen, semai, tanaman indoor",
+  "limitation": "Ringan dan bisa mengapung; campur merata dengan media.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Perlite (mineral vulkanik dipanaskan)"
+   },
+   {
+    "label": "Ukuran",
+    "value": "2–4 mm"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Aerasi & drainase"
+   }
+  ],
+  "collections": [
+   "aerasi",
+   "aroid",
+   "sukulen-kaktus",
+   "indoor"
+  ],
+  "image": "media/962ac88cc3b6.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-PERL-01L-STD",
+    "name": "1 L",
+    "price": 15000,
+    "image": "media/962ac88cc3b6.svg"
+   },
+   {
+    "sku": "AT-MT-PERL-05L-STD",
+    "name": "5 L",
+    "price": 55000,
+    "image": "media/962ac88cc3b6.svg"
+   }
+  ]
+ },
+ {
+  "code": "p10",
+  "slug": "vermiculite",
+  "name": "Vermiculite Hortikultura",
+  "category": "media-tanam",
+  "subcategory": "Mineral & Anorganik",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Select",
+  "short_description": "Mineral penahan air dan hara untuk semai dan stek.",
+  "description": "Vermiculite membantu menahan kelembapan dan hara. Cocok untuk media semai dan media stek.",
+  "suitability": "Semai, stek, campuran media indoor",
+  "limitation": "Jangan dipakai berlebihan pada tanaman yang suka kering.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Vermiculite"
+   },
+   {
+    "label": "Ukuran",
+    "value": "Halus–sedang"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Retensi air & hara"
+   }
+  ],
+  "collections": [
+   "semai",
+   "indoor"
+  ],
+  "image": "media/962ac88cc3b6.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-VERM-01L-STD",
+    "name": "1 L",
+    "price": 18000,
+    "image": "media/962ac88cc3b6.svg"
+   },
+   {
+    "sku": "AT-MT-VERM-05L-STD",
+    "name": "5 L",
+    "price": 65000,
+    "image": "media/962ac88cc3b6.svg"
+   }
+  ]
+ },
+ {
+  "code": "p11",
+  "slug": "pumice",
+  "name": "Pumice Hortikultura",
+  "category": "media-tanam",
+  "subcategory": "Mineral & Anorganik",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Select",
+  "short_description": "Batu apung terayak untuk drainase dan aerasi.",
+  "description": "Pumice (batu apung) terayak dengan pilihan ukuran, untuk drainase dan aerasi pada sukulen, kaktus, bonsai, dan aroid.",
+  "suitability": "Sukulen, kaktus, bonsai, aroid",
+  "limitation": "Cuci sebelum dipakai untuk mengurangi debu halus.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Pumice/batu apung"
+   },
+   {
+    "label": "Ukuran",
+    "value": "1–3 mm / 3–6 mm"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Drainase & aerasi"
+   },
+   {
+    "label": "Kadar debu",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "sukulen-kaktus",
+   "bonsai",
+   "drainase",
+   "aerasi"
+  ],
+  "image": "media/962ac88cc3b6.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-PUMI-02L-F13",
+    "name": "1–3 mm – 2 L",
+    "price": 22000,
+    "image": "media/962ac88cc3b6.svg"
+   },
+   {
+    "sku": "AT-MT-PUMI-02L-F36",
+    "name": "3–6 mm – 2 L",
+    "price": 22000,
+    "image": "media/962ac88cc3b6.svg"
+   }
+  ]
+ },
+ {
+  "code": "p12",
+  "slug": "zeolite",
+  "name": "Zeolite Hortikultura",
+  "category": "media-tanam",
+  "subcategory": "Mineral & Anorganik",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Select",
+  "short_description": "Mineral berpori untuk campuran media.",
+  "description": "Zeolite butiran untuk campuran media dan lapisan dasar pot.",
+  "suitability": "Tanaman hias, bonsai, sukulen",
+  "limitation": "Identitas mineral dan ukuran mengikuti spesifikasi pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Zeolite"
+   },
+   {
+    "label": "Bentuk",
+    "value": "Butiran"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Campuran media, lapisan dasar"
+   }
+  ],
+  "collections": [
+   "drainase",
+   "bonsai"
+  ],
+  "image": "media/962ac88cc3b6.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-ZEOL-01KG-STD",
+    "name": "1 kg",
+    "price": 14000,
+    "image": "media/962ac88cc3b6.svg"
+   },
+   {
+    "sku": "AT-MT-ZEOL-05KG-STD",
+    "name": "5 kg",
+    "price": 55000,
+    "image": "media/962ac88cc3b6.svg"
+   }
+  ]
+ },
+ {
+  "code": "p13",
+  "slug": "kompos",
+  "name": "AkarTanah Compost – Kompos Matang",
+  "category": "media-tanam",
+  "subcategory": "Organik",
+  "line": "AkarTanah Originals",
+  "status": "Uji pasar",
+  "wave": "A",
+  "badge": "Produk baru",
+  "short_description": "Kompos matang dengan informasi bahan baku.",
+  "description": "Kompos matang dari bahan organik terpilah melalui proses terkontrol. Sedang uji pasar terbatas sambil menunggu hasil pengujian lengkap.",
+  "suitability": "Campuran media, pekarangan, sayuran",
+  "limitation": "Dijual terbatas selama uji mutu.",
+  "specs": [
+   {
+    "label": "Bahan baku",
+    "value": "Bahan organik terpilah (detail per batch)"
+   },
+   {
+    "label": "Kematangan",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "Kadar air",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "organik",
+   "sayuran",
+   "originals"
+  ],
+  "image": "media/962ac88cc3b6.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-KOMP-05L-STD",
+    "name": "5 L",
+    "price": 15000,
+    "image": "media/962ac88cc3b6.svg"
+   },
+   {
+    "sku": "AT-MT-KOMP-20L-STD",
+    "name": "20 L",
+    "price": 45000,
+    "image": "media/962ac88cc3b6.svg"
+   }
+  ]
+ },
+ {
+  "code": "p14",
+  "slug": "media-aroid",
+  "name": "AkarTanah Specialty Mix – Media Aroid",
+  "category": "media-tanam",
+  "subcategory": "Media Siap Pakai",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Racikan porous untuk monstera, philodendron, anthurium.",
+  "description": "Media khusus aroid dengan komposisi chunky (cocochips, perlite, sekam bakar, kompos) agar akar mendapat udara cukup dan tidak busuk.",
+  "suitability": "Monstera, philodendron, anthurium, alocasia",
+  "limitation": "Racikan khusus; untuk tanaman lain gunakan Potting Mix.",
+  "specs": [
+   {
+    "label": "Komposisi",
+    "value": "Cocochips, perlite, sekam bakar, kompos"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Media siap pakai khusus"
+   },
+   {
+    "label": "pH",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "EC",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "indoor",
+   "repotting",
+   "originals"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-AROID-05L-STD",
+    "name": "5 L",
+    "price": 35000,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-MT-AROID-10L-STD",
+    "name": "10 L",
+    "price": 63000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p15",
+  "slug": "media-anggrek",
+  "name": "AkarTanah Specialty Mix – Media Anggrek",
+  "category": "media-tanam",
+  "subcategory": "Media Siap Pakai",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Racikan cepat kering untuk anggrek dan epifit.",
+  "description": "Campuran coco fiber, cocochips, dan bahan porous untuk anggrek dan tanaman epifit.",
+  "suitability": "Anggrek dendrobium, phalaenopsis, epifit",
+  "limitation": "Racikan khusus; untuk tanaman lain gunakan Potting Mix.",
+  "specs": [
+   {
+    "label": "Komposisi",
+    "value": "Coco fiber, cocochips, bahan porous"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Media siap pakai khusus"
+   },
+   {
+    "label": "pH",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "EC",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "anggrek",
+   "originals"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-ORCH-05L-STD",
+    "name": "5 L",
+    "price": 32000,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-MT-ORCH-10L-STD",
+    "name": "10 L",
+    "price": 57600,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p16",
+  "slug": "media-sukulen-kaktus",
+  "name": "AkarTanah Specialty Mix – Media Sukulen & Kaktus",
+  "category": "media-tanam",
+  "subcategory": "Media Siap Pakai",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Racikan sangat porous dan cepat kering.",
+  "description": "Campuran pumice, pasir, dan sedikit bahan organik untuk sukulen dan kaktus yang tidak tahan media basah.",
+  "suitability": "Sukulen, kaktus, haworthia, echeveria",
+  "limitation": "Racikan khusus; untuk tanaman lain gunakan Potting Mix.",
+  "specs": [
+   {
+    "label": "Komposisi",
+    "value": "Pumice, pasir, sedikit bahan organik"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Media siap pakai khusus"
+   },
+   {
+    "label": "pH",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "EC",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "sukulen-kaktus",
+   "drainase",
+   "originals"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-SUKU-05L-STD",
+    "name": "5 L",
+    "price": 30000,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-MT-SUKU-10L-STD",
+    "name": "10 L",
+    "price": 54000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p17",
+  "slug": "media-semai",
+  "name": "AkarTanah Specialty Mix – Media Semai",
+  "category": "media-tanam",
+  "subcategory": "Media Siap Pakai",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Originals",
+  "short_description": "Media halus untuk penyemaian.",
+  "description": "Media halus berbasis cocopeat dan vermiculite untuk perkecambahan benih yang seragam.",
+  "suitability": "Semai sayuran, bunga, microgreens",
+  "limitation": "Racikan khusus; untuk tanaman lain gunakan Potting Mix.",
+  "specs": [
+   {
+    "label": "Komposisi",
+    "value": "Cocopeat halus, vermiculite"
+   },
+   {
+    "label": "Fungsi",
+    "value": "Media siap pakai khusus"
+   },
+   {
+    "label": "pH",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   },
+   {
+    "label": "EC",
+    "value": "Tercantum di Kartu Mutu setiap batch"
+   }
+  ],
+  "collections": [
+   "semai",
+   "pemula",
+   "originals"
+  ],
+  "image": "media/79ec81c9874b.svg",
+  "variants": [
+   {
+    "sku": "AT-MT-SEED-05L-STD",
+    "name": "5 L",
+    "price": 22000,
+    "image": "media/79ec81c9874b.svg"
+   },
+   {
+    "sku": "AT-MT-SEED-10L-STD",
+    "name": "10 L",
+    "price": 39600,
+    "image": "media/79ec81c9874b.svg"
+   }
+  ]
+ },
+ {
+  "code": "p18",
+  "slug": "grow-bag-kain",
+  "name": "Grow Bag Kain (Felt)",
+  "category": "pot-wadah",
+  "subcategory": "Planter & Grow Bag",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Select",
+  "short_description": "Wadah kain bernapas untuk akar sehat.",
+  "description": "Grow bag kain felt yang bernapas sehingga akar tidak melingkar.",
+  "suitability": "Sayuran, tanaman buah, umbi",
+  "limitation": "Media lebih cepat kering; siram lebih sering.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Kain felt non-woven"
+   },
+   {
+    "label": "Fitur",
+    "value": "Pegangan, bisa dilipat"
+   }
+  ],
+  "collections": [
+   "buah",
+   "sayuran",
+   "kebun-balkon"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-PW-GBAG-10L-1PCS",
+    "name": "10 L",
+    "price": 15000,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-PW-GBAG-25L-1PCS",
+    "name": "25 L",
+    "price": 22000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p19",
+  "slug": "pot-nursery",
+  "name": "Pot Plastik Nursery",
+  "category": "pot-wadah",
+  "subcategory": "Pot",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Pot plastik ringan berlubang drainase.",
+  "description": "Pot plastik ringan berlubang drainase. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "repotting",
+   "pemula"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-PW-POTN-D15-HTM",
+    "name": "Ø15 cm",
+    "price": 3500,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-PW-POTN-D20-HTM",
+    "name": "Ø20 cm",
+    "price": 5500,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-PW-POTN-D25-HTM",
+    "name": "Ø25 cm",
+    "price": 8500,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p20",
+  "slug": "pot-terracotta",
+  "name": "Pot Terracotta",
+  "category": "pot-wadah",
+  "subcategory": "Pot",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Pot tanah liat bakar yang bernapas.",
+  "description": "Pot tanah liat bakar yang bernapas. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "sukulen-kaktus",
+   "bonsai"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-PW-POTT-D14-NAT",
+    "name": "Ø14 cm",
+    "price": 18000,
+    "image": "media/a0c4437cf587.svg"
+   },
+   {
+    "sku": "AT-PW-POTT-D18-NAT",
+    "name": "Ø18 cm",
+    "price": 28000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p21",
+  "slug": "seed-tray",
+  "name": "Seed Tray 72 Lubang",
+  "category": "pot-wadah",
+  "subcategory": "Wadah Semai",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Tray semai untuk penyemaian rapi dan seragam.",
+  "description": "Tray semai untuk penyemaian rapi dan seragam. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "semai"
+  ],
+  "image": "media/79ec81c9874b.svg",
+  "variants": [
+   {
+    "sku": "AT-PW-TRAY-72H-STD",
+    "name": "1 pcs",
+    "price": 9000,
+    "image": "media/79ec81c9874b.svg"
+   },
+   {
+    "sku": "AT-PW-TRAY-72H-5PCS",
+    "name": "Isi 5 pcs",
+    "price": 40000,
+    "image": "media/79ec81c9874b.svg"
+   }
+  ]
+ },
+ {
+  "code": "p22",
+  "slug": "sekop-tangan",
+  "name": "Sekop Tangan Ergonomis",
+  "category": "alat-berkebun",
+  "subcategory": "Alat Tangan",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Sekop logam dengan gagang karet anti-selip.",
+  "description": "Sekop logam dengan gagang karet anti-selip. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "pemula",
+   "repotting"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-AB-SKOP-STD-STD",
+    "name": "Standar",
+    "price": 35000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p23",
+  "slug": "sprayer-manual",
+  "name": "Sprayer Manual 1 L",
+  "category": "alat-berkebun",
+  "subcategory": "Alat Aplikasi",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Sprayer kabut halus untuk semai dan perawatan daun.",
+  "description": "Sprayer kabut halus untuk semai dan perawatan daun. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "semai",
+   "indoor"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-AB-SPRY-01L-STD",
+    "name": "1 L",
+    "price": 22000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p24",
+  "slug": "gunting-pangkas",
+  "name": "Gunting Pangkas (Pruning Shear)",
+  "category": "alat-berkebun",
+  "subcategory": "Alat Tangan",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Gunting pangkas untuk merapikan dan memotong batang.",
+  "description": "Gunting pangkas untuk merapikan dan memotong batang. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "buah",
+   "bonsai",
+   "repotting"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-AB-GPKS-STD-STD",
+    "name": "Standar",
+    "price": 55000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p25",
+  "slug": "sarung-tangan",
+  "name": "Sarung Tangan Berkebun",
+  "category": "alat-berkebun",
+  "subcategory": "Perlengkapan Keselamatan",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Sarung tangan berlapis karet untuk berkebun.",
+  "description": "Sarung tangan berlapis karet untuk berkebun. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "pemula"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-AB-GLOV-S-S",
+    "name": "Ukuran S",
+    "price": 15000,
+    "image": "media/60363516bde1.svg"
+   },
+   {
+    "sku": "AT-AB-GLOV-M-M",
+    "name": "Ukuran M",
+    "price": 15000,
+    "image": "media/60363516bde1.svg"
+   },
+   {
+    "sku": "AT-AB-GLOV-L-L",
+    "name": "Ukuran L",
+    "price": 15000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p26",
+  "slug": "label-tanaman",
+  "name": "Label Tanaman PVC",
+  "category": "aksesori-berkebun",
+  "subcategory": "Identifikasi & Dekorasi",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Label tusuk untuk menandai jenis tanaman dan tanggal semai.",
+  "description": "Label tusuk untuk menandai jenis tanaman dan tanggal semai. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "semai"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-AK-LABL-50P-STD",
+    "name": "Isi 50",
+    "price": 12000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p27",
+  "slug": "moss-pole",
+  "name": "Moss Pole Sabut Kelapa (Coir Pole)",
+  "category": "aksesori-berkebun",
+  "subcategory": "Penataan Tanaman",
+  "line": "AkarTanah Originals",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Originals",
+  "short_description": "Tiang rambat dari sabut kelapa untuk aroid merambat.",
+  "description": "Tiang rambat dari sabut kelapa untuk aroid merambat. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "indoor",
+   "repotting"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-AK-MOSS-60C-STD",
+    "name": "60 cm",
+    "price": 28000,
+    "image": "media/60363516bde1.svg"
+   },
+   {
+    "sku": "AT-AK-MOSS-90C-STD",
+    "name": "90 cm",
+    "price": 38000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p28",
+  "slug": "gembor",
+  "name": "Gembor 5 L",
+  "category": "irigasi-penyiraman",
+  "subcategory": "Penyiraman Manual",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Gembor dengan kepala siram halus.",
+  "description": "Gembor dengan kepala siram halus. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "pemula",
+   "kebun-balkon"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-IR-GEMB-05L-STD",
+    "name": "5 L",
+    "price": 35000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p29",
+  "slug": "meter-tanah",
+  "name": "Meteran pH & Kelembapan Tanah",
+  "category": "alat-berkebun",
+  "subcategory": "Alat Ukur",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Alat ukur analog untuk memperkirakan pH dan kelembapan media.",
+  "description": "Alat ukur analog untuk memperkirakan pH dan kelembapan media. Bagian dari koleksi perlengkapan pendukung AkarTanah.",
+  "suitability": "Penggunaan rumah tangga & hobi",
+  "limitation": "Detail dimensi mengikuti kemasan pemasok.",
+  "specs": [
+   {
+    "label": "Bahan",
+    "value": "Sesuai spesifikasi pemasok"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi (syarat berlaku)"
+   }
+  ],
+  "collections": [
+   "pemula"
+  ],
+  "image": "media/60363516bde1.svg",
+  "variants": [
+   {
+    "sku": "AT-AB-MTR3-STD-STD",
+    "name": "Standar",
+    "price": 65000,
+    "image": "media/60363516bde1.svg"
+   }
+  ]
+ },
+ {
+  "code": "p30",
+  "slug": "benih-microgreens",
+  "name": "Benih Microgreens Mix",
+  "category": "benih-bibit",
+  "subcategory": "Benih",
+  "line": "AkarTanah Select",
+  "status": "Uji pasar",
+  "wave": "C",
+  "badge": "Produk baru",
+  "short_description": "Campuran benih untuk microgreens.",
+  "description": "Campuran benih untuk microgreens.",
+  "suitability": "—",
+  "limitation": "Stok terbatas selama uji pasar.",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Sunflower, radish, pakcoy"
+   },
+   {
+    "label": "Daya tumbuh",
+    "value": "≥ 85%"
+   }
+  ],
+  "collections": [
+   "semai",
+   "sayuran"
+  ],
+  "image": "media/79ec81c9874b.svg",
+  "variants": [
+   {
+    "sku": "AT-BB-MICR-25G-MIX",
+    "name": "25 g",
+    "price": 15000,
+    "image": "media/79ec81c9874b.svg"
+   }
+  ]
+ },
+ {
+  "code": "p31",
+  "slug": "netpot",
+  "name": "Netpot 5 cm",
+  "category": "hidroponik",
+  "subcategory": "Komponen",
+  "line": "AkarTanah Select",
+  "status": "Uji pasar",
+  "wave": "C",
+  "badge": "Produk baru",
+  "short_description": "Wadah tanam hidroponik berlubang.",
+  "description": "Wadah tanam hidroponik berlubang.",
+  "suitability": "—",
+  "limitation": "Stok terbatas selama uji pasar.",
+  "specs": [
+   {
+    "label": "Diameter",
+    "value": "5 cm"
+   },
+   {
+    "label": "Bahan",
+    "value": "Plastik PP"
+   }
+  ],
+  "collections": [
+   "sayuran"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-HY-NETP-50P-STD",
+    "name": "Isi 50",
+    "price": 25000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p38",
+  "slug": "paket-repotting-aroid",
+  "name": "Paket Repotting Aroid",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Tanaman",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Paket Solusi",
+  "short_description": "Media aroid + pot + moss pole untuk repotting aroid.",
+  "description": "Media aroid + pot + moss pole untuk repotting aroid. Dirakit dari produk AkarTanah agar pembeli tidak perlu menyusun daftar belanja sendiri.",
+  "suitability": "Pemula hingga hobi",
+  "limitation": "Isi paket dapat disesuaikan bila stok komponen kosong (konfirmasi via WA).",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Lihat daftar isi paket"
+   }
+  ],
+  "collections": [
+   "aroid",
+   "repotting",
+   "indoor"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-KITAROID-1SET-STD",
+    "name": "1 set",
+    "price": 65000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p39",
+  "slug": "kit-sukulen-kaktus",
+  "name": "Kit Sukulen & Kaktus",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Tanaman",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Paket Solusi",
+  "short_description": "Media sukulen + pot terracotta + pumice.",
+  "description": "Media sukulen + pot terracotta + pumice. Dirakit dari produk AkarTanah agar pembeli tidak perlu menyusun daftar belanja sendiri.",
+  "suitability": "Pemula hingga hobi",
+  "limitation": "Isi paket dapat disesuaikan bila stok komponen kosong (konfirmasi via WA).",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Lihat daftar isi paket"
+   }
+  ],
+  "collections": [
+   "sukulen-kaktus",
+   "pemula"
+  ],
+  "image": "media/a0c4437cf587.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-KITSUKU-1SET-STD",
+    "name": "1 set",
+    "price": 79000,
+    "image": "media/a0c4437cf587.svg"
+   }
+  ]
+ },
+ {
+  "code": "p40",
+  "slug": "paket-kebun-balkon",
+  "name": "Paket Kebun Balkon",
+  "category": "paket-solusi",
+  "subcategory": "Paket per Aktivitas",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Paket Solusi",
+  "short_description": "Paket mulai berkebun sayur di balkon.",
+  "description": "Paket mulai berkebun sayur di balkon. Dirakit dari produk AkarTanah agar pembeli tidak perlu menyusun daftar belanja sendiri.",
+  "suitability": "Pemula hingga hobi",
+  "limitation": "Isi paket dapat disesuaikan bila stok komponen kosong (konfirmasi via WA).",
+  "specs": [
+   {
+    "label": "Isi",
+    "value": "Lihat daftar isi paket"
+   }
+  ],
+  "collections": [
+   "kebun-balkon",
+   "sayuran",
+   "pemula"
+  ],
+  "image": "media/79ec81c9874b.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-KITBALK-1SET-STD",
+    "name": "1 set",
+    "price": 229000,
+    "image": "media/79ec81c9874b.svg"
+   }
+  ]
+ },
+ {
+  "code": "p41",
+  "slug": "kelas-online-racik-media",
+  "name": "Kelas Online: Meracik Media Tanam",
+  "category": "paket-solusi",
+  "subcategory": "Edukasi",
+  "line": "AkarTanah Learn",
+  "status": "Aktif",
+  "wave": "A",
+  "badge": "Kelas",
+  "short_description": "Kelas daring 90 menit tentang memilih dan meracik media.",
+  "description": "Kelas daring bersama tim AkarTanah: mengenal bahan media, perbandingan aerasi dan retensi air, serta resep racikan per tanaman.",
+  "suitability": "Pemula & penghobi",
+  "limitation": "Jadwal mengikuti kuota peserta.",
+  "specs": [
+   {
+    "label": "Format",
+    "value": "Daring (Zoom)"
+   },
+   {
+    "label": "Durasi",
+    "value": "90 menit"
+   },
+   {
+    "label": "Materi",
+    "value": "Slide + rekaman"
+   }
+  ],
+  "collections": [
+   "pemula"
+  ],
+  "image": "media/79ec81c9874b.svg",
+  "variants": [
+   {
+    "sku": "AT-PK-KLSMEDIA-1PAX-ONL",
+    "name": "1 peserta",
+    "price": 75000,
+    "image": "media/79ec81c9874b.svg"
+   }
+  ]
+ },
+ {
+  "code": "p42",
+  "slug": "timer-keran-otomatis",
+  "name": "Timer Keran Otomatis Digital",
+  "category": "teknologi-pertanian",
+  "subcategory": "Penyiraman Otomatis",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Atur jadwal siram otomatis langsung dari keran.",
+  "description": "Timer digital yang dipasang di keran untuk menyiram sesuai jadwal: frekuensi, jam mulai, dan durasi. Cocok untuk balkon dan pekarangan saat kamu bepergian.",
+  "suitability": "Balkon, teras, rumah kaca mini",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Baterai"
+   },
+   {
+    "label": "Daya",
+    "value": "-"
+   },
+   {
+    "label": "Tegangan",
+    "value": "2× AA"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa (atur di perangkat)"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "IPX5 (contoh)"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "otomasi",
+   "kebun-balkon"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-TMRK-1ZN-STD",
+    "name": "1 zona",
+    "price": 145000,
+    "image": "media/df6cb82ee13f.svg"
+   },
+   {
+    "sku": "AT-TK-TMRK-2ZN-STD",
+    "name": "2 zona",
+    "price": 225000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p43",
+  "slug": "kit-drip-otomatis",
+  "name": "Kit Irigasi Tetes Otomatis Balkon",
+  "category": "teknologi-pertanian",
+  "subcategory": "Penyiraman Otomatis",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Kit selang dan emitter tetes untuk 10–20 pot.",
+  "description": "Kit irigasi tetes lengkap dengan selang utama, selang kapiler, emitter, dan konektor. Dipadukan dengan timer keran atau pompa untuk siram otomatis.",
+  "suitability": "Balkon, teras, rumah kaca mini",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Tanpa listrik (dipadu timer/pompa)"
+   },
+   {
+    "label": "Daya",
+    "value": "-"
+   },
+   {
+    "label": "Tegangan",
+    "value": "-"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "-"
+   },
+   {
+    "label": "Garansi",
+    "value": "Tukar bila cacat produksi"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "buah",
+   "otomasi",
+   "kebun-balkon",
+   "sayuran"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-DRIPK-10P-STD",
+    "name": "Untuk 10 pot",
+    "price": 185000,
+    "image": "media/df6cb82ee13f.svg"
+   },
+   {
+    "sku": "AT-TK-DRIPK-20P-STD",
+    "name": "Untuk 20 pot",
+    "price": 295000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p44",
+  "slug": "pompa-celup-12v",
+  "name": "Pompa Celup Mini 12V DC",
+  "category": "teknologi-pertanian",
+  "subcategory": "Pompa Air",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Pompa celup senyap untuk hidroponik, kolam, dan irigasi kecil.",
+  "description": "Pompa submersible DC yang senyap dan hemat daya. Cocok untuk sistem hidroponik rak, penyiraman dari tandon, maupun kolam kecil.",
+  "suitability": "Hidroponik, tandon siram, kolam kecil",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Adaptor DC 12V"
+   },
+   {
+    "label": "Daya",
+    "value": "10–20 W (per varian)"
+   },
+   {
+    "label": "Tegangan",
+    "value": "12V DC"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "IPX8 (contoh)"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "otomasi",
+   "sayuran"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-PMPC-600L-STD",
+    "name": "600 L/jam",
+    "price": 85000,
+    "image": "media/df6cb82ee13f.svg"
+   },
+   {
+    "sku": "AT-TK-PMPC-12KL-STD",
+    "name": "1.200 L/jam",
+    "price": 125000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p45",
+  "slug": "pompa-surya-10w",
+  "name": "Pompa DC Tenaga Surya + Panel 10 W",
+  "category": "teknologi-pertanian",
+  "subcategory": "Pompa Air",
+  "line": "AkarTanah Select",
+  "status": "Uji pasar",
+  "wave": "C",
+  "badge": "Produk baru",
+  "short_description": "Pompa air tanpa listrik PLN untuk kebun dan kolam.",
+  "description": "Paket pompa DC dengan panel surya 10 W. Pompa menyala otomatis saat ada sinar matahari, cocok untuk kebun tanpa sumber listrik.",
+  "suitability": "Balkon, teras, rumah kaca mini",
+  "limitation": "Debit menurun saat mendung; tidak bekerja di malam hari tanpa baterai.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Tenaga surya"
+   },
+   {
+    "label": "Daya",
+    "value": "10 W"
+   },
+   {
+    "label": "Tegangan",
+    "value": "12V DC"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "IP65 panel (contoh)"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "otomasi"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-PMPS-10W-STD",
+    "name": "Paket 10 W",
+    "price": 345000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p46",
+  "slug": "grow-light-led",
+  "name": "Grow Light LED Full Spectrum",
+  "category": "teknologi-pertanian",
+  "subcategory": "Penerangan Tanam",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Lampu tanam untuk tanaman indoor dan rak semai.",
+  "description": "Lampu LED spektrum penuh yang membantu fotosintesis tanaman di ruangan minim cahaya, rak semai, dan microgreens.",
+  "suitability": "Tanaman indoor, rak semai, microgreens",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Listrik PLN"
+   },
+   {
+    "label": "Daya",
+    "value": "20 W / 45 W"
+   },
+   {
+    "label": "Tegangan",
+    "value": "220V AC"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "IP20 (dalam ruang)"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "indoor",
+   "semai"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-GLED-20W-STD",
+    "name": "20 W (bar 60 cm)",
+    "price": 175000,
+    "image": "media/df6cb82ee13f.svg"
+   },
+   {
+    "sku": "AT-TK-GLED-45W-STD",
+    "name": "45 W (panel)",
+    "price": 295000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p47",
+  "slug": "sensor-tanah-wifi",
+  "name": "Sensor Kelembapan Tanah & Suhu WiFi",
+  "category": "teknologi-pertanian",
+  "subcategory": "Smart Farming & IoT",
+  "line": "AkarTanah Select",
+  "status": "Uji pasar",
+  "wave": "C",
+  "badge": "Produk baru",
+  "short_description": "Pantau kelembapan media dan suhu dari HP.",
+  "description": "Sensor tancap yang mengirim data kelembapan media, suhu, dan kelembapan udara ke aplikasi di HP, lengkap dengan notifikasi saat media mulai kering.",
+  "suitability": "Balkon, teras, rumah kaca mini",
+  "limitation": "Membutuhkan WiFi 2,4 GHz di lokasi tanaman.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Baterai"
+   },
+   {
+    "label": "Daya",
+    "value": "-"
+   },
+   {
+    "label": "Tegangan",
+    "value": "2× AAA"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "WiFi 2,4 GHz"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "IP54 (contoh)"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "otomasi",
+   "indoor",
+   "aroid"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-SNSR-1PC-STD",
+    "name": "1 sensor",
+    "price": 189000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p48",
+  "slug": "smart-plug-wifi",
+  "name": "Smart Plug WiFi dengan Jadwal",
+  "category": "teknologi-pertanian",
+  "subcategory": "Energi & Kelistrikan",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Jadwalkan lampu tanam, pompa, atau kipas dari HP.",
+  "description": "Steker pintar yang menyalakan dan mematikan perangkat sesuai jadwal atau dari HP. Ideal untuk grow light, pompa hidroponik, dan kipas sirkulasi.",
+  "suitability": "Balkon, teras, rumah kaca mini",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Listrik PLN"
+   },
+   {
+    "label": "Daya",
+    "value": "Maks. 2.200 W (contoh)"
+   },
+   {
+    "label": "Tegangan",
+    "value": "220V AC"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "WiFi 2,4 GHz"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "Dalam ruang"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "otomasi",
+   "indoor"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-SPLG-1PC-STD",
+    "name": "1 unit",
+    "price": 99000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p49",
+  "slug": "termo-higrometer-digital",
+  "name": "Termo-Higrometer Digital",
+  "category": "teknologi-pertanian",
+  "subcategory": "Kontrol Iklim Mikro",
+  "line": "AkarTanah Select",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Select",
+  "short_description": "Ukur suhu dan kelembapan udara di sekitar tanaman.",
+  "description": "Alat ukur suhu dan kelembapan udara dengan layar besar, dilengkapi catatan nilai tertinggi dan terendah.",
+  "suitability": "Balkon, teras, rumah kaca mini",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Baterai"
+   },
+   {
+    "label": "Daya",
+    "value": "-"
+   },
+   {
+    "label": "Tegangan",
+    "value": "1× AAA"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "-"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "indoor",
+   "anggrek",
+   "aroid"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-THRM-1PC-STD",
+    "name": "1 unit",
+    "price": 45000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p50",
+  "slug": "mist-maker",
+  "name": "Mist Maker Ultrasonik",
+  "category": "teknologi-pertanian",
+  "subcategory": "Kontrol Iklim Mikro",
+  "line": "AkarTanah Select",
+  "status": "Uji pasar",
+  "wave": "C",
+  "badge": "Produk baru",
+  "short_description": "Menambah kelembapan udara untuk tanaman tropis.",
+  "description": "Pembuat kabut ultrasonik untuk menjaga kelembapan udara anggrek, aroid, dan terarium.",
+  "suitability": "Balkon, teras, rumah kaca mini",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Listrik PLN"
+   },
+   {
+    "label": "Daya",
+    "value": "24 W"
+   },
+   {
+    "label": "Tegangan",
+    "value": "24V (adaptor)"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "-"
+   },
+   {
+    "label": "Garansi",
+    "value": "6 bulan (contoh)"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "anggrek",
+   "aroid",
+   "indoor"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-MIST-1PC-STD",
+    "name": "1 unit",
+    "price": 155000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ },
+ {
+  "code": "p51",
+  "slug": "paket-balkon-siram-otomatis",
+  "name": "Paket Balkon Siram Otomatis",
+  "category": "teknologi-pertanian",
+  "subcategory": "Paket Smart Garden",
+  "line": "AkarTanah Solutions",
+  "status": "Aktif",
+  "wave": "B",
+  "badge": "Paket Solusi",
+  "short_description": "Timer keran + kit tetes 10 pot, siap pasang.",
+  "description": "Paket lengkap untuk menyiram 10 pot di balkon secara otomatis: timer keran 1 zona dan kit irigasi tetes, plus panduan pemasangan langkah demi langkah.",
+  "suitability": "Balkon & teras 10 pot",
+  "limitation": "Ikuti petunjuk kelistrikan; jauhkan adaptor dari air.",
+  "specs": [
+   {
+    "label": "Sumber daya",
+    "value": "Baterai (timer)"
+   },
+   {
+    "label": "Daya",
+    "value": "-"
+   },
+   {
+    "label": "Tegangan",
+    "value": "-"
+   },
+   {
+    "label": "Konektivitas",
+    "value": "Tanpa"
+   },
+   {
+    "label": "Rating tahan air",
+    "value": "-"
+   },
+   {
+    "label": "Garansi",
+    "value": "Sesuai komponen"
+   },
+   {
+    "label": "Sertifikasi",
+    "value": "Dokumen pemasok (SNI/SDPPI bila wajib) — diverifikasi sebelum rilis"
+   }
+  ],
+  "collections": [
+   "otomasi",
+   "kebun-balkon",
+   "pemula"
+  ],
+  "image": "media/df6cb82ee13f.svg",
+  "variants": [
+   {
+    "sku": "AT-TK-KITOTO-1SET-STD",
+    "name": "1 set (10 pot)",
+    "price": 299000,
+    "image": "media/df6cb82ee13f.svg"
+   }
+  ]
+ }
+]

@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Daftar izin dan peran bawaan, mengikuti RBAC di prototipe.
+ * Superadmin selalu boleh semua (lihat AppServiceProvider: Gate::before).
+ */
+class Izin
+{
+    public const MODUL = [
+        'ringkasan' => ['lihat'],
+        'pesanan' => ['lihat', 'ubah'],
+        'pelanggan' => ['lihat', 'ubah'],
+        'produk' => ['lihat', 'ubah'],
+        'stok' => ['lihat', 'ubah'],
+        'batch' => ['lihat', 'ubah'],
+        'artikel' => ['lihat', 'tulis', 'terbit'],
+        'kabar' => ['lihat', 'tulis', 'terbit'],
+        'website' => ['lihat', 'ubah'],
+        'chat' => ['lihat', 'ubah'],
+        'pengguna' => ['lihat', 'ubah'],
+        'pengaturan' => ['lihat', 'ubah'],
+    ];
+
+    public const PERAN = [
+        'Superadmin' => '*',
+        'Owner' => ['ringkasan.lihat', 'pesanan.lihat', 'pelanggan.lihat', 'produk.lihat', 'stok.lihat', 'batch.lihat', 'artikel.lihat', 'kabar.lihat', 'website.lihat', 'chat.lihat', 'pengaturan.lihat'],
+        'Admin' => ['pesanan.lihat', 'pesanan.ubah', 'pelanggan.lihat', 'pelanggan.ubah', 'produk.lihat', 'produk.ubah', 'stok.lihat', 'stok.ubah', 'batch.lihat', 'batch.ubah', 'artikel.lihat', 'artikel.tulis', 'artikel.terbit', 'kabar.lihat', 'kabar.tulis', 'kabar.terbit', 'chat.lihat'],
+        'Admin Online' => ['pesanan.lihat', 'pesanan.ubah', 'pelanggan.lihat', 'pelanggan.ubah', 'produk.lihat', 'stok.lihat', 'chat.lihat', 'chat.ubah', 'kabar.lihat'],
+        'Tim Konten' => ['produk.lihat', 'artikel.lihat', 'artikel.tulis', 'kabar.lihat', 'kabar.tulis'],
+        'Staf' => ['pesanan.lihat', 'stok.lihat', 'stok.ubah', 'batch.lihat', 'batch.ubah'],
+    ];
+
+    /** @return list<string> */
+    public static function semua(): array
+    {
+        $out = [];
+        foreach (self::MODUL as $modul => $aksi) {
+            foreach ($aksi as $a) {
+                $out[] = "$modul.$a";
+            }
+        }
+
+        return $out;
+    }
+}

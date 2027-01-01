@@ -1,0 +1,82 @@
+# AkarTanah
+
+Sistem web AkarTanah: situs publik, dashboard tim, katalog, konten, chat AI, dan operasional.
+Dibangun dengan **Laravel 13 + Filament 4 + MySQL**, untuk dijalankan di shared hosting Rumahweb.
+
+Dokumen acuan: audit prototipe dan rencana sistem (Claude Docs), dan prototipe React sebagai acuan tampilan.
+
+## Isi tahap ini (Fase 1: fondasi)
+
+- Dashboard Filament di `/admin`, bahasa Indonesia, mode terang/gelap.
+- Peran dan izin tersimpan di database: Superadmin, Owner, Admin, Admin Online, Tim Konten, Staf
+  (daftar di `app/Support/Izin.php`).
+- Tabel inti: produk dan varian (harga angka), kategori, artikel/panduan, kabar, halaman statis,
+  testimoni, popup promo, persona, basis pengetahuan, pelanggan, pesanan, batch dan hasil uji,
+  gudang dan stok, pengaturan, log aktivitas.
+- Data awal dari prototipe di `database/seeders/data` dan gambarnya di `database/seeders/media`:
+  71 produk (126 varian), 14 kategori, 25 artikel, 6 kabar, 3 halaman hukum, 3 persona,
+  23 item basis pengetahuan, 3 batch.
+- Testimoni bawaan prototipe disimpan **tersembunyi** sampai ada izin tayang.
+  Rating, jumlah terjual, dan ulasan contoh dari prototipe tidak diimpor.
+- Cadangan database harian (`php artisan akartanah:backup`) dan skrip rilis `deploy.sh`.
+
+Belum ada di tahap ini: halaman situs publik, checkout dan pembayaran, ongkir, chat AI di server.
+Itu dikerjakan di fase berikutnya sesuai roadmap.
+
+## Menjalankan di laptop
+
+Butuh PHP 8.3+, Composer, dan Node (opsional). Cara termudah: **Laragon** (Windows) atau **Herd** (Mac).
+
+```bash
+git clone https://github.com/uusafini/akartanah.git
+cd akartanah
+composer install
+cp .env.example .env
+php artisan key:generate
+# isi ADMIN_EMAIL dan ADMIN_PASSWORD di .env
+touch database/database.sqlite        # atau atur DB_* ke MySQL lokal
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Buka http://127.0.0.1:8000/admin dan masuk dengan email dan kata sandi dari `.env`.
+
+## Memasang di Rumahweb (shared hosting)
+
+Syarat paket: PHP 8.3 atau lebih baru, akses SSH, MySQL/MariaDB.
+
+1. **Buat database** di cPanel › MySQL Databases: database, user, beri user semua hak ke database.
+2. **Pilih PHP 8.3+** di cPanel › Select PHP Version. Aktifkan ekstensi: `pdo_mysql`, `mbstring`,
+   `intl`, `gd`, `zip`, `fileinfo`, `bcmath`.
+3. **Ambil kode lewat SSH** di luar `public_html`:
+   ```bash
+   cd ~
+   git clone https://github.com/uusafini/akartanah.git
+   cd akartanah
+   composer install --no-dev --optimize-autoloader
+   cp .env.example .env && php artisan key:generate
+   ```
+   Isi `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://www.akartanah.com`,
+   `DB_CONNECTION=mysql` dan data database, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+4. **Isi database**: `php artisan migrate --seed --force` lalu `php artisan storage:link`.
+5. **Arahkan domain ke folder `public`**: di cPanel › Domains, ubah *Document Root* domain
+   menjadi `akartanah/public`. Bila tidak bisa, hubungi dukungan Rumahweb.
+6. **Cron tiap menit** di cPanel › Cron Jobs:
+   `cd ~/akartanah && php artisan schedule:run >> /dev/null 2>&1`
+7. **Aktifkan SSL** gratis di cPanel › SSL/TLS Status.
+
+Rilis berikutnya cukup: `cd ~/akartanah && bash deploy.sh`.
+
+## Aturan konten yang dijaga sistem
+
+- Tanpa klaim SNI, ISO, atau halal sebelum bersertifikat; tanpa klaim medis.
+- Format harga "Rp 12.000" di tampilan; di database harga disimpan sebagai angka.
+- Testimoni hanya tampil bila izin tayang dicentang.
+- Tim Konten hanya bisa menyimpan draf atau mengirim untuk ditinjau; Admin/Superadmin menerbitkan.
+
+## Keamanan
+
+- Jangan simpan `.env` di Git (sudah diabaikan).
+- Ganti kata sandi Superadmin setelah login pertama.
+- Sebelum pembayaran online diaktifkan, minta developer berpengalaman meninjau keamanan.

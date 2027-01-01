@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Filament\Resources\Articles;
+
+use App\Filament\Resources\Articles\Pages\CreateArticle;
+use App\Filament\Resources\Articles\Pages\EditArticle;
+use App\Filament\Resources\Articles\Pages\ListArticles;
+use App\Models\Article;
+use App\Filament\Concerns\Berizin;
+use BackedEnum;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
+use UnitEnum;
+
+class ArticleResource extends Resource
+{
+    use Berizin;
+
+    protected static string $izin = 'artikel';
+
+    protected static ?string $model = Article::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Konten';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $modelLabel = 'artikel';
+
+    protected static ?string $pluralModelLabel = 'Artikel & panduan';
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    protected static int $kolomForm = 1;
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(static::$kolomForm)->components([
+            Section::make('Isi')->columns(2)->schema([
+                TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
+                    ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
+                TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
+                Select::make('pillar')->label('Pilar')->options(['Urban Farming' => 'Urban Farming', 'Media Tanam' => 'Media Tanam', 'Hobi & Ruang Hidup' => 'Hobi & Ruang Hidup', 'Masa Depan & Pensiun' => 'Masa Depan & Pensiun']),
+                TextInput::make('audience')->label('Untuk siapa'),
+                TextInput::make('author')->label('Penulis')->default('Tim Agronomi AkarTanah'),
+                Textarea::make('excerpt')->label('Ringkasan kartu')->rows(2)->maxLength(400)->columnSpanFull(),
+                Textarea::make('summary')->label('Ringkasan jawaban (paragraf pembuka)')->rows(3)->columnSpanFull(),
+                TagsInput::make('checklist')->label('Checklist cepat')->columnSpanFull(),
+                Repeater::make('steps')->label('Langkah teknis')->simple(Textarea::make('step')->rows(2))->defaultItems(0)->columnSpanFull(),
+                Textarea::make('note')->label('Catatan penting')->rows(2)->columnSpanFull(),
+                Repeater::make('faq')->label('Tanya jawab')->schema([
+                    TextInput::make('q')->label('Pertanyaan')->required(),
+                    Textarea::make('a')->label('Jawaban')->rows(2)->required(),
+                ])->defaultItems(0)->collapsible()->columnSpanFull(),
+                Repeater::make('references')->label('Rujukan')->schema([
+                    TextInput::make('title')->label('Judul')->required(),
+                    TextInput::make('url')->label('Tautan')->url(),
+                ])->columns(2)->defaultItems(0)->columnSpanFull(),
+                TagsInput::make('related_products')->label('Kode produk terkait')->columnSpanFull(),
+                FileUpload::make('image')->label('Gambar')->image()->disk('public')->directory('media/artikel')->columnSpanFull(),
+            ]),
+            Section::make('SEO dan terbit')->columns(2)->schema([
+                TextInput::make('seo_title')->label('Judul SEO')->maxLength(60),
+                TextInput::make('focus_keyword')->label('Kata kunci utama'),
+                Textarea::make('seo_description')->label('Deskripsi SEO')->maxLength(160)->rows(2)->columnSpanFull(),
+                    Select::make('status')->label('Status')->options(['Draf' => 'Draf', 'Perlu ditinjau' => 'Perlu ditinjau', 'Terbit' => 'Terbit', 'Diarsipkan' => 'Diarsipkan'])->default('Draf')->required()
+                        ->disableOptionWhen(fn (string $value): bool => in_array($value, ['Terbit', 'Diarsipkan']) && ! static::bolehTerbit())
+                        ->helperText('Tim Konten menyimpan draf atau mengirim untuk ditinjau; Admin dan Superadmin menerbitkan.'),
+                DatePicker::make('published_at')->label('Tanggal terbit')->default(now()),
+            ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                ImageColumn::make('image')->label('')->disk('public'),
+                TextColumn::make('title')->label('Judul')->searchable()->sortable()->wrap()->limit(80),
+                TextColumn::make('pillar')->label('Pilar')->toggleable(),
+                TextColumn::make('published_at')->label('Terbit')->date('j M Y')->sortable(),
+                TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
+                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
+                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
+                    'Dikirim' => 'info',
+                    'Dibatalkan', 'Ditahan' => 'danger',
+                    default => 'gray',
+                }),
+            ])
+            ->filters([
+                TrashedFilter::make(),
+                SelectFilter::make('status')->options(['Draf' => 'Draf', 'Perlu ditinjau' => 'Perlu ditinjau', 'Terbit' => 'Terbit', 'Diarsipkan' => 'Diarsipkan']),
+            ])
+            ->recordActions([
+                EditAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    ForceDeleteBulkAction::make(),
+                    RestoreBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'create' => CreateArticle::route('/create'),
+            'edit' => EditArticle::route('/{record}/edit'),
+            'index' => ListArticles::route('/'),
+        ];
+    }
+
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return parent::getRecordRouteBindingEloquentQuery()
+            ->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+}
