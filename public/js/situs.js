@@ -210,6 +210,31 @@
         hc.querySelector('form').addEventListener('submit', function () { var b = hc.querySelector('[data-kirim-pesanan]'); b.disabled = true; b.textContent = 'Mengirim pesanan…'; });
     }
 
+    // Tombol kembali ke atas, muncul setelah menggulir 520 px; lingkarannya menunjukkan sejauh mana halaman dibaca
+    (function () {
+        var R = 13, C = 2 * Math.PI * R, b = document.createElement('button');
+        b.id = 'at-top'; b.type = 'button'; b.setAttribute('aria-label', 'Kembali ke atas'); b.title = 'Kembali ke atas';
+        b.innerHTML = '<svg class="ring" viewBox="0 0 32 32" aria-hidden="true"><circle class="trk" cx="16" cy="16" r="' + R + '"/><circle class="bar" cx="16" cy="16" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' +
+            '<svg class="arw" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V6"/><path d="M7 11l5-5 5 5"/></svg>';
+        document.body.appendChild(b);
+        if (document.querySelector('.at-k-bawah, [data-ke-keranjang]')) document.body.classList.add('at-ada-bawah');
+        var bar = b.querySelector('.bar'), jalan = false;
+        var perbarui = function () {
+            jalan = false;
+            var y = window.scrollY || document.documentElement.scrollTop, maks = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            b.classList.toggle('on', y > 520);
+            bar.style.strokeDashoffset = String(C * (1 - Math.min(1, y / maks)));
+        };
+        window.addEventListener('scroll', function () { if (!jalan) { jalan = true; requestAnimationFrame(perbarui); } }, { passive: true });
+        window.addEventListener('resize', perbarui);
+        b.addEventListener('click', function () {
+            var pelan = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: pelan ? 'auto' : 'smooth' });
+            var tujuan = document.querySelector('main, #atpg .pg, h1'); if (tujuan) { tujuan.setAttribute('tabindex', '-1'); tujuan.focus({ preventScroll: true }); }
+        });
+        perbarui();
+    })();
+
     // Halaman pesanan baru: keranjang dikosongkan
     if (document.querySelector('[data-kosongkan-keranjang]')) K.kosongkan();
 })();
