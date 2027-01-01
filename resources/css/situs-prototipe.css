@@ -1053,10 +1053,6 @@ body:has(#at-dlfab) #at-top{display:none!important}
 /* Huruf kapital hanya untuk status */
 .uppercase{text-transform:none!important;letter-spacing:normal!important}
 
-.pf-stk{margin:10px -16px 0;padding:8px 16px}
-.pf-tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:#ECE7DC}
-.pf-tabs :is(button,a){height:42px;border-radius:11px;font-size:14px;font-weight:700;color:#5C635E}
-.pf-tabs :is(button,a)[aria-selected="true"]{background:#fff;color:#1E3D22;box-shadow:0 2px 6px -2px rgba(30,61,34,.3)}
 .pf-root [data-pf="b"]{display:none!important}
 .pf-root[data-pfv="b"] [data-pf="b"]{display:block!important}
 .pf-root[data-pfv="b"] [data-pf="t"]{display:none!important}
@@ -1260,8 +1256,8 @@ body:has(.lyn-form:focus-within) #at-top{opacity:0;pointer-events:none}
 .pf-about.open p{display:block}
 .pf-about button{margin-top:4px;min-height:40px;font-size:14px;font-weight:700;color:#B5DC7C}
 .pf-quick .g{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pf-quick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:16px;background:#fff;border:1px solid #E4DDCF;text-align:left;min-height:112px}
-.pf-quick button:hover{border-color:#2D4F3E}
+.pf-quick :is(button,a){display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:16px;background:#fff;border:1px solid #E4DDCF;text-align:left;min-height:112px}
+.pf-quick :is(button,a):hover{border-color:#2D4F3E}
 .pf-quick .ic{width:36px;height:36px;border-radius:10px;background:#EDF6E4;color:#2D4F3E;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
 .pf-quick b{font-size:14px;color:#242926;line-height:1.25}
 .pf-quick small{font-size:12px;color:#5C635E;line-height:1.35}

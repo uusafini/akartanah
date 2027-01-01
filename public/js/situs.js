@@ -143,19 +143,40 @@
 
     // Tab lompat (mis. Profil: Tentang kami / Bantuan & kontak)
     document.querySelectorAll('.pf-tabs').forEach(function (g) {
-        var t = g.querySelectorAll('a'), root = g.closest('.pf-root');
-        // Isi tab dipilih lewat data-pfv pada .pf-root: "t" = Tentang kami, "b" = Bantuan & kontak
-        var pilih = function (a) {
+        var t = g.querySelectorAll('a'), root = g.closest('.pf-root'), stk = g.closest('[data-pf-stk]');
+        var kunciTab = function (a) { return (a.getAttribute('href') || '').indexOf('bantuan') > -1 ? 'b' : 't'; };
+        // Ganti isi tanpa melompat: bila tab sedang menempel, gulir ke posisi asli tab (isi baru mulai tepat di bawahnya);
+        // bila belum menempel, halaman tidak digulir sama sekali.
+        var pilih = function (a, tanpaGulir) {
             t.forEach(function (x) { x.setAttribute('aria-selected', x === a ? 'true' : 'false'); });
-            if (root) root.dataset.pfv = (a.getAttribute('href') || '').indexOf('bantuan') > -1 ? 'b' : 't';
+            if (!root) return;
+            var awalTab = stk ? stk.getBoundingClientRect().top : 0, atas = stk ? parseFloat(getComputedStyle(stk).top) || 0 : 0;
+            var menempel = stk && Math.abs(awalTab - atas) < 2 && window.scrollY > 0;
+            root.dataset.pfv = kunciTab(a);
+            if (history.replaceState) history.replaceState(null, '', a.getAttribute('href'));
+            if (!tanpaGulir && menempel) {
+                stk.style.position = 'static';
+                var asli = stk.getBoundingClientRect().top + window.scrollY - atas;
+                stk.style.position = '';
+                window.scrollTo(0, asli);
+            }
         };
-        t.forEach(function (a) { a.addEventListener('click', function () { pilih(a); }); });
+        t.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); pilih(a); }); });
         var awal = Array.prototype.find.call(t, function (a) { return location.hash && a.getAttribute('href') === location.hash; });
-        if (awal) pilih(awal);
+        if (awal) {
+            // Alamat #pf-tentang / #pf-bantuan hanya memilih tab; batalkan lompatan bawaan browser ke bagian itu
+            pilih(awal, true);
+            var keAtas = function () { window.scrollTo(0, 0); };
+            keAtas(); requestAnimationFrame(keAtas); window.addEventListener('load', keAtas, { once: true });
+        }
+        window.addEventListener('hashchange', function () {
+            var h = Array.prototype.find.call(t, function (a) { return a.getAttribute('href') === location.hash; });
+            if (h) { pilih(h, true); window.scrollTo(0, 0); }
+        });
         // Tautan lain di halaman yang menuju bagian Bantuan (mis. #pf-bayar) ikut membuka tabnya
         document.querySelectorAll('.pf-root a[href^="#pf-"]').forEach(function (l) {
             if (g.contains(l)) return;
-            l.addEventListener('click', function () { var b = Array.prototype.find.call(t, function (a) { return (a.getAttribute('href') || '').indexOf('bantuan') > -1; }); if (b) pilih(b); });
+            l.addEventListener('click', function () { var b = Array.prototype.find.call(t, function (a) { return kunciTab(a) === 'b'; }); if (b) pilih(b, true); });
         });
     });
 

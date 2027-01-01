@@ -184,3 +184,17 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 .at-chip.is-habis img{opacity:.5}
 .at-chip.is-habis:hover{border-color:#E4DDCF}
 @media (prefers-reduced-motion:reduce){.at-chip{transition:none}}
+
+/* Profil: tab menempel di bawah header, garis penanda bergeser ke tab aktif */
+.pf-root .pf-stk{position:sticky;top:64px;z-index:20;margin:4px -16px 0;padding:0 16px;background:rgba(246,244,238,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #E4DDCF}
+@media (min-width:640px){.pf-root .pf-stk{top:80px}}
+.pf-root .pf-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:0;background:none;border-radius:0}
+.pf-root .pf-tab{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;font-size:14px;font-weight:600;color:#646B66;text-decoration:none;background:none;box-shadow:none;border-radius:0;transition:color .2s ease}
+.pf-root .pf-tab svg{width:18px;height:18px;flex-shrink:0}
+.pf-root .pf-tab:hover{color:#242926}
+.pf-root .pf-tab[aria-selected="true"]{color:#1E3D22;font-weight:700;background:none;box-shadow:none}
+.pf-root .pf-tab:focus-visible{outline:2px solid #2D4F3E;outline-offset:-4px;border-radius:8px}
+.pf-root .pf-tab-garis{position:absolute;left:0;bottom:-1px;width:50%;height:3px;border-radius:3px 3px 0 0;background:#2D4F3E;transition:transform .25s ease}
+.pf-root[data-pfv="b"] .pf-tab-garis{transform:translateX(100%)}
+@media (prefers-reduced-motion:reduce){.pf-root .pf-tab-garis,.pf-root .pf-tab{transition:none}}
+.pf-root .pf-stk ~ [data-pf]:not([hidden]){scroll-margin-top:130px}.pf-root .pf-stk + *{margin-top:18px!important}.pf-root[data-pfv="b"] .pf-stk ~ [data-pf="b"]:first-of-type{margin-top:18px!important}
