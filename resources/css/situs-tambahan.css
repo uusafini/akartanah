@@ -104,3 +104,15 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 @keyframes at-bg-pudar{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#at-bagikan .at-bg-lembar,#at-bagikan>button{animation:none!important}}
 #at-bagikan [data-bg-ke]:focus-visible span:first-child{outline:2px solid #BA532D;outline-offset:2px}
+
+/* Cek Batch: tombol berupa tautan, status selain Lolos, dan cetak */
+#atpg .bact :is(a,button),#atpg .bqs a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#atpg .bcard .ok.at-b-tunggu{background:#F3D78E;color:#4A3A10}
+#atpg .bcard .ok.at-b-tahan{background:#F3CDBE;color:#8A2F12}
+#atpg .bcard .bby.at-b-info{margin:10px 14px 4px;padding:10px 12px;border-radius:12px;background:#FFF8E6;color:#4A3A10!important}
+@media print{
+  body *{visibility:hidden}
+  #atpg.at-batch .bcard,#atpg.at-batch .bcard *{visibility:visible}
+  #atpg.at-batch .bcard{position:absolute;left:0;top:0;width:100%;border:1px solid #999}
+  #atpg.at-batch .bact{display:none!important}
+}

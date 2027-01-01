@@ -26,7 +26,7 @@
     <header class="atk-head">
         <div class="atk-hrow">
             <span class="atk-eyebrow">Katalog AkarTanah</span>
-            <a href="{{ route('batch') }}" class="atk-qr at-hit" aria-label="Cek batch produk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect height="7" rx="1.2" width="7" x="3" y="3"></rect><rect height="7" rx="1.2" width="7" x="14" y="3"></rect><rect height="7" rx="1.2" width="7" x="3" y="14"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20.5h.01M17 20.5h4V17"></path></svg>Cek Batch</a>
+            <a href="{{ route('batch', ['pindai' => 1]) }}" class="atk-qr at-hit" aria-label="Pindai QR: cek batch produk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect height="7" rx="1.2" width="7" x="3" y="3"></rect><rect height="7" rx="1.2" width="7" x="14" y="3"></rect><rect height="7" rx="1.2" width="7" x="3" y="14"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20.5h.01M17 20.5h4V17"></path></svg>Cek Batch</a>
         </div>
         <h1 class="atk-h1">{{ $judulHalaman }}</h1>
         <p class="atk-desc">Media tanam, perlengkapan, dan paket solusi berkebun.</p>

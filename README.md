@@ -65,6 +65,17 @@ Dipilih dan diurutkan tim di **Penjualan › Produk terlaris** (bagian dari stra
 Atur judul bagian, label produk pertama, urutan produk (tombol naik/turun), dan varian yang ditampilkan.
 Urutan yang sama dipakai untuk urutan "Disarankan" di katalog.
 
+### Cek Batch & QR Kartu Mutu
+
+Halaman `/batch` bisa memindai QR dari kamera HP, membaca QR dari foto, atau menerima nomor batch yang diketik.
+Datanya dari **Gudang & mutu › Batch & Kartu Mutu**: tanggal produksi dan kemas, terbaik dipakai sebelum, asal bahan,
+daftar uji, dan perjalanan batch. Hasil uji hanya tampil ke pembeli bila status batch **Lolos**.
+
+Tombol **QR kemasan** di daftar batch dan halaman ubah batch membuat QR berisi `APP_URL/batch/KODE` untuk dicetak.
+Buat QR untuk cetak dari situs online (`APP_URL=https://www.akartanah.com`), bukan dari komputer lokal.
+Kamera hanya bisa dibuka di `https` atau `localhost`. Saat dicoba dari HP lewat jaringan lokal (`http://192.168…`),
+pakai tombol **Pakai foto QR**.
+
 ### Hasil kerja (galeri di halaman Layanan)
 
 Diatur di **Konten › Hasil kerja (Layanan)**. Setiap proyek punya foto, judul, label, jenis tempat dan kota, durasi,

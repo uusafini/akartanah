@@ -169,11 +169,27 @@ class SitusController extends Controller
         return view('situs.halaman', compact('halaman') + ['aktif' => 'profil']);
     }
 
-    public function batch(?string $kode = null)
+    public function batch(Request $request, ?string $kode = null)
     {
-        $batch = $kode ? Batch::query()->with('product:id,slug,name,image')->where('code', $kode)->first() : null;
+        // Form tanpa JavaScript (?kode=) dan QR lama (?batch=) diarahkan ke alamat rapi /batch/KODE
+        $dariQuery = $request->query('kode') ?? $request->query('batch');
+        if (! $kode && is_string($dariQuery) && trim($dariQuery) !== '') {
+            return redirect()->route('batch', strtoupper(preg_replace('/\s+/', '', $dariQuery)));
+        }
+        if ($kode && $kode !== strtoupper($kode)) {
+            return redirect()->route('batch', strtoupper($kode), 301);
+        }
 
-        return view('situs.batch', ['batch' => $batch, 'kode' => $kode, 'aktif' => 'katalog', 'noindex' => true]);
+        $batch = $kode ? Batch::query()->with('product:id,slug,name,image')->where('code', $kode)->first() : null;
+        $terbaru = Batch::query()->where('status', 'Lolos')->latest('packed_at')->latest('id')->limit(3)->pluck('code');
+
+        return view('situs.batch', [
+            'batch' => $batch,
+            'kode' => $kode,
+            'terbaru' => $terbaru,
+            'aktif' => 'katalog',
+            'noindex' => true,
+        ]);
     }
 
     public function cari(Request $request)

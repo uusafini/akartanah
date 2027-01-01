@@ -8,6 +8,7 @@ use App\Filament\Resources\Batches\Pages\ListBatches;
 use App\Models\Batch;
 use App\Filament\Concerns\Berizin;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -37,6 +38,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -65,44 +67,86 @@ class BatchResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(static::$kolomForm)->components([
-            Section::make('Batch')->columns(3)->schema([
-                TextInput::make('code')->label('Kode batch')->required()->unique(ignoreRecord: true)->placeholder('GL-CP-2611-08'),
+            Section::make('Batch')->description('Data ini tampil di halaman Cek Batch saat pembeli memindai QR atau mengetik kode di kemasan.')->columns(3)->schema([
+                TextInput::make('code')->label('Kode batch')->required()->unique(ignoreRecord: true)->maxLength(40)
+                    ->placeholder('GL-CP-2611-08')->regex('/^[A-Za-z0-9-]+$/')
+                    ->validationMessages(['regex' => 'Kode hanya boleh huruf, angka, dan tanda strip.']),
                 Select::make('product_id')->label('Produk')->relationship('product', 'name')->searchable()->preload(),
-                TextInput::make('size')->label('Ukuran / kemasan'),
-                DatePicker::make('produced_at')->label('Tanggal produksi'),
-                TextInput::make('origin')->label('Asal bahan')->columnSpan(2),
+                TextInput::make('size')->label('Ukuran / kemasan')->placeholder('Blok 1 kg'),
+                TextInput::make('origin')->label('Asal bahan')->placeholder('Sabut: Kec. Cisaga & Rajadesa, Ciamis')->columnSpanFull(),
+                DatePicker::make('produced_at')->label('Diproduksi')->native(false)->displayFormat('d M Y'),
+                DatePicker::make('packed_at')->label('Dikemas')->native(false)->displayFormat('d M Y'),
+                DatePicker::make('best_before')->label('Terbaik dipakai sebelum')->native(false)->displayFormat('M Y')
+                    ->helperText('Tampil sebagai bulan dan tahun.'),
             ]),
-            Section::make('Hasil uji')->columns(3)->schema([
-                TextInput::make('ph')->label('pH')->numeric()->step(0.01),
-                TextInput::make('ec')->label('EC (mS/cm)')->numeric()->step(0.01),
-                TextInput::make('moisture')->label('Kadar air (%)')->numeric()->step(0.1),
-                Select::make('status')->options(['Menunggu uji' => 'Menunggu uji', 'Lolos' => 'Lolos', 'Ditahan' => 'Ditahan'])->default('Menunggu uji')->required(),
-                Textarea::make('notes')->label('Catatan')->rows(2)->columnSpan(2),
+            Section::make('Hasil uji')->columns(4)->schema([
+                Select::make('status')->options(Batch::STATUS)->default('Menunggu uji')->required()->columnSpan(2)
+                    ->helperText('Hasil uji hanya ditampilkan ke pembeli bila status Lolos.'),
+                TextInput::make('tested_by')->label('Diuji oleh')->placeholder('Tim Mutu Cisaga')->columnSpan(2),
+                Repeater::make('extra_tests')->label('Daftar uji')->columnSpanFull()->columns(4)->reorderable()
+                    ->addActionLabel('Tambah uji')->defaultItems(0)
+                    ->itemLabel(fn (array $state): ?string => trim(($state['uji'] ?? '').' '.($state['hasil'] ?? '')) ?: null)
+                    ->schema([
+                        TextInput::make('uji')->label('Uji')->required()->placeholder('pH'),
+                        TextInput::make('hasil')->label('Hasil')->required()->placeholder('6,1'),
+                        TextInput::make('batas')->label('Batas / rentang ideal')->placeholder('5,5 – 6,5'),
+                        TextInput::make('metode')->label('Metode')->placeholder('EN 13037'),
+                    ]),
+                TextInput::make('ph')->label('pH (angka)')->numeric()->step(0.01),
+                TextInput::make('ec')->label('EC mS/cm (angka)')->numeric()->step(0.01),
+                TextInput::make('moisture')->label('Kadar air % (angka)')->numeric()->step(0.1)
+                    ->helperText('Tiga angka ini dipakai kartu ringkas di beranda.')->columnSpan(2),
+            ]),
+            Section::make('Perjalanan batch')->schema([
+                Repeater::make('timeline')->hiddenLabel()->columns(3)->reorderable()->addActionLabel('Tambah tahap')->defaultItems(0)
+                    ->itemLabel(fn (array $state): ?string => trim(($state['tanggal'] ?? '').' · '.($state['kegiatan'] ?? ''), ' ·') ?: null)
+                    ->schema([
+                        TextInput::make('tanggal')->label('Tanggal')->required()->placeholder('18 Nov'),
+                        TextInput::make('kegiatan')->label('Kegiatan')->required()->placeholder('Sabut diterima & diperiksa')->columnSpan(2),
+                    ]),
+                Textarea::make('notes')->label('Catatan untuk pembeli')->rows(2),
             ]),
         ]);
+    }
+
+    public static function qrAction(): Action
+    {
+        return Action::make('qr')->label('QR kemasan')->icon(Heroicon::OutlinedQrCode)->color('gray')
+            ->modalHeading(fn (Batch $record) => 'QR Kartu Mutu '.$record->code)
+            ->modalDescription('Cetak QR ini di kemasan. Saat dipindai dari HP, pembeli langsung melihat Kartu Mutu batch ini.')
+            ->modalSubmitAction(false)->modalCancelActionLabel('Tutup')->modalWidth('sm')
+            ->modalContent(fn (Batch $record) => new HtmlString(
+                '<div style="display:flex;flex-direction:column;align-items:center;gap:12px">'
+                .'<div style="width:240px;background:#fff;padding:8px;border-radius:12px">'.$record->qrSvg().'</div>'
+                .'<code style="font-size:13px;word-break:break-all;text-align:center">'.e($record->urlPublik()).'</code>'
+                .'<a download="qr-'.e($record->code).'.svg" href="data:image/svg+xml;base64,'.base64_encode('<?xml version="1.0" encoding="UTF-8"?>'.$record->qrSvg()).'" '
+                .'style="padding:8px 16px;border-radius:999px;background:#2D4F3E;color:#FAF8EF;font-weight:600;font-size:14px">Unduh QR (SVG)</a>'
+                .'<a href="'.e($record->urlPublik()).'" target="_blank" rel="noopener" style="font-size:13px;text-decoration:underline">Buka Kartu Mutu</a>'
+                .'</div>'
+            ));
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('code')->label('Kode')->searchable()->sortable(),
-                TextColumn::make('product.name')->label('Produk')->searchable()->wrap(),
-                TextColumn::make('ph')->label('pH'),
-                TextColumn::make('ec')->label('EC'),
-                TextColumn::make('moisture')->label('Kadar air'),
+                TextColumn::make('code')->label('Kode')->searchable()->sortable()->weight('bold'),
+                TextColumn::make('product.name')->label('Produk')->searchable()->wrap()->description(fn (Batch $r) => $r->size),
+                TextColumn::make('packed_at')->label('Dikemas')->date('d M Y')->sortable(),
+                TextColumn::make('extra_tests')->label('Uji')->formatStateUsing(fn ($state, Batch $r) => count($r->hasilUji()).' uji'),
                 TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
-                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
-                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
-                    'Dikirim' => 'info',
-                    'Dibatalkan', 'Ditahan' => 'danger',
+                    'Lolos' => 'success',
+                    'Menunggu uji' => 'warning',
+                    'Ditahan' => 'danger',
                     default => 'gray',
                 }),
             ])
             ->filters([
-
+                SelectFilter::make('status')->options(Batch::STATUS),
             ])
             ->recordActions([
+                static::qrAction(),
                 EditAction::make(),
             ])
             ->toolbarActions([

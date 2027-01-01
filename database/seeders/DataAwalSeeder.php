@@ -277,11 +277,27 @@ class DataAwalSeeder extends Seeder
                 'ph' => $angka('ph'),
                 'ec' => $angka('ec'),
                 'moisture' => $angka('kadar air'),
-                'extra_tests' => $b['par'] ?? [],
+                'extra_tests' => collect($b['par'] ?? [])->map(fn ($u) => ['uji' => $u[0], 'hasil' => $u[1], 'batas' => $u[2] ?? '', 'metode' => $u[3] ?? ''])->all(),
+                'timeline' => collect($b['tl'] ?? [])->map(fn ($x) => ['tanggal' => $x[0], 'kegiatan' => $x[1]])->all(),
+                'produced_at' => $this->tanggalTeks($b['prodDate'] ?? null),
+                'packed_at' => $this->tanggalTeks($b['packDate'] ?? null),
+                'best_before' => $this->tanggalTeks($b['best'] ?? null),
+                'tested_by' => 'Tim Mutu Cisaga',
                 'status' => 'Lolos',
-                'notes' => trim(($b['prodDate'] ?? '').' produksi; kemas '.($b['packDate'] ?? '-')),
             ]);
         }
+    }
+
+    /** "24 November 2026" atau "November 2027" → Y-m-d. */
+    private function tanggalTeks(?string $s): ?string
+    {
+        $bulan = ['januari' => 1, 'februari' => 2, 'maret' => 3, 'april' => 4, 'mei' => 5, 'juni' => 6, 'juli' => 7,
+            'agustus' => 8, 'september' => 9, 'oktober' => 10, 'november' => 11, 'desember' => 12];
+        if (! $s || ! preg_match('/^(?:(\d{1,2})\s+)?([a-z]+)\s+(\d{4})$/i', trim($s), $m) || ! isset($bulan[strtolower($m[2])])) {
+            return null;
+        }
+
+        return sprintf('%04d-%02d-%02d', $m[3], $bulan[strtolower($m[2])], $m[1] ?: 1);
     }
 
     private function pengaturan(): void

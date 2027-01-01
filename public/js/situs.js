@@ -380,6 +380,141 @@
         });
     })();
 
+    // Cek Batch: pindai QR dari kamera HP (BarcodeDetector, atau jsQR di iPhone), atau baca dari foto
+    (function () {
+        var r = document.querySelector('[data-cek-batch]');
+        if (!r) return;
+        var f = r.querySelector('.bq'), inp = r.querySelector('#bq-in'), sc = r.querySelector('.bscan');
+        var vid = sc.querySelector('video'), sst = sc.querySelector('.sst');
+        var stream = null, loop = 0, det = null, sibuk = false, n = 0;
+        var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+        var urlBatch = r.getAttribute('data-url');
+
+        function bersih(k) { return String(k || '').replace(/\s+/g, '').toUpperCase(); }
+        function buka(k) { k = bersih(k); if (k) location.href = urlBatch + '/' + encodeURIComponent(k); }
+        // QR berisi alamat .../batch/KODE, ?batch=KODE, atau kode saja
+        function ambilKode(t) {
+            t = String(t || '').trim();
+            var m = t.match(/\/batch\/([A-Za-z0-9-]+)/) || t.match(/[?&#]batch=([A-Za-z0-9-]+)/i) || t.match(/\b([A-Z]{2}-[A-Z]{2}-\d{4}-\d{2})\b/i);
+            if (m) return m[1];
+            return /^[A-Za-z0-9-]{3,40}$/.test(t) ? t : '';
+        }
+        function ketemu(t) {
+            var k = ambilKode(t);
+            if (!k) { sst.textContent = 'QR ini bukan Kartu Mutu AkarTanah. Coba QR di kemasan, atau ketik nomor batch.'; return false; }
+            berhenti();
+            if (navigator.vibrate) navigator.vibrate(60);
+            sst.textContent = 'Batch ' + bersih(k) + ' ditemukan, membuka Kartu Mutu…';
+            buka(k);
+            return true;
+        }
+        function mode(m) {
+            r.querySelectorAll('.bmode [data-m]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-m') === m)); });
+            sc.hidden = m !== 'scan';
+            f.hidden = m === 'scan';
+            if (m === 'scan') mulai(); else { berhenti(); setTimeout(function () { inp.focus(); }, 50); }
+        }
+        function muatJsQR(cb) {
+            if (window.jsQR) return cb();
+            var s = document.createElement('script');
+            s.src = r.getAttribute('data-jsqr');
+            s.onload = cb;
+            s.onerror = function () { sst.textContent = 'Pemindai tidak dapat dimuat. Ketik nomor batch secara manual.'; };
+            document.head.appendChild(s);
+        }
+        function bacaKanvas() {
+            if (!cv.width || !cv.height || !window.jsQR) return null;
+            var d = cx.getImageData(0, 0, cv.width, cv.height), q = window.jsQR(d.data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' });
+            return q && q.data;
+        }
+        function detik() {
+            if (!stream) return;
+            loop = requestAnimationFrame(detik);
+            if (vid.readyState < 2) return;
+            if (det) {
+                if (sibuk) return;
+                sibuk = true;
+                det.detect(vid).then(function (c) { sibuk = false; if (c && c.length) ketemu(c[0].rawValue); }, function () { sibuk = false; });
+                return;
+            }
+            if ((n = n + 1) % 6) return;
+            var w = Math.min(640, vid.videoWidth), h = Math.round(w * vid.videoHeight / vid.videoWidth);
+            cv.width = w; cv.height = h;
+            cx.drawImage(vid, 0, 0, w, h);
+            var t = bacaKanvas();
+            if (t) ketemu(t);
+        }
+        function mulai() {
+            if (stream) return;
+            if (!window.isSecureContext) {
+                sst.textContent = 'Kamera hanya bisa dibuka di alamat https. Gunakan "Pakai foto QR" atau ketik nomor batch.';
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                sst.textContent = 'Kamera tidak tersedia di peramban ini. Gunakan "Pakai foto QR" atau ketik nomor batch.';
+                return;
+            }
+            sst.textContent = 'Meminta izin kamera…';
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (st) {
+                if (sc.hidden) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+                stream = st;
+                vid.srcObject = st;
+                vid.play();
+                sst.textContent = 'Arahkan kamera ke kode QR di Kartu Mutu kemasan.';
+                det = null;
+                if ('BarcodeDetector' in window) { try { det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+                if (det) detik(); else muatJsQR(detik);
+            }, function (err) {
+                sst.textContent = (err && err.name === 'NotAllowedError')
+                    ? 'Izin kamera ditolak. Izinkan kamera di pengaturan peramban, gunakan "Pakai foto QR", atau ketik nomor batch.'
+                    : 'Kamera tidak dapat dibuka. Gunakan "Pakai foto QR" atau ketik nomor batch.';
+            });
+        }
+        function berhenti() {
+            cancelAnimationFrame(loop);
+            if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+            vid.srcObject = null;
+        }
+        r.querySelectorAll('.bmode [data-m]').forEach(function (b) { b.addEventListener('click', function () { mode(b.getAttribute('data-m')); }); });
+        sc.querySelector('.sx').addEventListener('click', function () { mode('ketik'); });
+        sc.querySelector('.sph input').addEventListener('change', function (e) {
+            var fl = e.target.files && e.target.files[0];
+            if (!fl) return;
+            sst.textContent = 'Membaca foto…';
+            var im = new Image();
+            im.onload = function () {
+                var w = Math.min(1200, im.naturalWidth), h = Math.round(w * im.naturalHeight / im.naturalWidth);
+                cv.width = w; cv.height = h;
+                cx.drawImage(im, 0, 0, w, h);
+                URL.revokeObjectURL(im.src);
+                var selesai = function (t) { if (!t || !ketemu(t)) { if (!t) sst.textContent = 'QR tidak terbaca. Coba foto lebih dekat dan terang, atau ketik nomor batch.'; } };
+                var pakaiJsQR = function () { muatJsQR(function () { selesai(bacaKanvas()); }); };
+                if ('BarcodeDetector' in window) {
+                    try {
+                        new window.BarcodeDetector({ formats: ['qr_code'] }).detect(cv).then(function (c) {
+                            if (c && c[0]) selesai(c[0].rawValue); else pakaiJsQR();
+                        }, pakaiJsQR);
+                        return;
+                    } catch (x) { /* lanjut ke jsQR */ }
+                }
+                pakaiJsQR();
+            };
+            im.src = URL.createObjectURL(fl);
+            e.target.value = '';
+        });
+        f.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!bersih(inp.value)) { inp.focus(); return; }
+            buka(inp.value);
+        });
+        var cetak = r.querySelector('[data-cetak]');
+        if (cetak) cetak.addEventListener('click', function () { window.print(); });
+        window.addEventListener('pagehide', berhenti);
+        // Tautan "Pindai QR" dari halaman lain membuka pemindai langsung (/batch?pindai=1 atau #pindai)
+        if (/[?&]pindai=1/.test(location.search) || location.hash === '#pindai') mode('scan');
+        else if (r.querySelector('.bcard, .bnf')) document.getElementById('hasil').scrollIntoView({ block: 'start' });
+    })();
+
     // Tombol kembali ke atas, muncul setelah menggulir 520 px; lingkarannya menunjukkan sejauh mana halaman dibaca
     (function () {
         var R = 13, C = 2 * Math.PI * R, b = document.createElement('button');

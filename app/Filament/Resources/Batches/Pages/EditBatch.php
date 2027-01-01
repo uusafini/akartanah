@@ -13,6 +13,7 @@ class EditBatch extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            BatchResource::qrAction(),
             DeleteAction::make(),
         ];
     }
