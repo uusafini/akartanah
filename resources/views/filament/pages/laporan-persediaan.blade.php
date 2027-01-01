@@ -52,7 +52,7 @@
             <thead><tr><th>Barang</th><th>Jenis</th><th class="k">Stok</th><th class="k">Minimum</th></tr></thead>
             <tbody>
                 @forelse ($menipis as $i)
-                    <tr><td><a class="at-lap-link" href="{{ \App\Filament\Resources\Items\ItemResource::getUrl('edit', ['record' => $i]) }}">{{ $i->code }} · {{ $i->name }}</a></td><td>{{ $i->type }}</td>
+                    <tr><td><a class="at-lap-link" wire:navigate href="{{ \App\Filament\Resources\Items\ItemResource::getUrl('edit', ['record' => $i]) }}">{{ $i->code }} · {{ $i->name }}</a></td><td>{{ $i->type }}</td>
                         <td class="k">{{ $angka($i->total_qty ?? 0) }} {{ $i->unit }}</td><td class="k">{{ $angka($i->min_stock) }}</td></tr>
                 @empty
                     <tr><td colspan="4">Tidak ada. Isi stok minimum di menu Barang agar barang yang menipis muncul di sini.</td></tr>

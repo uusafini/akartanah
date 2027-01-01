@@ -22,13 +22,13 @@
                     <div class="atd-kartu-orang">
                         <img src="{{ $k['avatar'] }}" alt="" class="atd-kartu-avatar" loading="lazy">
                         <div class="min-w-0">
-                            <h3 class="atd-kartu-judul">@if ($tautan)<a href="{{ $tautan }}" class="atd-kartu-tautan">{{ $k['judul'] }}</a>@else{{ $k['judul'] }}@endif</h3>
+                            <h3 class="atd-kartu-judul">@if ($tautan)<a href="{{ $tautan }}" wire:navigate class="atd-kartu-tautan">{{ $k['judul'] }}</a>@else{{ $k['judul'] }}@endif</h3>
                             @if (! empty($k['sub']))<p class="atd-kartu-sub">{{ $k['sub'] }}</p>@endif
                         </div>
                     </div>
                 @else
                     @if (! empty($k['atas']))<p class="atd-kartu-atas">{{ $k['atas'] }}</p>@endif
-                    <h3 class="atd-kartu-judul">@if ($tautan)<a href="{{ $tautan }}" class="atd-kartu-tautan">{{ $k['judul'] }}</a>@else{{ $k['judul'] }}@endif</h3>
+                    <h3 class="atd-kartu-judul">@if ($tautan)<a href="{{ $tautan }}" wire:navigate class="atd-kartu-tautan">{{ $k['judul'] }}</a>@else{{ $k['judul'] }}@endif</h3>
                     @if (! empty($k['sub']))<p class="atd-kartu-sub">{{ $k['sub'] }}</p>@endif
                 @endif
 

@@ -47,6 +47,8 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Stone,
             ])
             ->darkMode(true)
+            // Pindah halaman tanpa memuat ulang menu, header, CSS, dan JS (Livewire navigate); tautan dimuat lebih dulu saat disorot
+            ->spa(hasPrefetching: true)
             ->sidebarCollapsibleOnDesktop()
             ->unsavedChangesAlerts()
             ->databaseNotifications(false)
@@ -71,6 +73,7 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('16.5rem')
             ->maxContentWidth('full')
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => new \Illuminate\Support\HtmlString('<script>try{document.cookie="at_layar="+(innerWidth<640?"hp":"lebar")+";path=/;max-age=31536000;samesite=lax"}catch(e){}</script>'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new \Illuminate\Support\HtmlString('<script src="'.asset('js/admin-menu.js').'?v='.@filemtime(public_path('js/admin-menu.js')).'" defer></script>'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="'.asset('css/akartanah.css').'?v='.@filemtime(public_path('css/akartanah.css')).'">')
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.hooks.sapaan'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.hooks.tombol-tema'))

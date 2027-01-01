@@ -46,7 +46,7 @@
             <div class="at-ket"><span class="at-pil">{{ $produkUji }}</span> produk uji pasar</div>
         </div>
         @if ($lihatPelanggan)
-            <a href="{{ $urlPelanggan }}" class="at-kartu at-kartu-tautan-blok">
+            <a href="{{ $urlPelanggan }}" wire:navigate class="at-kartu at-kartu-tautan-blok">
                 <div class="at-kartu-kepala">
                     <span>Pelanggan baru</span>
                     <x-filament::icon :icon="Heroicon::OutlinedUserGroup" class="at-ikon" />
@@ -113,7 +113,7 @@
             </h2>
             @forelse ($perhatian as $p)
                 @if ($p['url'])
-                    <a href="{{ $p['url'] }}" class="at-perhatian-item">{{ $p['teks'] }}</a>
+                    <a href="{{ $p['url'] }}" wire:navigate class="at-perhatian-item">{{ $p['teks'] }}</a>
                 @else
                     <div class="at-perhatian-item">{{ $p['teks'] }}</div>
                 @endif
