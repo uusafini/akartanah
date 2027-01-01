@@ -198,7 +198,10 @@ class SitusController extends Controller
 
     public function layanan()
     {
-        return view('situs.layanan', ['aktif' => 'layanan']);
+        return view('situs.layanan', [
+            'aktif' => 'layanan',
+            'proyek' => \App\Models\Project::query()->tampil()->get()->map->keModal()->values()->all(),
+        ]);
     }
 
     public function sitemap()

@@ -1,0 +1,142 @@
+[
+ {
+  "image": "media/proyek-c154d02fac05.webp",
+  "tag": "Penataan balkon",
+  "title": "Balkon sayur 1,5 × 3 meter",
+  "location": "Apartemen, Jakarta Selatan",
+  "duration": "4 hari",
+  "quote": "Sekarang tiap minggu bisa petik selada dan kangkung sendiri.",
+  "client": "Ratna, pemilik unit",
+  "sort": 1
+ },
+ {
+  "image": "media/proyek-5133259c246c.webp",
+  "tag": "Greenhouse",
+  "title": "Greenhouse sayur 3 × 6 meter",
+  "location": "Rumah tapak, Lembang",
+  "duration": "7 hari",
+  "quote": "Sekarang bisa panen selada dan stroberi walau musim hujan.",
+  "client": "Pak Yudi, pemilik rumah",
+  "sort": 2
+ },
+ {
+  "image": "media/proyek-ba25b3142c69.webp",
+  "tag": "Pelatihan",
+  "title": "Workshop urban farming untuk 40 warga",
+  "location": "Komunitas perumahan, Bandung",
+  "duration": "1 hari",
+  "quote": "Warga langsung praktik meracik media dan membawa pulang starter kit.",
+  "client": "Pengurus RW",
+  "sort": 3
+ },
+ {
+  "image": "media/proyek-c20f53b7fa59.webp",
+  "tag": "Smart garden",
+  "title": "Penyiraman tetes 3 zona",
+  "location": "Rumah tapak, Sleman",
+  "duration": "2 hari",
+  "quote": "Tanaman tetap segar walau kami mudik seminggu.",
+  "client": "Keluarga Hadi",
+  "sort": 4
+ },
+ {
+  "image": "media/proyek-a46efab6dbf4.webp",
+  "tag": "Taman interior",
+  "title": "Taman lobi & dinding hijau",
+  "location": "Gedung perkantoran, Jakarta Selatan",
+  "duration": "10 hari",
+  "quote": "Tamu yang datang selalu berhenti dulu di depan dinding hijaunya.",
+  "client": "Manajemen gedung",
+  "sort": 5
+ },
+ {
+  "image": "media/proyek-cf07a93c2ca3.webp",
+  "tag": "Penataan teras",
+  "title": "Teras sayur & tabulampot jeruk",
+  "location": "Rumah tapak, Depok",
+  "duration": "3 hari",
+  "quote": "Teras yang dulu kosong sekarang jadi tempat favorit sore hari.",
+  "client": "Dimas, pemilik rumah",
+  "sort": 6
+ },
+ {
+  "image": "media/proyek-c3642353de92.webp",
+  "tag": "Program pensiun",
+  "title": "Bak tanam setinggi pinggang",
+  "location": "Rumah tapak, Bogor",
+  "duration": "4 sesi",
+  "quote": "Bisa berkebun tiap pagi tanpa pegal di punggung.",
+  "client": "Pak Harun",
+  "sort": 7
+ },
+ {
+  "image": "media/proyek-5a45b427c4dc.webp",
+  "tag": "Smart garden",
+  "title": "Rak herba dengan lampu tanam",
+  "location": "Balkon rumah, Tangerang Selatan",
+  "duration": "1 hari",
+  "quote": "Basil dan ketumbar tetap rimbun walau balkon jarang kena matahari.",
+  "client": "Laras, pemilik rumah",
+  "sort": 8
+ },
+ {
+  "image": "media/proyek-f8b85f8dba86.webp",
+  "tag": "Penataan taman",
+  "title": "Taman rumah dengan sungai buatan",
+  "location": "Rumah tinggal, Tangerang",
+  "duration": "21 hari",
+  "quote": "Suara gemericik airnya bikin betah duduk di dek sampai malam.",
+  "client": "Keluarga Santoso",
+  "sort": 9
+ },
+ {
+  "image": "media/proyek-dd3bf5697edd.webp",
+  "tag": "Kanopi anggur",
+  "title": "Kanopi anggur di samping rumah",
+  "location": "Rumah tapak, Probolinggo",
+  "duration": "foto 8 bulan setelah tanam",
+  "quote": "Teduh untuk duduk sore, bonus anggur yang bisa dipetik sendiri.",
+  "client": "Bu Ratih, pemilik rumah",
+  "sort": 10
+ },
+ {
+  "image": "media/proyek-149eb23e2403.webp",
+  "tag": "Penataan dak atap",
+  "title": "Kebun sayur di dak atap",
+  "location": "Rumah dua lantai, Surabaya",
+  "duration": "3 hari",
+  "quote": "Dak yang dulu panas dan kosong sekarang jadi sumber sayur mingguan.",
+  "client": "Bu Wulan, pemilik rumah",
+  "sort": 11
+ },
+ {
+  "image": "media/proyek-d5b2ae28b50e.webp",
+  "tag": "Forest garden",
+  "title": "Forest garden untuk area makan kafe",
+  "location": "Kafe, Bogor",
+  "duration": "30 hari",
+  "quote": "Pengunjung betah lebih lama, meja di taman selalu penuh duluan.",
+  "client": "Pemilik kafe",
+  "sort": 12
+ },
+ {
+  "image": "media/proyek-66cf6538c291.webp",
+  "tag": "Pelatihan",
+  "title": "Pelatihan kebun untuk 30 karyawan",
+  "location": "Perkantoran, Semarang",
+  "duration": "1 sesi",
+  "quote": "Acara makan siang paling seru tahun ini, semua pulang membawa pot sendiri.",
+  "client": "Tim HR perusahaan",
+  "sort": 13
+ },
+ {
+  "image": "media/proyek-5bf78d1d3561.webp",
+  "tag": "Proses pemasangan",
+  "title": "Pemasangan irigasi tetes di bak balkon",
+  "location": "Apartemen, Jakarta Pusat",
+  "duration": "1 hari",
+  "quote": "Timnya rapi, selesai sehari dan balkon langsung bersih lagi.",
+  "client": "Andre, pemilik unit",
+  "sort": 14
+ }
+]

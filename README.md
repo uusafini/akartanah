@@ -65,6 +65,16 @@ Dipilih dan diurutkan tim di **Penjualan › Produk terlaris** (bagian dari stra
 Atur judul bagian, label produk pertama, urutan produk (tombol naik/turun), dan varian yang ditampilkan.
 Urutan yang sama dipakai untuk urutan "Disarankan" di katalog.
 
+### Hasil kerja (galeri di halaman Layanan)
+
+Diatur di **Konten › Hasil kerja (Layanan)**. Setiap proyek punya foto, judul, label, jenis tempat dan kota, durasi,
+serta kutipan klien. Saat pengunjung mengetuk foto, kartu informasi terbuka dan bisa digeser ke proyek lain.
+Urutan diatur dengan menyeret baris di daftar. Kutipan hanya tampil bila "izin tayang" dinyalakan.
+
+14 proyek contoh dari prototipe diisi dengan `php artisan db:seed --class=ProyekSeeder`. Semuanya ditandai
+**Data contoh**: tampil di komputer lokal, tetapi otomatis tersembunyi di situs online (`APP_ENV=production`)
+sampai diganti dengan proyek asli dan tanda "Data contoh" dimatikan.
+
 ### Promo khusus (kartu promo di beranda)
 
 Diatur di **Penjualan › Promo khusus** (Superadmin; Owner hanya melihat). Pilih satu produk atau beberapa varian

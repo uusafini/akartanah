@@ -278,6 +278,108 @@
         atur();
     });
 
+    // Hasil kerja (Layanan): ketuk foto untuk membuka kartu cerita proyek, seperti prototipe
+    (function () {
+        var sumber = document.getElementById('data-proyek');
+        var galeri = document.querySelector('[data-proyek-galeri]');
+        if (!sumber || !galeri) return;
+        var daftar = [];
+        try { daftar = JSON.parse(sumber.textContent) || []; } catch (e) { return; }
+        if (!daftar.length) return;
+        var L = null, i = 0, asal = null, sx = null;
+        var el = function (tag, kelas, teks) {
+            var n = document.createElement(tag);
+            if (kelas) n.className = kelas;
+            if (teks != null) n.textContent = teks;
+            return n;
+        };
+        var geser = function (d) { i = (i + d + daftar.length) % daftar.length; gambar(); };
+        function gambar() {
+            var r = daftar[i], c = L.querySelector('.pjm-c');
+            c.textContent = '';
+            var im = el('div', 'pjm-im'), img = el('img');
+            img.src = r.img; img.alt = r.t;
+            im.appendChild(img); im.appendChild(el('span', 'tg', r.tag));
+            var bd = el('div', 'pjm-bd');
+            var h = el('h3', null, r.t); h.id = 'pjm-t'; bd.appendChild(h);
+            if (r.m) bd.appendChild(el('p', 'mt', r.m));
+            if (r.q) {
+                bd.appendChild(el('blockquote', null, '\u201C' + r.q + '\u201D'));
+                if (r.c) bd.appendChild(el('p', 'ct', r.c));
+            }
+            var nv = el('div', 'pjm-nv');
+            var pv = el('button', 'pv', '\u2039'), nx = el('button', 'nx', '\u203A');
+            pv.type = nx.type = 'button';
+            pv.setAttribute('aria-label', 'Proyek sebelumnya');
+            nx.setAttribute('aria-label', 'Proyek berikutnya');
+            pv.onclick = function () { geser(-1); };
+            nx.onclick = function () { geser(1); };
+            var hit = el('span', null, (i + 1) + ' / ' + daftar.length);
+            hit.setAttribute('aria-live', 'polite');
+            nv.appendChild(pv); nv.appendChild(hit); nv.appendChild(nx);
+            bd.appendChild(nv);
+            var cta = el('button', 'pjm-cta', 'Minta penawaran serupa');
+            cta.type = 'button';
+            cta.onclick = function () {
+                tutup();
+                var f = document.getElementById('form-layanan');
+                if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+            bd.appendChild(cta);
+            c.appendChild(im); c.appendChild(bd);
+        }
+        function tutup() {
+            if (!L) return;
+            var x = L;
+            L = null;
+            x.classList.remove('on');
+            document.documentElement.style.overflow = '';
+            setTimeout(function () { x.remove(); }, 200);
+            if (asal && asal.focus) asal.focus();
+        }
+        function buka(k) {
+            i = k;
+            asal = document.activeElement;
+            L = el('div', 'pjm');
+            L.setAttribute('role', 'dialog');
+            L.setAttribute('aria-modal', 'true');
+            L.setAttribute('aria-labelledby', 'pjm-t');
+            var bg = el('div', 'pjm-bg'), x = el('button', 'pjm-x', '\u00D7');
+            x.type = 'button';
+            x.setAttribute('aria-label', 'Tutup');
+            L.appendChild(bg); L.appendChild(el('div', 'pjm-c')); L.appendChild(x);
+            document.body.appendChild(L);
+            gambar();
+            bg.onclick = tutup;
+            x.onclick = tutup;
+            document.documentElement.style.overflow = 'hidden';
+            L.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+            L.addEventListener('touchend', function (e) {
+                if (sx == null) return;
+                var d = e.changedTouches[0].clientX - sx;
+                if (Math.abs(d) > 50) geser(d < 0 ? 1 : -1);
+                sx = null;
+            });
+            requestAnimationFrame(function () { if (L) { L.classList.add('on'); x.focus(); } });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (!L) return;
+            if (e.key === 'Escape') tutup();
+            else if (e.key === 'ArrowRight') geser(1);
+            else if (e.key === 'ArrowLeft') geser(-1);
+            else if (e.key === 'Tab') {
+                var f = L.querySelectorAll('button');
+                var awal = f[0], akhir = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === awal) { e.preventDefault(); akhir.focus(); }
+                else if (!e.shiftKey && document.activeElement === akhir) { e.preventDefault(); awal.focus(); }
+            }
+        });
+        galeri.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-proyek]');
+            if (b) buka(parseInt(b.getAttribute('data-proyek'), 10) || 0);
+        });
+    })();
+
     // Tombol kembali ke atas, muncul setelah menggulir 520 px; lingkarannya menunjukkan sejauh mana halaman dibaca
     (function () {
         var R = 13, C = 2 * Math.PI * R, b = document.createElement('button');
