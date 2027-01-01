@@ -15,7 +15,9 @@
     <title>{{ $judulPenuh }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($deskripsi), 160, '…') }}">
     <link rel="canonical" href="{{ $kanonik }}">
-    @if (! empty($noindex))
+    @if (! \App\Support\Situs::bolehDiindeks())
+        <meta name="robots" content="noindex, nofollow">
+    @elseif (! empty($noindex))
         <meta name="robots" content="noindex, follow">
     @endif
     <meta name="theme-color" content="#1E3D22">

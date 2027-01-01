@@ -63,6 +63,10 @@ class PengaturanSitus extends Page
                     TextInput::make('atas_nama')->label('Atas nama')->required(),
                 ])->columns(3)->defaultItems(0)->addActionLabel('Tambah rekening'),
             ]),
+            Section::make('Mesin pencari')->description('Selama masa uji coba biarkan mati: Google dan mesin pencari lain diminta tidak membaca dan tidak menampilkan situs ini.')->schema([
+                \Filament\Forms\Components\Toggle::make('boleh_indeks')->label('Izinkan Google dan mesin pencari membaca situs')
+                    ->helperText('Nyalakan saat situs siap diumumkan. Setelah dinyalakan, kirim sitemap (alamat-situs/sitemap.xml) di Google Search Console.'),
+            ]),
             Section::make('Persediaan dan penjualan')->description('Nyalakan setelah stok awal diisi lewat Opname. Selama mati, website tidak menampilkan status stok dan pesanan tidak memotong stok.')->schema([
                 \Filament\Forms\Components\Toggle::make('stok_aktif')->label('Hubungkan stok ke penjualan')
                     ->helperText('Bila menyala: website menampilkan Tersedia / Sisa sedikit / Habis, pembelian dibatasi sesuai stok (kecuali varian pre-order), stok dicadangkan saat pesanan dikonfirmasi dan keluar saat dikirim.'),
@@ -96,6 +100,7 @@ class PengaturanSitus extends Page
         $lama = (array) Setting::ambil('situs', []);
         $baru['min_belanja'] = (int) ($baru['min_belanja'] ?? 0);
         $baru['stok_aktif'] = (bool) ($baru['stok_aktif'] ?? false);
+        $baru['boleh_indeks'] = (bool) ($baru['boleh_indeks'] ?? false);
         $baru['rekening'] = array_values((array) ($baru['rekening'] ?? []));
         Setting::simpan('situs', array_merge($lama, $baru));
         Cache::forget('situs:cfg');

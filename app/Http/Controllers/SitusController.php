@@ -248,7 +248,7 @@ class SitusController extends Controller
 
     public function robots()
     {
-        $isi = app()->environment('production')
+        $isi = \App\Support\Situs::bolehDiindeks()
             ? "User-agent: *\nDisallow: /admin\nDisallow: /cari\nDisallow: /keranjang\nDisallow: /checkout\nDisallow: /pesanan\n\nSitemap: ".route('sitemap')."\n"
             : "User-agent: *\nDisallow: /\n";
 

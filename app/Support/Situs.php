@@ -17,6 +17,12 @@ class Situs
         return $kunci ? ($cfg[$kunci] ?? $bawaan) : $cfg;
     }
 
+    /** Mesin pencari boleh mengindeks hanya di produksi dan bila dinyalakan di Pengaturan Situs (bawaan: mati). */
+    public static function bolehDiindeks(): bool
+    {
+        return app()->environment('production') && (bool) self::cfg('boleh_indeks', false);
+    }
+
     public static function rupiah(int|float|null $n): string
     {
         return 'Rp '.number_format((int) $n, 0, ',', '.');

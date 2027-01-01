@@ -2,11 +2,16 @@
 # Jalankan lewat cPanel › Cron Jobs setelah mengubah .env atau mengunggah file baru:
 #   bash $HOME/akartanah/scripts/segarkan.sh
 # Membersihkan dan membangun ulang cache, memastikan jalan pintas gambar (public/storage), lalu berhenti.
-# Skrip berjalan sekali setiap kali file ini diunggah ulang atau .env diubah. Hasil: akartanah/storage/logs/pasang.log
+# Berjalan sekali bila ada file storage/app/segarkan-minta (ikut di setiap ZIP pembaruan; bisa juga dibuat manual
+# lewat File Manager), atau bila .env / skrip ini lebih baru dari penyegaran terakhir. Hasil: storage/logs/pasang.log
 APP="$HOME/akartanah"
 cd "$APP" || exit 1
 TANDA="$APP/storage/app/segar.done"
-[ -f "$TANDA" ] && [ "$TANDA" -nt "$0" ] && [ "$TANDA" -nt .env ] && exit 0
+MINTA="$APP/storage/app/segarkan-minta"
+if [ ! -f "$MINTA" ]; then
+  [ -f "$TANDA" ] && [ "$TANDA" -nt "$0" ] && [ "$TANDA" -nt .env ] && exit 0
+fi
+rm -f "$MINTA"
 mkdir -p storage/logs storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views bootstrap/cache
 exec >>"$APP/storage/logs/pasang.log" 2>&1
 echo "===== Segarkan $(date '+%Y-%m-%d %H:%M:%S') ====="
