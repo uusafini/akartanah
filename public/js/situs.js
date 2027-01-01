@@ -98,12 +98,19 @@
 
     // ================= Keranjang (disimpan di browser; harga selalu dicek ulang di server) =================
     var KUNCI = 'at:keranjang';
+    // Isi: [{v: idVarian, q}] untuk produk, [{p: idPromo, q}] untuk paket promo
+    var kunciBaris = function (i) { return i.p ? 'p' + i.p : 'v' + i.v; };
     var K = {
-        isi: function () { try { var d = JSON.parse(localStorage.getItem(KUNCI) || '[]'); return Array.isArray(d) ? d.filter(function (x) { return x && x.v > 0 && x.q > 0; }) : []; } catch (e) { return []; } },
+        isi: function () { try { var d = JSON.parse(localStorage.getItem(KUNCI) || '[]'); return Array.isArray(d) ? d.filter(function (x) { return x && (x.v > 0 || x.p > 0) && x.q > 0; }) : []; } catch (e) { return []; } },
         simpan: function (d) { try { localStorage.setItem(KUNCI, JSON.stringify(d)); } catch (e) {} K.lencana(); },
-        tambah: function (v, q) { var d = K.isi(), x = d.find(function (i) { return i.v == v; }); if (x) x.q = Math.min(999, x.q + q); else d.push({ v: Number(v), q: q }); K.simpan(d); },
-        ubah: function (v, q) { var d = K.isi().map(function (i) { if (i.v == v) i.q = Math.max(1, Math.min(999, q)); return i; }); K.simpan(d); },
-        hapus: function (v) { K.simpan(K.isi().filter(function (i) { return i.v != v; })); },
+        tambah: function (v, q, jenis, maks) {
+            var baru = jenis === 'p' ? { p: Number(v), q: q } : { v: Number(v), q: q }, k = kunciBaris(baru), d = K.isi(), x = d.find(function (i) { return kunciBaris(i) === k; });
+            var batas = maks || 999;
+            if (x) x.q = Math.min(batas, x.q + q); else { baru.q = Math.min(batas, q); d.push(baru); }
+            K.simpan(d);
+        },
+        ubah: function (k, q, maks) { K.simpan(K.isi().map(function (i) { if (kunciBaris(i) === k) i.q = Math.max(1, Math.min(maks || 999, q)); return i; })); },
+        hapus: function (k) { K.simpan(K.isi().filter(function (i) { return kunciBaris(i) !== k; })); },
         kosongkan: function () { K.simpan([]); },
         jumlah: function () { return K.isi().reduce(function (a, i) { return a + i.q; }, 0); },
         lencana: function () {
@@ -128,6 +135,11 @@
         b.addEventListener('click', function (e) { e.preventDefault(); K.tambah(b.dataset.tambah, 1); kabar('Ditambahkan ke keranjang.', '/keranjang'); });
     });
 
+    // Tombol Pesan di kartu promo
+    document.querySelectorAll('[data-tambah-promo]').forEach(function (b) {
+        b.addEventListener('click', function (e) { e.preventDefault(); K.tambah(b.dataset.tambahPromo, 1, 'p', Number(b.dataset.maks) || 5); kabar('Paket promo ditambahkan ke keranjang.', '/keranjang'); });
+    });
+
     // Halaman produk: Keranjang / Beli sekarang
     var pilihVarian = function () { var r = document.querySelector('[data-varian] input[name=varian]:checked'); return r ? r.value : null; };
     var jumlahDipilih = function () { var e = document.querySelector('[data-jumlah-n]'); return e ? Number(e.textContent) || 1 : 1; };
@@ -141,9 +153,15 @@
     // Ambil data terkini varian dari server
     var ambilData = function (cb) {
         var d = K.isi(); if (!d.length) { cb(d, {}, 0); return; }
-        fetch('/keranjang/data?v=' + d.map(function (i) { return i.v; }).join(','), { headers: { Accept: 'application/json' } })
+        var v = d.filter(function (i) { return i.v; }).map(function (i) { return i.v; }), p = d.filter(function (i) { return i.p; }).map(function (i) { return i.p; });
+        fetch('/keranjang/data?v=' + v.join(',') + '&p=' + p.join(','), { headers: { Accept: 'application/json' } })
             .then(function (r) { return r.json(); })
-            .then(function (j) { cb(d, j.varian || {}, j.minimal || 0); })
+            .then(function (j) {
+                var info = {};
+                Object.keys(j.varian || {}).forEach(function (k) { var x = j.varian[k]; info['v' + k] = { nama: x.produk, sub: x.varian, harga: x.harga, coret: x.coret, gambar: x.gambar, url: x.url, tersedia: x.tersedia, maks: 999 }; });
+                Object.keys(j.promo || {}).forEach(function (k) { var x = j.promo[k]; info['p' + k] = { nama: x.judul, sub: x.isi, harga: x.harga, coret: x.normal, gambar: x.gambar, url: null, tersedia: x.tersedia, maks: x.maks || 1, label: x.label, promo: true }; });
+                cb(d, info, j.minimal || 0);
+            })
             .catch(function () { cb(d, null, 0); });
     };
 
@@ -156,16 +174,19 @@
                 if (info === null) { daftar.innerHTML = '<p class="at-k-galat">Keranjang belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.</p>'; return; }
                 var subtotal = 0, adaHabis = false, html = '';
                 d.forEach(function (i) {
-                    var x = info[i.v];
-                    if (!x) { K.hapus(i.v); return; }
+                    var k = kunciBaris(i), x = info[k];
+                    if (!x) { K.hapus(k); return; }
+                    if (x.tersedia && i.q > x.maks) { K.ubah(k, x.maks, x.maks); i.q = x.maks; }
                     if (!x.tersedia) adaHabis = true; else subtotal += x.harga * i.q;
-                    html += '<li class="at-k-baris' + (x.tersedia ? '' : ' habis') + '">' +
-                        (x.gambar ? '<a href="' + esc(x.url) + '" class="at-k-img"><img src="' + esc(x.gambar) + '" alt="" width="72" height="72" loading="lazy"></a>' : '<span class="at-k-img"></span>') +
-                        '<div class="at-k-tx"><a href="' + esc(x.url) + '" class="at-k-nm">' + esc(x.produk) + '</a><span class="at-k-vr">' + esc(x.varian) + '</span>' +
-                        (x.tersedia ? '<span class="at-k-hg">' + rp(x.harga) + (x.coret ? ' <s>' + rp(x.coret) + '</s>' : '') + '</span>' : '<span class="at-k-hb">Tidak tersedia</span>') +
-                        '<div class="at-k-aksi"><div class="at-k-qty" role="group" aria-label="Jumlah ' + esc(x.produk) + '">' +
-                        '<button type="button" data-q="-1" data-v="' + i.v + '" aria-label="Kurangi">−</button><span>' + i.q + '</span><button type="button" data-q="1" data-v="' + i.v + '" aria-label="Tambah">+</button></div>' +
-                        '<button type="button" class="at-k-hapus" data-hapus="' + i.v + '">Hapus</button></div></div></li>';
+                    var buka = x.url ? '<a href="' + esc(x.url) + '"' : '<span', tutup = x.url ? '</a>' : '</span>';
+                    html += '<li class="at-k-baris' + (x.tersedia ? '' : ' habis') + (x.promo ? ' promo' : '') + '">' +
+                        (x.gambar ? buka + ' class="at-k-img"><img src="' + esc(x.gambar) + '" alt="" width="72" height="72" loading="lazy">' + tutup : '<span class="at-k-img"></span>') +
+                        '<div class="at-k-tx">' + (x.promo && x.label ? '<span class="at-k-lbl">' + esc(x.label) + '</span>' : '') + buka + ' class="at-k-nm">' + esc(x.nama) + tutup + '<span class="at-k-vr">' + esc(x.sub) + '</span>' +
+                        (x.tersedia ? '<span class="at-k-hg">' + rp(x.harga) + (x.coret && x.coret > x.harga ? ' <s>' + rp(x.coret) + '</s>' : '') + '</span>' : '<span class="at-k-hb">' + (x.promo ? 'Promo sudah berakhir' : 'Tidak tersedia') + '</span>') +
+                        '<div class="at-k-aksi"><div class="at-k-qty" role="group" aria-label="Jumlah ' + esc(x.nama) + '">' +
+                        '<button type="button" data-q="-1" data-k="' + k + '" aria-label="Kurangi">−</button><span>' + i.q + '</span><button type="button" data-q="1" data-k="' + k + '" data-maks="' + x.maks + '" aria-label="Tambah"' + (i.q >= x.maks ? ' disabled' : '') + '>+</button></div>' +
+                        '<button type="button" class="at-k-hapus" data-hapus="' + k + '">Hapus</button></div>' +
+                        (x.promo && x.tersedia && i.q >= x.maks ? '<span class="at-k-vr">Maksimal ' + x.maks + ' paket per pesanan.</span>' : '') + '</div></li>';
                 });
                 daftar.innerHTML = html;
                 var ada = html !== '';
@@ -182,7 +203,7 @@
         };
         hk.addEventListener('click', function (e) {
             var q = e.target.closest('[data-q]'), h = e.target.closest('[data-hapus]'), l = e.target.closest('[data-lanjut]');
-            if (q) { var x = K.isi().find(function (i) { return i.v == q.dataset.v; }); if (x) { K.ubah(x.v, x.q + Number(q.dataset.q)); gambarKeranjang(); } }
+            if (q) { var x = K.isi().find(function (i) { return kunciBaris(i) === q.dataset.k; }); if (x) { K.ubah(q.dataset.k, x.q + Number(q.dataset.q), Number(q.dataset.maks) || 999); gambarKeranjang(); } }
             if (h) { K.hapus(h.dataset.hapus); gambarKeranjang(); }
             if (l && l.getAttribute('aria-disabled') === 'true') e.preventDefault();
         });
@@ -196,9 +217,10 @@
             if (!d.length) { location.replace('/keranjang'); return; }
             var html = '', subtotal = 0, valid = [];
             d.forEach(function (i) {
-                var x = info && info[i.v]; if (!x || !x.tersedia) return;
-                subtotal += x.harga * i.q; valid.push({ v: i.v, q: i.q });
-                html += '<li><span>' + esc(x.produk) + ' – ' + esc(x.varian) + ' <b>× ' + i.q + '</b></span><span>' + rp(x.harga * i.q) + '</span></li>';
+                var k = kunciBaris(i), x = info && info[k]; if (!x || !x.tersedia) return;
+                var q = Math.min(i.q, x.maks);
+                subtotal += x.harga * q; valid.push(i.p ? { p: i.p, q: q } : { v: i.v, q: q });
+                html += '<li><span>' + (x.promo ? '<em class="at-k-lbl">Promo</em> ' + esc(x.nama) : esc(x.nama) + ' – ' + esc(x.sub)) + ' <b>× ' + q + '</b></span><span>' + rp(x.harga * q) + '</span></li>';
             });
             if (!valid.length) { location.replace('/keranjang'); return; }
             hc.querySelector('[data-ringkasan]').innerHTML = html;
@@ -234,6 +256,20 @@
         });
         perbarui();
     })();
+
+    // Hitung mundur promo (tampil bila kurang dari 3 hari)
+    document.querySelectorAll('[data-hitung-mundur]').forEach(function (e) {
+        var akhir = new Date(e.dataset.hitungMundur).getTime(), awal = e.textContent;
+        var jalan = function () {
+            var d = akhir - Date.now();
+            if (d <= 0) { e.textContent = 'Promo sudah berakhir'; return; }
+            if (d > 3 * 864e5) { e.textContent = awal; return; }
+            var h = Math.floor(d / 864e5), j = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4);
+            e.textContent = 'Berakhir ' + (h ? h + ' hari ' : '') + j + ' jam ' + m + ' mnt lagi';
+            setTimeout(jalan, 30000);
+        };
+        jalan();
+    });
 
     // Halaman pesanan baru: keranjang dikosongkan
     if (document.querySelector('[data-kosongkan-keranjang]')) K.kosongkan();

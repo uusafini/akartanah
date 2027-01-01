@@ -14,4 +14,5 @@ class OrderItem extends Model
     public function order(): BelongsTo { return $this->belongsTo(Order::class); }
     public function variant(): BelongsTo { return $this->belongsTo(ProductVariant::class, 'product_variant_id'); }
     public function batch(): BelongsTo { return $this->belongsTo(Batch::class); }
+    public function promo(): BelongsTo { return $this->belongsTo(Promo::class); }
 }

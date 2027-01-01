@@ -59,6 +59,17 @@ ditulis di `resources/css/situs-tambahan.css`.
   **Kirim rincian ke WhatsApp** (berisi total, rekening, dan tautan status), lalu **Tandai menunggu bayar**.
 - Rekening pembayaran, minimal belanja, dan kontak diatur di **Pengaturan › Pengaturan situs**.
 
+### Promo khusus (kartu promo di beranda)
+
+Diatur di **Penjualan › Promo khusus** (Superadmin; Owner hanya melihat). Pilih satu produk atau beberapa varian
+sekaligus sebagai paket, isi harga promo, jadwal mulai/berakhir, kuota, dan maksimal per pesanan.
+- Harga normal dan label **HEMAT xx%** dihitung otomatis dari harga varian saat ini, jadi harga coret selalu jujur.
+  Harga promo harus lebih rendah dari harga normal.
+- Kartu di beranda menampilkan promo "Aktif" yang sedang berlaku dengan urutan terkecil, lengkap dengan hitung mundur.
+  Tombol **Pesan** memasukkan paket ke keranjang.
+- Saat checkout, server memeriksa ulang jadwal, kuota (dikunci agar tidak terlampaui), dan batas per pesanan.
+  Di pesanan, isi paket tercatat per varian dengan harga normal, lalu selisihnya masuk sebagai **Diskon promo**.
+
 Belum ada: ongkir otomatis (Tahap 2), pembayaran online Midtrans (Tahap 3), dan chat AI.
 
 Artikel bertata letak khusus (13 artikel dari prototipe, mis. *Cocopeat Adalah*, *Daun Menguning*, *Kutu Putih*)

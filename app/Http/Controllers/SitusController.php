@@ -275,12 +275,12 @@ class SitusController extends Controller
         return ['judul' => 'Produk pilihan', 'produk' => $dasar()->whereNotNull('featured_rank')->orderBy('featured_rank')->limit(5)->get()];
     }
 
-    private function promoAktif(): ?Popup
+    /** Promo khusus untuk kartu beranda: yang berlaku, tampil di beranda, dan isinya masih bisa dibeli. */
+    private function promoAktif(): ?\App\Models\Promo
     {
-        return Popup::query()->where('status', 'Aktif')
-            ->where(fn ($q) => $q->whereNull('starts_on')->orWhere('starts_on', '<=', today()))
-            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', today()))
-            ->whereNotNull('price_after')->orderBy('priority')->first();
+        return \App\Models\Promo::query()->berlaku()->where('show_on_home', true)
+            ->with('items.variant.product')->orderBy('priority')->orderByDesc('id')->get()
+            ->first(fn ($p) => $p->bisaDibeli());
     }
 
     /** Jumlah produk per koleksi untuk ubin "Belanja sesuai kebutuhanmu". */

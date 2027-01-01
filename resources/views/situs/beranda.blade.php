@@ -102,38 +102,39 @@
         </section>
     @endif
 
-    {{-- Promo (dari menu Popup Promo yang aktif dan punya harga) --}}
+    {{-- Promo khusus (diatur di dashboard: Penjualan › Promo khusus) --}}
     @if ($promo)
         @php
-            $hemat = $promo->price_before ? (int) round(($promo->price_before - $promo->price_after) / $promo->price_before * 100) : null;
-            $urlPromo = match ($promo->cta_action) {
-                'produk' => $promo->product ? route('produk', $promo->product->slug) : route('katalog'),
-                'tautan' => $promo->cta_url ?: route('katalog'),
-                default => Situs::wa('Halo AkarTanah, saya mau pesan promo: '.$promo->title),
-            };
+            $normal = $promo->hargaNormal();
+            $label = $promo->label();
+            $sisa = $promo->sisaKuota();
+            $maks = $sisa === null ? $promo->max_per_order : min($promo->max_per_order, $sisa);
+            $gambarPromo = $promo->gambarUtama();
         @endphp
         <section aria-label="Promo terbatas" class="px-4">
             <div class="relative rounded-[20px] bg-[#FBEDE6] border border-[#F0CDBE] p-3.5 flex gap-3.5 overflow-hidden">
                 <span class="absolute -right-10 -top-12 w-36 h-36 rounded-full bg-[#BA532D]/10" aria-hidden="true"></span>
-                @if ($promo->image)
-                    <img src="{{ Situs::gambar($promo->image) }}" alt="{{ $promo->title }}" width="96" height="96" class="relative w-24 h-24 rounded-[14px] object-cover bg-[#ECE7DC] shrink-0" loading="lazy" decoding="async">
+                @if ($gambarPromo)
+                    <img src="{{ Situs::gambar($gambarPromo) }}" alt="{{ $promo->title }}" width="96" height="96" class="relative w-24 h-24 rounded-[14px] object-cover bg-[#ECE7DC] shrink-0" loading="lazy" decoding="async">
                 @endif
                 <div class="relative flex-1 min-w-0 flex flex-col">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        @if ($hemat > 0)<span class="px-2 py-0.5 rounded-md bg-[#BA532D] text-white text-[11px] font-bold">HEMAT {{ $hemat }}%</span>@endif
-                        @if ($promo->ends_on)
-                            <span class="text-[11px] font-semibold text-[#A4543B] inline-flex items-center gap-1"><x-ikon nama="clock" class="w-3 h-3" /> Sampai {{ $promo->ends_on->locale('id')->translatedFormat('j M') }}</span>
+                        @if ($label)<span class="px-2 py-0.5 rounded-md bg-[#BA532D] text-white text-[11px] font-bold">{{ $label }}</span>@endif
+                        @if ($promo->ends_at)
+                            <span class="text-[11px] font-semibold text-[#A4543B] inline-flex items-center gap-1"><x-ikon nama="clock" class="w-3 h-3" /><span data-hitung-mundur="{{ $promo->ends_at->toIso8601String() }}">Promo berakhir {{ $promo->ends_at->locale('id')->translatedFormat('j M, H:i') }}</span></span>
+                        @elseif ($sisa !== null)
+                            <span class="text-[11px] font-semibold text-[#A4543B]">Sisa {{ $sisa }} paket</span>
                         @endif
                     </div>
-                    <h2 class="text-[14px] font-bold text-[#242926] leading-snug line-clamp-2 mt-1">{{ $promo->title }}</h2>
+                    <h2 class="text-[14px] font-bold text-[#242926] leading-snug line-clamp-2 mt-1" title="{{ $promo->teksIsi() }}">{{ $promo->title }}</h2>
                     <div class="mt-auto pt-1.5 flex items-end justify-between gap-2">
                         <span>
-                            <span class="text-[16px] font-bold text-[#BA532D] block leading-none at-pricetag">@include('situs.partials.harga', ['n' => $promo->price_after])</span>
-                            @if ($promo->price_before)<span class="text-[11px] text-[#5C635E] line-through">{{ Situs::rupiah($promo->price_before) }}</span>@endif
+                            <span class="text-[16px] font-bold text-[#BA532D] block leading-none at-pricetag">@include('situs.partials.harga', ['n' => $promo->promo_price])</span>
+                            @if ($normal > $promo->promo_price)<span class="text-[11px] text-[#5C635E] line-through">{{ Situs::rupiah($normal) }}</span>@endif
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <button type="button" data-bagikan="{{ $urlPromo }}" data-judul="{{ $promo->title }}" aria-label="Bagikan promo" class="tap-target relative w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#F0CDBE] text-[#A4543B] flex items-center justify-center at-hitb"><x-ikon nama="share2" class="w-3.5 h-3.5" /></button>
-                            <a href="{{ $urlPromo }}" @if ($promo->cta_action === 'wa') target="_blank" rel="noopener" @endif class="px-3 py-1.5 rounded-full bg-[#BA532D] hover:bg-[#9F4423] text-white text-[12px] font-semibold at-hit">{{ $promo->cta_label ?: 'Pesan' }}</a>
+                            <button type="button" data-bagikan="{{ route('beranda') }}" data-judul="{{ $promo->title }}" aria-label="Bagikan promo" class="tap-target relative w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#F0CDBE] text-[#A4543B] flex items-center justify-center at-hitb"><x-ikon nama="share2" class="w-3.5 h-3.5" /></button>
+                            <a href="{{ route('keranjang') }}" data-tambah-promo="{{ $promo->id }}" data-maks="{{ $maks }}" class="px-3 py-1.5 rounded-full bg-[#BA532D] hover:bg-[#9F4423] text-white text-[12px] font-semibold at-hit">{{ $promo->cta_label ?: 'Pesan' }}</a>
                         </span>
                     </div>
                 </div>

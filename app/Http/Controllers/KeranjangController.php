@@ -19,8 +19,9 @@ class KeranjangController extends Controller
     public function data(Request $request)
     {
         $ids = array_filter(explode(',', (string) $request->query('v', '')));
+        $promo = array_filter(explode(',', (string) $request->query('p', '')));
 
-        return response()->json(['varian' => Keranjang::dataVarian($ids), 'minimal' => Keranjang::minimalBelanja()])
+        return response()->json(['varian' => Keranjang::dataVarian($ids), 'promo' => Keranjang::dataPromo($promo), 'minimal' => Keranjang::minimalBelanja()])
             ->header('Cache-Control', 'no-store');
     }
 
@@ -63,7 +64,7 @@ class KeranjangController extends Controller
             return back()->withInput()->withErrors(['isi' => 'Isi keranjang tidak terbaca. Muat ulang halaman lalu coba lagi.']);
         }
 
-        [$order, $galat] = Keranjang::buatPesanan($baris, $data);
+        [$order, $galat] = Keranjang::buatPesananAman($baris, $data);
         if (! $order) {
             return back()->withInput()->withErrors(['isi' => $galat]);
         }

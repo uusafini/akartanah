@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\Promo;
 use App\Models\ProductVariant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,34 @@ class Keranjang
                 'url' => $v->product ? route('produk', $v->product->slug) : null,
                 'tersedia' => $v->is_active && in_array($v->product?->status, ['Aktif', 'Uji pasar'], true),
             ])->keyBy('id');
+    }
+
+    /** Data terkini promo di keranjang. */
+    public static function dataPromo(array $ids): Collection
+    {
+        $ids = array_slice(array_values(array_unique(array_map('intval', $ids))), 0, self::MAKS_BARIS);
+
+        return Promo::query()->whereIn('id', $ids)->with('items.variant.product')->get()
+            ->map(fn (Promo $p) => self::infoPromo($p))->keyBy('id');
+    }
+
+    public static function infoPromo(Promo $p): array
+    {
+        $berlaku = Promo::query()->berlaku()->whereKey($p->id)->exists();
+        $sisa = $p->sisaKuota();
+
+        return [
+            'id' => $p->id,
+            'judul' => $p->title,
+            'isi' => $p->teksIsi(),
+            'harga' => (int) $p->promo_price,
+            'normal' => $p->hargaNormal(),
+            'label' => $p->label(),
+            'gambar' => Situs::gambar($p->gambarUtama()),
+            'tersedia' => $berlaku && $p->bisaDibeli(),
+            'maks' => $sisa === null ? (int) $p->max_per_order : min((int) $p->max_per_order, $sisa),
+            'berakhir' => $p->ends_at?->toIso8601String(),
+        ];
     }
 
     /** Ubah nomor HP Indonesia ke format 62xxxxxxxxx. Null bila tidak valid. */
@@ -72,14 +101,23 @@ class Keranjang
     public static function buatPesanan(array $baris, array $data): array
     {
         $jumlah = [];
+        $paket = [];
         foreach (array_slice($baris, 0, self::MAKS_BARIS) as $b) {
-            $id = (int) ($b['v'] ?? 0);
             $q = max(0, min(self::MAKS_JUMLAH, (int) ($b['q'] ?? 0)));
+            if (! empty($b['p'])) {
+                $pid = (int) $b['p'];
+                if ($pid > 0 && $q > 0) {
+                    $paket[$pid] = ($paket[$pid] ?? 0) + $q;
+                }
+
+                continue;
+            }
+            $id = (int) ($b['v'] ?? 0);
             if ($id > 0 && $q > 0) {
                 $jumlah[$id] = ($jumlah[$id] ?? 0) + $q;
             }
         }
-        if (! $jumlah) {
+        if (! $jumlah && ! $paket) {
             return [null, 'Keranjang masih kosong.'];
         }
 
@@ -90,22 +128,54 @@ class Keranjang
             if (! $v || ! $v->is_active || ! in_array($v->product?->status, ['Aktif', 'Uji pasar'], true)) {
                 return [null, 'Ada produk di keranjang yang sudah tidak tersedia. Muat ulang halaman keranjang lalu coba lagi.'];
             }
-            $item[] = [
-                'product_variant_id' => $v->id,
-                'name' => $v->product->name.' – '.$v->name,
-                'qty' => min($q, self::MAKS_JUMLAH),
-                'price' => (int) $v->price,
-                'total' => (int) $v->price * min($q, self::MAKS_JUMLAH),
-            ];
+            $q = min($q, self::MAKS_JUMLAH);
+            $item[] = ['product_variant_id' => $v->id, 'name' => $v->product->name.' – '.$v->name, 'qty' => $q, 'price' => (int) $v->price, 'total' => (int) $v->price * $q];
         }
+
+        // Promo: harga dan kuota diperiksa ulang di server
+        $diskon = 0;
+        $promo = Promo::query()->berlaku()->whereIn('id', array_keys($paket))->with('items.variant.product')->get()->keyBy('id');
+        foreach ($paket as $pid => $q) {
+            $p = $promo->get($pid);
+            if (! $p || ! $p->bisaDibeli()) {
+                return [null, 'Promo di keranjang sudah berakhir atau habis. Hapus dari keranjang lalu coba lagi.'];
+            }
+            $maks = $p->sisaKuota() === null ? (int) $p->max_per_order : min((int) $p->max_per_order, $p->sisaKuota());
+            if ($q > $maks) {
+                return [null, "Promo {$p->title} maksimal {$maks} paket per pesanan."];
+            }
+            $pertama = true;
+            foreach ($p->items as $pi) {
+                $v = $pi->variant;
+                $n = $pi->qty * $q;
+                $item[] = [
+                    'product_variant_id' => $v->id, 'name' => $v->product->name.' – '.$v->name.' (promo: '.Str::limit($p->title, 30).')',
+                    'qty' => $n, 'price' => (int) $v->price, 'total' => (int) $v->price * $n,
+                    'promo_id' => $p->id, 'promo_lead' => $pertama, 'promo_qty' => $pertama ? $q : null,
+                ];
+                $pertama = false;
+            }
+            $diskon += max(0, $p->hargaNormal() - (int) $p->promo_price) * $q;
+        }
+
         $subtotal = array_sum(array_column($item, 'total'));
-        if ($subtotal < self::minimalBelanja()) {
+        if ($subtotal - $diskon < self::minimalBelanja()) {
             return [null, 'Minimal belanja '.Situs::rupiah(self::minimalBelanja()).'.'];
         }
 
         $hp = self::normalisasiHp($data['hp']);
 
-        $order = DB::transaction(function () use ($data, $hp, $item, $subtotal) {
+        $order = DB::transaction(function () use ($data, $hp, $item, $subtotal, $diskon, $paket) {
+            // Kunci baris promo agar kuota tidak terlampaui oleh pesanan bersamaan
+            if ($paket) {
+                foreach (Promo::query()->whereIn('id', array_keys($paket))->lockForUpdate()->get() as $p) {
+                    $sisa = $p->sisaKuota();
+                    if ($sisa !== null && $paket[$p->id] > $sisa) {
+                        throw new \RuntimeException('KUOTA');
+                    }
+                }
+            }
+
             $pelanggan = Customer::query()->withTrashed()->firstOrNew(['phone' => $hp]);
             $pelanggan->fill([
                 'name' => $data['nama'],
@@ -127,8 +197,8 @@ class Keranjang
                 'status' => 'Menunggu konfirmasi',
                 'subtotal' => $subtotal,
                 'shipping' => 0,
-                'discount' => 0,
-                'total' => $subtotal,
+                'discount' => $diskon,
+                'total' => $subtotal - $diskon,
                 'payment_method' => 'transfer',
                 'shipping_address' => $data['alamat'],
                 'city' => $data['kota'],
@@ -143,6 +213,19 @@ class Keranjang
         });
 
         return [$order, null];
+    }
+
+    /** Dipanggil controller; mengubah kegagalan kuota menjadi pesan yang mudah dipahami. */
+    public static function buatPesananAman(array $baris, array $data): array
+    {
+        try {
+            return self::buatPesanan($baris, $data);
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === 'KUOTA') {
+                return [null, 'Kuota promo baru saja habis. Hapus promo dari keranjang lalu coba lagi.'];
+            }
+            throw $e;
+        }
     }
 
     /** Nomor pesanan berurutan per bulan, mis. AT-2701-0001. */
@@ -164,6 +247,10 @@ class Keranjang
             $baris[] = "• {$i->name} × {$i->qty} = ".Situs::rupiah($i->total);
         }
         $baris[] = 'Subtotal: '.Situs::rupiah($o->subtotal);
+        if ($o->discount) {
+            $baris[] = 'Diskon promo: -'.Situs::rupiah($o->discount);
+            $baris[] = 'Setelah diskon: '.Situs::rupiah($o->subtotal - $o->discount);
+        }
         $baris[] = "Kirim ke: {$o->recipient_name}, {$o->shipping_address}, {$o->city}".($o->postal_code ? " {$o->postal_code}" : '');
         $baris[] = 'Mohon info ongkir dan total pembayarannya. Terima kasih.';
 
@@ -181,7 +268,7 @@ class Keranjang
         $baris[] = 'Subtotal: '.Situs::rupiah($o->subtotal);
         $baris[] = 'Ongkir'.($o->courier ? " ({$o->courier})" : '').': '.Situs::rupiah($o->shipping);
         if ($o->discount) {
-            $baris[] = 'Diskon: -'.Situs::rupiah($o->discount);
+            $baris[] = 'Diskon promo: -'.Situs::rupiah($o->discount);
         }
         $baris[] = '*Total: '.Situs::rupiah($o->total).'*';
         $rekening = (array) Situs::cfg('rekening', []);

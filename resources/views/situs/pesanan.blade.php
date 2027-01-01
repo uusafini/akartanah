@@ -47,9 +47,11 @@
             </ul>
             <div class="at-k-total"><span>Subtotal</span><b>{{ Situs::rupiah($o->subtotal) }}</b></div>
             <div class="at-k-total"><span>Ongkir{{ $o->courier ? ' ('.$o->courier.')' : '' }}</span><b>{{ $o->shipping ? Situs::rupiah($o->shipping) : 'Dihitung tim kami' }}</b></div>
-            @if ($o->discount)<div class="at-k-total"><span>Diskon</span><b>−{{ Situs::rupiah($o->discount) }}</b></div>@endif
+            @if ($o->discount)<div class="at-k-total"><span>Diskon promo</span><b class="text-[#2D4F3E]">−{{ Situs::rupiah($o->discount) }}</b></div>@endif
             @if ($o->status !== 'Menunggu konfirmasi')
                 <div class="at-k-total besar"><span>Total</span><b>{{ Situs::rupiah($o->total) }}</b></div>
+            @else
+                <div class="at-k-total besar"><span>Total sementara (belum ongkir)</span><b>{{ Situs::rupiah($o->subtotal - $o->discount) }}</b></div>
             @endif
         </section>
 
