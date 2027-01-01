@@ -50,15 +50,15 @@ class WarehouseResource extends Resource
 
     protected static bool $isGloballySearchable = false;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
     protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
     protected static ?int $navigationSort = 13;
 
-    protected static ?string $modelLabel = 'gudang';
+    protected static ?string $modelLabel = 'lokasi';
 
-    protected static ?string $pluralModelLabel = 'Gudang';
+    protected static ?string $pluralModelLabel = 'Lokasi';
 
     protected static ?string $recordTitleAttribute = 'name';
 
