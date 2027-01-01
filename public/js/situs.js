@@ -684,3 +684,131 @@
     // Halaman pesanan baru: keranjang dikosongkan
     if (document.querySelector('[data-kosongkan-keranjang]')) K.kosongkan();
 })();
+
+// Popup promo (seperti prototipe). Data dari dashboard: Konten › Popup promo; pemicu di Pengaturan situs.
+(function () {
+    var sumber = document.getElementById('data-popup-promo');
+    if (!sumber) return;
+    var D; try { D = JSON.parse(sumber.textContent); } catch (e) { return; }
+    if (!D || !D.daftar || !D.daftar.length) return;
+    var hariIni = function () { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+    var ambil = function (s, k) { try { return window[s].getItem(k); } catch (e) { return null; } };
+    var taruh = function (s, k, v) { try { window[s].setItem(k, v); } catch (e) {} };
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var hargaTag = function (s) {
+        var m = String(s).match(/^\s*Rp\s*([\d.]+)\s*$/); if (!m) return esc(s);
+        var d = m[1], i = d.lastIndexOf('.');
+        return '<span class="at-pt" style="font-size:26px;font-weight:800"><span class="at-pt-cur">Rp</span><span class="at-pt-main">' + (i > 0 ? d.slice(0, i) : d) + '</span>' + (i > 0 ? '<span class="at-pt-sub">' + d.slice(i + 1) + '</span>' : '') + '</span>';
+    };
+    // Batas frekuensi per popup: sesi, hari, sekali, selalu; plus "Jangan tampilkan lagi hari ini"
+    var boleh = function (P) {
+        if (D.pratinjau) return true;
+        if (ambil('localStorage', 'atpopup:lewati:' + P.id) === hariIni()) return false;
+        if (P.frek === 'sesi') return !ambil('sessionStorage', 'atpopup:sesi:' + P.id);
+        if (P.frek === 'hari') return ambil('localStorage', 'atpopup:hari:' + P.id) !== hariIni();
+        if (P.frek === 'sekali') return !ambil('localStorage', 'atpopup:sekali:' + P.id);
+        return true;
+    };
+    var P = null;
+    for (var n = 0; n < D.daftar.length; n++) if (boleh(D.daftar[n])) { P = D.daftar[n]; break; }
+    if (!P) return;
+    var tandai = function () {
+        if (D.pratinjau) return;
+        taruh('sessionStorage', 'atpopup:sesi:' + P.id, '1');
+        taruh('localStorage', 'atpopup:hari:' + P.id, hariIni());
+        if (P.frek === 'sekali') taruh('localStorage', 'atpopup:sekali:' + P.id, '1');
+    };
+
+    var tampil = function () {
+        if (document.getElementById('at-promo')) return;
+        tandai();
+        var pct = (String(P.besar || '').match(/\d+%/) || [''])[0];
+        var root = document.createElement('div'); root.id = 'at-promo';
+        root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Penawaran spesial AkarTanah');
+        root.innerHTML =
+            '<div class="pbd"></div>' +
+            '<div class="pwrap">' +
+                '<div class="pcard">' +
+                    '<div class="phero">' +
+                        '<span class="pspark" style="left:22px;top:46px" aria-hidden="true">✦</span><span class="pspark" style="right:30px;top:20px;animation-delay:.6s" aria-hidden="true">✦</span><span class="pspark" style="right:56px;top:92px;font-size:10px;animation-delay:1.1s" aria-hidden="true">✦</span>' +
+                        '<span class="pribbon">' + esc(P.pita || '🌱 Penawaran spesial') + '</span>' +
+                        '<div class="pbig">' + esc(P.besar || 'PROMO') + '</div>' +
+                        (P.sub ? '<div class="psub">' + esc(P.sub) + '</div>' : '') +
+                        (P.gambar ? '<div class="pimg"><img alt="" src="' + esc(P.gambar) + '">' + (pct ? '<span class="pdisc">' + esc(pct) + '<small>OFF</small></span>' : '') + '</div>' : '') +
+                    '</div>' +
+                    '<div class="pbody"' + (P.gambar ? '' : ' style="padding-top:22px"') + '>' +
+                        '<div class="ptitle">' + esc(P.judul) + '</div>' +
+                        (P.ket ? '<div class="pdesc">' + esc(P.ket) + '</div>' : '') +
+                        (P.harga || P.coret ? '<div class="pprice">' + (P.coret ? '<span class="pold">' + esc(P.coret) + '</span>' : '') + (P.harga ? '<span class="pnew">' + hargaTag(P.harga) + '</span>' : '') + '</div>' : '') +
+                        (P.akhir ? '<div class="pcd" aria-live="off">Berakhir dalam <b data-u="d">00</b><i>:</i><b data-u="h">00</b><i>:</i><b data-u="m">00</b><i>:</i><b data-u="s">00</b></div>' : '') +
+                        (P.voucher ? '<div class="pvou"><div class="pvl"><span>Kode voucher</span><strong>' + esc(P.voucher) + '</strong></div><button type="button" class="pcopy">Salin</button></div>' : '') +
+                        '<button type="button" class="pcta">' + esc(P.tombol) + '</button>' +
+                        '<a class="pmore" href="' + esc(P.katalog) + '">Lihat produk lainnya</a>' +
+                        (P.catatan ? '<div class="pnote">' + esc(P.catatan) + '</div>' : '') +
+                    '</div>' +
+                '</div>' +
+                '<button type="button" class="pclose" aria-label="Tutup penawaran"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+                (D.pratinjau ? '<p class="pskip">Pratinjau: hanya terlihat oleh tim</p>' : '<label class="pskip"><input type="checkbox"> Jangan tampilkan lagi hari ini</label>') +
+            '</div>';
+        document.body.appendChild(root);
+        var asal = document.activeElement;
+        var akhir = P.akhir ? new Date(P.akhir).getTime() : 0, sel = root.querySelectorAll('.pcd b'), iv = null;
+        var detak = function () {
+            var s = Math.max(0, Math.floor((akhir - Date.now()) / 1000)), v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+            for (var i = 0; i < sel.length; i++) sel[i].textContent = String(v[i]).padStart(2, '0');
+        };
+        if (sel.length) { detak(); iv = setInterval(detak, 1000); }
+        var tutup = function () {
+            var cb = root.querySelector('.pskip input');
+            if (cb && cb.checked) taruh('localStorage', 'atpopup:lewati:' + P.id, hariIni());
+            root.classList.remove('on'); clearInterval(iv);
+            document.removeEventListener('keydown', tombol);
+            setTimeout(function () { root.remove(); }, 320);
+            if (asal && asal.focus) try { asal.focus({ preventScroll: true }); } catch (e) {}
+        };
+        var tombol = function (e) {
+            if (e.key === 'Escape') { tutup(); return; }
+            if (e.key !== 'Tab') return;
+            var f = [].slice.call(root.querySelectorAll('button, a[href], input')).filter(function (x) { return x.offsetParent !== null; });
+            if (!f.length) return;
+            if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+            else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        };
+        document.addEventListener('keydown', tombol);
+        root.querySelector('.pbd').addEventListener('click', tutup);
+        root.querySelector('.pclose').addEventListener('click', tutup);
+        var cp = root.querySelector('.pcopy');
+        if (cp) cp.addEventListener('click', function () {
+            var ok = function () { cp.textContent = 'Tersalin ✓'; setTimeout(function () { cp.textContent = 'Salin'; }, 1600); };
+            try { navigator.clipboard.writeText(P.voucher).then(ok, ok); } catch (e) { ok(); }
+        });
+        root.querySelector('.pcta').addEventListener('click', function () {
+            if (P.aksi !== 'wa' && P.url) {
+                tutup();
+                if (/^https:\/\//.test(P.url) && P.url.indexOf(location.origin) !== 0) window.open(P.url, '_blank', 'noopener'); else location.href = P.url;
+                return;
+            }
+            var wa = document.documentElement.dataset.wa || '';
+            var pesan = 'Halo AkarTanah, saya ingin mengambil promo *' + P.judul + '*' + (P.harga ? ' (' + P.harga + ')' : '') + (P.voucher ? ' dengan kode voucher *' + P.voucher + '*' : '') + '.';
+            window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(pesan), '_blank', 'noopener');
+            tutup();
+        });
+        requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('on'); root.querySelector('.pcta').focus({ preventScroll: true }); }); });
+    };
+
+    // Pemicu: diam selama waktu tunggu (bawaan 15 detik) atau sejak halaman dibuka
+    var ms = P.tunda != null ? P.tunda : D.tunda, mode = D.pemicu, selesai = false, tm = null, t0 = Date.now();
+    var EV = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll', 'mousemove'];
+    var jalankan = function () {
+        if (selesai) return;
+        // Jangan menimpa jendela lain yang sedang terbuka (share sheet, kartu proyek, pemindai, dll.)
+        if (document.querySelector('[role="dialog"][aria-modal="true"]:not(#at-promo):not([hidden])')) { tm = setTimeout(jalankan, Math.max(3000, ms)); return; }
+        selesai = true; EV.forEach(function (t) { window.removeEventListener(t, pacu, true); }); tampil();
+    };
+    var pacu = function () {
+        if (selesai) return; clearTimeout(tm);
+        tm = setTimeout(jalankan, mode === 'waktu' ? Math.max(0, ms - (Date.now() - t0)) : ms);
+    };
+    EV.forEach(function (t) { window.addEventListener(t, pacu, { passive: true, capture: true }); });
+    setTimeout(pacu, D.pratinjau ? 0 : 1300);
+})();

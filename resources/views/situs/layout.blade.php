@@ -64,6 +64,10 @@
     </div>
 </div>
 @include('situs.partials.bagikan')
+@php($popupPromo = empty($tanpaPopup) ? \App\Support\PopupPromo::untukHalaman() : null)
+@if ($popupPromo)
+<script type="application/json" id="data-popup-promo">@json($popupPromo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP)</script>
+@endif
 <script src="{{ asset('js/situs.js') }}?v={{ @filemtime(public_path('js/situs.js')) }}" defer></script>
 </body>
 </html>

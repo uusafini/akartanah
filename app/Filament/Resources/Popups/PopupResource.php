@@ -67,36 +67,61 @@ class PopupResource extends Resource
         return $schema->columns(static::$kolomForm)->components([
             Section::make('Dasar dan jadwal')->columns(3)->schema([
                 TextInput::make('name')->label('Nama internal')->required(),
-                Select::make('status')->options(['Aktif' => 'Aktif', 'Draf' => 'Draf', 'Nonaktif' => 'Nonaktif'])->default('Draf')->required(),
-                TextInput::make('priority')->label('Urutan prioritas')->numeric()->default(1),
+                Select::make('status')->options(['Aktif' => 'Aktif', 'Draf' => 'Draf', 'Nonaktif' => 'Nonaktif'])->default('Draf')->required()
+                    ->helperText('Hanya popup Aktif yang tampil di website.'),
+                TextInput::make('priority')->label('Urutan prioritas')->numeric()->default(1)
+                    ->helperText('Angka kecil didahulukan bila beberapa popup berlaku bersamaan.'),
                 DatePicker::make('starts_on')->label('Mulai'),
                 DatePicker::make('ends_on')->label('Selesai')->afterOrEqual('starts_on'),
-                Select::make('frequency')->label('Frekuensi')->options(['sesi' => 'Sekali per kunjungan', 'hari' => 'Sekali per hari', 'sekali' => 'Sekali saja', 'selalu' => 'Setiap kali'])->default('hari'),
+                Select::make('frequency')->label('Frekuensi per pengunjung')->options(['sesi' => 'Sekali per kunjungan', 'hari' => 'Sekali per hari', 'sekali' => 'Sekali saja', 'selalu' => 'Setiap kali'])->default('hari'),
                 CheckboxList::make('days')->label('Hari tampil (kosong = setiap hari)')->options(['1' => 'Sen', '2' => 'Sel', '3' => 'Rab', '4' => 'Kam', '5' => 'Jum', '6' => 'Sab', '0' => 'Min'])->columns(7)->columnSpanFull(),
                 TimePicker::make('time_start')->label('Jam mulai')->seconds(false),
                 TimePicker::make('time_end')->label('Jam selesai')->seconds(false),
-                TextInput::make('delay_seconds')->label('Lama tunggu khusus (detik)')->numeric()->maxValue(600),
+                TextInput::make('delay_seconds')->label('Lama tunggu khusus (detik)')->numeric()->minValue(0)->maxValue(600)
+                    ->helperText('Kosong = ikut Pengaturan situs (bawaan 15 detik).'),
             ]),
             Section::make('Konten')->columns(2)->schema([
                 FileUpload::make('image')->label('Gambar')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/popup'),
                 TextInput::make('ribbon')->label('Label pita')->default('🌱 Penawaran spesial'),
-                TextInput::make('headline')->label('Teks besar')->placeholder('HEMAT 25%'),
+                TextInput::make('headline')->label('Teks besar')->placeholder('HEMAT 25%')->maxLength(24)
+                    ->helperText('Persen di sini (mis. 25%) juga muncul sebagai lencana di gambar. Pastikan sesuai potongan sebenarnya.'),
                 TextInput::make('subtitle')->label('Subjudul'),
                 TextInput::make('title')->label('Judul promo')->required()->columnSpanFull(),
                 Textarea::make('description')->label('Keterangan')->rows(2)->columnSpanFull(),
-                TextInput::make('price_before')->label('Harga coret (Rp)')->numeric(),
-                TextInput::make('price_after')->label('Harga promo (Rp)')->numeric(),
+                TextInput::make('price_before')->label('Harga coret (Rp)')->numeric()->minValue(0)
+                    ->helperText('Harus harga normal yang benar-benar berlaku. Kosongkan bila tidak ada.')
+                    ->rule(fn (Get $get) => function (string $attribute, $value, \Closure $fail) use ($get) {
+                        $promo = (int) $get('price_after');
+                        if ($value !== null && $value !== '' && $promo > 0 && (int) $value <= $promo) {
+                            $fail('Harga coret harus lebih tinggi dari harga promo.');
+                        }
+                    }),
+                TextInput::make('price_after')->label('Harga promo (Rp)')->numeric()->minValue(0),
                 TextInput::make('voucher_code')->label('Kode voucher'),
-                Toggle::make('countdown')->label('Hitung mundur ke tanggal selesai')->default(true),
+                Toggle::make('countdown')->label('Hitung mundur ke tanggal selesai')->default(true)
+                    ->helperText('Hanya tampil bila tanggal selesai diisi. Hitung mundur berakhir pukul 23.59 WIB.'),
             ]),
             Section::make('Tombol')->columns(2)->schema([
                 TextInput::make('cta_label')->label('Teks tombol')->default('Ambil Promo Sekarang'),
                 Select::make('cta_action')->label('Saat diklik')->options(['wa' => 'Buka WhatsApp', 'produk' => 'Buka produk', 'tautan' => 'Buka tautan'])->default('wa')->live(),
-                Select::make('product_id')->label('Produk')->relationship('product', 'name')->searchable()->visible(fn (Get $get) => $get('cta_action') === 'produk'),
-                TextInput::make('cta_url')->label('Tautan')->visible(fn (Get $get) => $get('cta_action') === 'tautan'),
-                TextInput::make('footnote')->label('Catatan kecil')->columnSpanFull(),
+                Select::make('product_id')->label('Produk')->relationship('product', 'name')->searchable()->preload()
+                    ->visible(fn (Get $get) => $get('cta_action') === 'produk')->required(fn (Get $get) => $get('cta_action') === 'produk'),
+                TextInput::make('cta_url')->label('Tautan')->visible(fn (Get $get) => $get('cta_action') === 'tautan')
+                    ->required(fn (Get $get) => $get('cta_action') === 'tautan')
+                    ->regex('/^(https:\/\/|\/(?!\/))/')->validationMessages(['regex' => 'Tautan harus diawali https:// atau / (halaman di situs ini).'])
+                    ->placeholder('/katalog atau https://…'),
+                TextInput::make('footnote')->label('Catatan kecil')->columnSpanFull()
+                    ->helperText('Kosong = "Berlaku s.d. [tanggal selesai]". Jangan menulis "stok terbatas" bila tidak benar.'),
             ]),
         ]);
+    }
+
+    /** Buka beranda dengan popup ini langsung tampil (hanya terlihat oleh tim yang login), tanpa mengubah hitungan frekuensi. */
+    public static function aksiPratinjau(): \Filament\Actions\Action
+    {
+        return \Filament\Actions\Action::make('pratinjau')->label('Pratinjau')->icon(Heroicon::OutlinedEye)->color('gray')
+            ->url(fn (Popup $record) => route('beranda', ['pratinjau_popup' => $record->id]))
+            ->openUrlInNewTab();
     }
 
     public static function table(Table $table): Table
@@ -107,6 +132,9 @@ class PopupResource extends Resource
                 TextColumn::make('starts_on')->label('Mulai')->date('j M Y'),
                 TextColumn::make('ends_on')->label('Selesai')->date('j M Y'),
                 TextColumn::make('priority')->label('Prioritas')->sortable(),
+                IconColumn::make('tampil_kini')->label('Tampil sekarang')->boolean()
+                    ->state(fn (Popup $r) => $r->status === 'Aktif' && \App\Support\PopupPromo::berlaku($r, now(\App\Support\PopupPromo::ZONA)))
+                    ->tooltip('Aktif dan berlaku pada tanggal, hari, dan jam ini (WIB)'),
                 TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
                     'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
                     'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
@@ -118,7 +146,9 @@ class PopupResource extends Resource
             ->filters([
 
             ])
+            ->defaultSort('priority')
             ->recordActions([
+                static::aksiPratinjau(),
                 EditAction::make(),
             ])
             ->toolbarActions([

@@ -269,3 +269,12 @@ Checkout bisa menghitung ongkir langsung lewat RajaOngkir API V2 (Komerce).
 Alur: pelanggan mengetik kecamatan/kelurahan/kode pos → memilih kurir → total tampil. Saat pesanan dikirim, server menghitung ulang ongkir ke RajaOngkir (harga dari browser tidak dipakai). Bila pengaturan "langsung Menunggu bayar" menyala, pesanan langsung berstatus *Menunggu bayar* dan stok dicadangkan (bila stok terhubung).
 Bila kunci kosong, fitur mati, atau RajaOngkir gangguan, checkout kembali ke cara lama: pelanggan mengisi kota, admin mengonfirmasi ongkir lewat WhatsApp.
 Hasil pencarian tujuan di-cache 7 hari dan tarif 6 jam agar hemat kuota.
+
+## Popup promo
+
+- Isi di Dashboard › Konten › **Popup promo**. Hanya status *Aktif* yang tampil, sesuai tanggal, hari, dan jam (WIB). Bila beberapa berlaku, prioritas terkecil didahulukan.
+- Kapan muncul: Pengaturan situs › **Popup promo** (pengunjung diam X detik, atau X detik sejak dibuka; bawaan 15 detik). Tiap popup bisa punya waktu tunggu sendiri.
+- Frekuensi per pengunjung: sekali per kunjungan, sekali per hari, sekali saja, atau setiap kali. Pengunjung juga bisa centang "Jangan tampilkan lagi hari ini".
+- Tampil di beranda, katalog, produk, panduan, kabar, layanan, profil, dan pencarian. Tidak tampil di keranjang, checkout, status pesanan, cek batch, dan halaman legal.
+- Tombol **Pratinjau** membuka beranda dengan popup langsung tampil (juga untuk Draf), hanya untuk tim yang login, tanpa memengaruhi hitungan frekuensi.
+- Harga coret wajib lebih tinggi dari harga promo dan harus harga normal yang benar-benar berlaku.

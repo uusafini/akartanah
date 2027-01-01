@@ -13,6 +13,7 @@ class EditPopup extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            PopupResource::aksiPratinjau(),
             DeleteAction::make(),
         ];
     }

@@ -149,3 +149,10 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 .at-kurir-opsi .hg{font-size:14px;font-weight:700;color:#2D4F3E;white-space:nowrap}
 .at-kurir-muat{font-size:13px;color:#5C635E;padding:6px 0}
 .at-k-total small{font-size:12px;font-weight:500;color:#5C635E}
+/* Popup promo: tambahan untuk versi Laravel */
+#at-promo .pdesc{font-size:13px;line-height:1.5;color:#5B6660;margin:4px 0 8px}
+#at-promo a.pmore{display:inline-block;text-decoration:none}
+#at-promo a.pmore:hover{text-decoration:underline;text-underline-offset:3px}
+#at-promo .pcta:focus-visible,#at-promo .pcopy:focus-visible,#at-promo .pmore:focus-visible,#at-promo .pclose:focus-visible{outline:2px solid #2D4F3E;outline-offset:3px}
+#at-promo .pclose:focus-visible{outline-color:#FFE08A}
+#at-promo p.pskip{cursor:default}

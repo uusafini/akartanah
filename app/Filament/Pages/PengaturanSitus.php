@@ -45,7 +45,7 @@ class PengaturanSitus extends Page
     public function mount(): void
     {
         $this->form->fill(array_merge(
-            ['ongkir_langsung_bayar' => true, 'ongkir_kurir' => ['jne', 'pos', 'sicepat', 'jnt'], 'ongkir_berat_bawaan' => 1000],
+            ['popup_pemicu' => 'diam', 'popup_tunda' => 15, 'ongkir_langsung_bayar' => true, 'ongkir_kurir' => ['jne', 'pos', 'sicepat', 'jnt'], 'ongkir_berat_bawaan' => 1000],
             (array) Setting::ambil('situs', [])
         ));
     }
@@ -121,6 +121,14 @@ class PengaturanSitus extends Page
                     \Filament\Forms\Components\Toggle::make('ongkir_langsung_bayar')->label('Pesanan dengan ongkir otomatis langsung "Menunggu bayar"')->default(true)->inline(false)
                         ->helperText('Pelanggan langsung melihat total dan rekening. Matikan bila admin ingin mengecek setiap pesanan dulu.'),
                 ]),
+            Section::make('Popup promo')->columns(2)->description('Kapan popup promo muncul di website. Isi popupnya diatur di Konten › Popup promo.')->schema([
+                \Filament\Forms\Components\Select::make('popup_pemicu')->label('Muncul saat')->options([
+                    'diam' => 'Pengunjung diam (tidak menggulir/menyentuh) selama waktu tunggu',
+                    'waktu' => 'Waktu tunggu sejak halaman dibuka',
+                ])->default('diam')->selectablePlaceholder(false),
+                TextInput::make('popup_tunda')->label('Waktu tunggu (detik)')->numeric()->minValue(0)->maxValue(600)->default(15)
+                    ->helperText('Bawaan 15 detik. Popup bisa punya waktu tunggu sendiri.'),
+            ]),
             Section::make('Mesin pencari')->description('Selama masa uji coba biarkan mati: Google dan mesin pencari lain diminta tidak membaca dan tidak menampilkan situs ini.')->schema([
                 \Filament\Forms\Components\Toggle::make('boleh_indeks')->label('Izinkan Google dan mesin pencari membaca situs')
                     ->helperText('Nyalakan saat situs siap diumumkan. Setelah dinyalakan, kirim sitemap (alamat-situs/sitemap.xml) di Google Search Console.'),
@@ -170,6 +178,8 @@ class PengaturanSitus extends Page
         $baru['stok_aktif'] = (bool) ($baru['stok_aktif'] ?? false);
         $baru['boleh_indeks'] = (bool) ($baru['boleh_indeks'] ?? false);
         $baru['ongkir_aktif'] = (bool) ($baru['ongkir_aktif'] ?? false);
+        $baru['popup_pemicu'] = ($baru['popup_pemicu'] ?? 'diam') === 'waktu' ? 'waktu' : 'diam';
+        $baru['popup_tunda'] = max(0, min(600, (int) ($baru['popup_tunda'] ?? 15)));
         $baru['ongkir_langsung_bayar'] = (bool) ($baru['ongkir_langsung_bayar'] ?? true);
         $baru['ongkir_asal_id'] = ($baru['ongkir_asal_id'] ?? null) ? (int) $baru['ongkir_asal_id'] : null;
         $baru['ongkir_berat_bawaan'] = max(1, (int) ($baru['ongkir_berat_bawaan'] ?? 1000));

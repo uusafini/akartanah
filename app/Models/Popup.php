@@ -22,4 +22,10 @@ class Popup extends Model
     }
 
     public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Support\PopupPromo::lupakan());
+        static::deleted(fn () => \App\Support\PopupPromo::lupakan());
+    }
 }
