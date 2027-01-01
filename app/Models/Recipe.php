@@ -13,13 +13,15 @@ class Recipe extends Model
 
     protected function casts(): array
     {
-        return ['output_qty' => 'decimal:3', 'loss_pct' => 'decimal:2', 'is_default' => 'boolean', 'is_active' => 'boolean'];
+        return ['output_qty' => 'decimal:3', 'material_per_unit' => 'decimal:3', 'loss_pct' => 'decimal:2', 'is_default' => 'boolean', 'is_active' => 'boolean'];
     }
 
     protected static function booted(): void
     {
         // Hanya satu resep utama per barang hasil.
         static::saved(function (Recipe $r) {
+            // Jumlah per resep dihitung ulang dari komposisi % dan jumlah per unit
+            $r->components()->get()->each(fn (RecipeItem $k) => $k->setRelation('recipe', $r)->hitungQty()->saveQuietly());
             if ($r->is_default) {
                 static::query()->where('item_id', $r->item_id)->whereKeyNot($r->id)->update(['is_default' => false]);
             }
@@ -28,6 +30,18 @@ class Recipe extends Model
 
     public function item(): BelongsTo { return $this->belongsTo(Item::class); }
     public function components(): HasMany { return $this->hasMany(RecipeItem::class)->orderBy('sort')->orderBy('id'); }
+    /** Bahan baku (komposisi %) */
+    public function bahan(): HasMany { return $this->hasMany(RecipeItem::class)->where('role', 'bahan')->orderBy('sort')->orderBy('id'); }
+    /** Komponen: kemasan, label, dll. (jumlah per unit hasil) */
+    public function komponen(): HasMany { return $this->hasMany(RecipeItem::class)->where('role', 'komponen')->orderBy('sort')->orderBy('id'); }
+
+    /** Ringkasan komposisi, mis. "Sekam bakar 25% · Cocopeat 25% · Tanah 50%". */
+    public function ringkasanKomposisi(): string
+    {
+        $this->loadMissing('components.item');
+
+        return $this->components->where('role', 'bahan')->map(fn (RecipeItem $k) => $k->item?->name.' '.Item::angka($k->percent).'%')->implode(' · ');
+    }
     public function productions(): HasMany { return $this->hasMany(Production::class); }
 
     /** Perkiraan HPP per unit hasil dari HPP komponen saat ini. */

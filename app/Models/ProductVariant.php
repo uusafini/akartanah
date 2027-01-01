@@ -23,7 +23,7 @@ class ProductVariant extends Model
             $item = Item::query()->create([
                 'code' => $v->sku,
                 'name' => trim($v->product->name.' · '.$v->name),
-                'type' => $galuh ? 'Barang jadi produksi' : 'Barang jadi beli',
+                'type' => 'Produk',
                 'procurement' => $galuh ? 'Produksi' : 'Beli',
                 'unit' => 'pcs',
             ]);

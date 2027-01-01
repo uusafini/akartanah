@@ -83,7 +83,7 @@ class ItemResource extends Resource
                     ->placeholder('BB-SABUT')->helperText('Kode unik, boleh SKU pemasok atau kode sendiri.'),
                 TextInput::make('name')->label('Nama barang')->required()->maxLength(255)->columnSpan(2),
                 Select::make('type')->label('Jenis')->options(Item::JENIS)->required()->native(false)->live()
-                    ->afterStateUpdated(fn ($state, $set) => $set('procurement', $state === 'Barang jadi produksi' ? 'Produksi' : 'Beli')),
+                    ->helperText(fn (Get $get) => Item::KETERANGAN_JENIS[$get('type')] ?? 'Bahan baku dan komponen menjadi dasar resep produksi.'),
                 Select::make('procurement')->label('Cara pengadaan')->options(Item::PENGADAAN)->default('Beli')->required()->native(false)->live(),
                 TextInput::make('unit')->label('Satuan dasar stok')->required()->maxLength(20)->default('pcs')
                     ->datalist(Item::SATUAN)->helperText('Stok selalu dihitung dalam satuan ini.'),

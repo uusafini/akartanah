@@ -292,3 +292,8 @@ Hasil pencarian tujuan di-cache 7 hari dan tarif 6 jam agar hemat kuota.
 ## Medsos
 
 Pengaturan › **Medsos** menyimpan akun media sosial perusahaan (tabel `social_accounts`): platform, username, tautan, nama tampilan, keterangan internal, aktif, tampil di website, urutan. Tautan terisi otomatis dari username untuk platform yang dikenal. Untuk website tersedia `SocialAccount::untukSitus()` (hanya akun aktif dan "tampil di website", di-cache 10 menit).
+
+## Jenis barang dan resep
+
+- Jenis barang: **Bahan baku** (dicampur/diolah, mis. sekam bakar, cocopeat, tanah), **Komponen** (kemasan, label, stiker), **Produk** (dijual; cara pengadaan Beli atau Produksi).
+- Resep (Produksi › Resep): bahan baku ditulis sebagai **komposisi %** dari "bahan per 1 unit hasil" (total harus 100%, satuan bahan sama), komponen ditulis **per unit hasil**. Jumlah per resep dan kebutuhan produksi dihitung otomatis. Contoh: 100 kemasan media tanam 5 kg dengan sekam 25% / cocopeat 25% / tanah 50% → 125 / 125 / 250 kg, kemasan 100 pcs, label 100 lembar.

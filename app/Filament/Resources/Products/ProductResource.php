@@ -119,7 +119,7 @@ class ProductResource extends Resource
                             TextInput::make('weight_gram')->label('Berat (gram)')->numeric()->minValue(0),
                             Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
                             Select::make('item_id')->label('Barang (stok)')->columnSpan(4)->searchable()->live()
-                                ->relationship('item', 'name', fn ($query) => $query->whereIn('type', ['Barang jadi beli', 'Barang jadi produksi']))
+                                ->relationship('item', 'name', fn ($query) => $query->whereIn('type', ['Produk']))
                                 ->getOptionLabelFromRecordUsing(fn (\App\Models\Item $r) => $r->code.' · '.$r->name)
                                 ->unique('product_variants', 'item_id', ignoreRecord: true)
                                 ->helperText('Stok varian ini diambil dari barang tersebut. Kosong = stok tidak dilacak (mis. paket, kelas).'),

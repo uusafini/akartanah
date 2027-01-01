@@ -13,12 +13,20 @@ class Item extends Model
 {
     protected $guarded = ['id'];
 
+    /**
+     * Bahan baku dan Komponen = dasar resep (mis. sekam bakar, cocopeat; kemasan, label).
+     * Produk = barang yang dijual; dibeli jadi atau diproduksi (lihat Cara pengadaan).
+     */
     public const JENIS = [
         'Bahan baku' => 'Bahan baku',
-        'Kemasan' => 'Kemasan',
-        'Barang jadi beli' => 'Barang jadi beli',
-        'Barang jadi produksi' => 'Barang jadi produksi',
-        'Perlengkapan' => 'Perlengkapan',
+        'Komponen' => 'Komponen',
+        'Produk' => 'Produk',
+    ];
+
+    public const KETERANGAN_JENIS = [
+        'Bahan baku' => 'Bahan yang diolah/dicampur, mis. sekam bakar, cocopeat, tanah.',
+        'Komponen' => 'Pelengkap produk jadi, mis. kemasan, label, stiker, tali.',
+        'Produk' => 'Barang yang dijual. Pilih cara pengadaan: Beli (barang jadi) atau Produksi.',
     ];
 
     public const PENGADAAN = ['Beli' => 'Beli', 'Produksi' => 'Produksi', 'Beli & produksi' => 'Beli & produksi'];
