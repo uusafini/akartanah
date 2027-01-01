@@ -194,29 +194,39 @@ Buka http://127.0.0.1:8000/admin (alamat harus sama persis dengan APP_URL di .en
 
 ## Memasang di Rumahweb (shared hosting)
 
-Syarat paket: PHP 8.3 atau lebih baru, akses SSH, MySQL/MariaDB.
+Syarat paket: SSH/Terminal (shared hosting Rumahweb paket Medium, Large, atau Cloud Hosting), PHP 8.3+, MySQL.
+SSH Rumahweb memakai port 2223: `ssh usercpanel@akartanah.com -p 2223`, atau menu **Terminal** di cPanel.
 
-1. **Buat database** di cPanel › MySQL Databases: database, user, beri user semua hak ke database.
-2. **Pilih PHP 8.3+** di cPanel › Select PHP Version. Aktifkan ekstensi: `pdo_mysql`, `mbstring`,
-   `intl`, `gd`, `zip`, `fileinfo`, `bcmath`.
-3. **Ambil kode lewat SSH** di luar `public_html`:
+1. **Database**: cPanel › Manage My Databases (MySQL Databases): buat database dan user, tambahkan user ke database
+   dengan **All Privileges**.
+2. **PHP**: cPanel › Select PHP Version: pilih 8.3 (atau 8.4), aktifkan ekstensi `pdo_mysql`, `mbstring`, `intl`,
+   `gd`, `zip`, `fileinfo`, `bcmath`, `xmlreader`, `dom`. Cek di Terminal: `php -v` dan `php -m`.
+3. **Ambil kode** (di luar `public_html`):
    ```bash
    cd ~
    git clone https://github.com/uusafini/akartanah.git
    cd akartanah
    composer install --no-dev --optimize-autoloader
-   cp .env.example .env && php artisan key:generate
+   cp .env.hosting.example .env
+   php artisan key:generate
+   nano .env        # isi DB_DATABASE, DB_USERNAME, DB_PASSWORD, ADMIN_PASSWORD
    ```
-   Isi `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://www.akartanah.com`,
-   `DB_CONNECTION=mysql` dan data database, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+   Bila `composer` tidak ada: `curl -sS https://getcomposer.org/installer | php` lalu pakai `php composer.phar install …`.
+   Bila composer gagal di tahap script (fungsi `proc_open` dinonaktifkan): ulangi dengan `--no-scripts`, lalu
+   `php artisan package:discover` dan `php artisan filament:upgrade`.
 4. **Isi database**: `php artisan migrate --seed --force` lalu `php artisan storage:link`.
-5. **Arahkan domain ke folder `public`**: di cPanel › Domains, ubah *Document Root* domain
-   menjadi `akartanah/public`. Bila tidak bisa, hubungi dukungan Rumahweb.
-6. **Cron tiap menit** di cPanel › Cron Jobs:
-   `cd ~/akartanah && php artisan schedule:run >> /dev/null 2>&1`
-7. **Aktifkan SSL** gratis di cPanel › SSL/TLS Status.
+5. **Arahkan domain utama ke folder `public`** (cPanel tidak bisa mengubah document root domain utama):
+   ```bash
+   cd ~
+   mv public_html public_html_lama
+   ln -s ~/akartanah/public ~/public_html
+   ```
+   Untuk addon domain atau subdomain, cukup ubah *Document Root* di cPanel › Domains menjadi `akartanah/public`.
+6. **Cache**: `php artisan optimize` dan `php artisan filament:optimize`.
+7. **Cron tiap menit** (cPanel › Cron Jobs): `cd ~/akartanah && php artisan schedule:run >> /dev/null 2>&1`
+8. **SSL**: cPanel › SSL/TLS Status › Run AutoSSL.
 
-Rilis berikutnya cukup: `cd ~/akartanah && bash deploy.sh`.
+Rilis berikutnya: `cd ~/akartanah && bash deploy.sh` (menarik kode terbaru, migrasi, dan membersihkan cache).
 
 ## Aturan konten yang dijaga sistem
 
