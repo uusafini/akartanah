@@ -55,91 +55,105 @@ class PengaturanSitus extends Page
         $bolehUbah = (bool) auth()->user()?->can('pengaturan.ubah');
 
         return $schema->disabled(! $bolehUbah)->components([
-            Section::make('Identitas dan kontak')->columns(2)->schema([
-                TextInput::make('nama')->label('Nama toko')->required(),
-                TextInput::make('badan_usaha')->label('Nama usaha (untuk halaman legal)'),
-                TextInput::make('whatsapp')->label('Nomor WhatsApp')->helperText('Format 62…, tanpa spasi. Dipakai semua tombol WhatsApp di situs.')->required()->regex('/^62\d{8,13}$/'),
-                TextInput::make('email')->label('Email penjualan')->email(),
-                TextInput::make('alamat')->label('Alamat singkat')->columnSpanFull(),
-                TextInput::make('domain')->label('Domain tampil di kaki situs'),
-                TextInput::make('footer')->label('Teks kaki situs')->helperText('{tahun} diganti tahun berjalan.'),
-            ]),
-            Section::make('Pembayaran')->description('Rekening resmi yang dikirim ke pelanggan setelah pesanan dikonfirmasi. Pastikan atas nama usaha atau pemilik yang sah.')->schema([
-                Repeater::make('rekening')->label('Rekening')->schema([
-                    TextInput::make('bank')->label('Bank')->required(),
-                    TextInput::make('nomor')->label('Nomor rekening')->required(),
-                    TextInput::make('atas_nama')->label('Atas nama')->required(),
-                ])->columns(3)->defaultItems(0)->addActionLabel('Tambah rekening'),
-            ]),
-            Section::make('Ongkir otomatis (RajaOngkir)')->columns(2)
-                ->description(fn () => \App\Support\Ongkir::kunci()
-                    ? 'Kunci API RajaOngkir sudah terpasang. Pelanggan memilih kecamatan dan kurir di checkout, ongkir langsung dihitung.'
-                    : 'Kunci API RajaOngkir belum diisi. Superadmin mengisinya di bagian "Kunci API RajaOngkir" di bawah.')
-                ->headerActions([
-                    Action::make('ujiOngkir')->label('Cek koneksi')->icon(Heroicon::OutlinedSignal)->color('gray')
-                        ->action(function () {
-                            [$ok, $pesan] = \App\Support\Ongkir::uji();
-                            Notification::make()->title($ok ? 'RajaOngkir terhubung' : 'RajaOngkir belum terhubung')->body($pesan)->{$ok ? 'success' : 'danger'}()->send();
-                        }),
-                ])
-                ->schema([
-                    Section::make('Kunci API RajaOngkir')->columnSpanFull()->compact()->secondary()
-                        ->description('Khusus Superadmin. Ambil di dashboard Komerce Collaborator › Developer › Settings › Api Key, baris "Shipping Cost" › Show Key. Disimpan terenkripsi.')
-                        ->visible(fn () => self::superadmin())
-                        ->schema([
-                            TextInput::make('rajaongkir_key_baru')->label('Kunci Shipping Cost')->password()->revealable()
-                                ->autocomplete('new-password')->maxLength(200)
-                                ->placeholder(fn () => match (\App\Support\Ongkir::sumberKunci()[1]) {
-                                    'pengaturan' => 'Tersimpan '.\App\Support\Ongkir::kunciSamar().' (kosongkan bila tidak diganti)',
-                                    'env' => 'Memakai kunci dari .env '.\App\Support\Ongkir::kunciSamar().' (isi untuk mengganti)',
-                                    default => 'Tempel kunci di sini',
-                                })
-                                ->helperText('Setelah menyimpan, klik "Cek koneksi".'),
-                            \Filament\Forms\Components\Toggle::make('rajaongkir_key_hapus')->label('Hapus kunci yang tersimpan')
-                                ->visible(fn () => \App\Support\Ongkir::sumberKunci()[1] === 'pengaturan'),
-                        ]),
-                    \Filament\Forms\Components\Toggle::make('ongkir_aktif')->label('Hitung ongkir otomatis di checkout')->columnSpanFull()
-                        ->helperText('Bila mati atau RajaOngkir sedang gangguan, checkout tetap bisa dipakai dan ongkir dikonfirmasi admin lewat WhatsApp seperti sebelumnya.'),
-                    \Filament\Forms\Components\Select::make('ongkir_asal_id')->label('Dikirim dari (kecamatan gudang)')->searchable()->columnSpanFull()
-                        ->getSearchResultsUsing(function (string $search) {
-                            $hasil = \App\Support\Ongkir::cariTujuan($search) ?? [];
-                            foreach ($hasil as $h) {
-                                Cache::put('ongkir:label:'.$h['id'], $h['label'], now()->addHour());
-                            }
-
-                            return collect($hasil)->pluck('label', 'id')->all();
-                        })
-                        ->getOptionLabelUsing(fn ($value) => Cache::get('ongkir:label:'.$value) ?? (\App\Support\Situs::cfg('ongkir_asal_label') ?: 'ID '.$value))
-                        ->live()->afterStateUpdated(fn ($state, $set) => $set('ongkir_asal_label', Cache::get('ongkir:label:'.$state)))
-                        ->helperText('Ketik nama kecamatan atau desa gudang, mis. "Cisaga".'),
-                    \Filament\Forms\Components\Hidden::make('ongkir_asal_label'),
-                    \Filament\Forms\Components\CheckboxList::make('ongkir_kurir')->label('Kurir yang ditawarkan')->options(\App\Support\Ongkir::KURIR)
-                        ->columns(3)->columnSpanFull()->default(['jne', 'pos', 'sicepat', 'jnt'])
-                        ->helperText('Semakin banyak kurir, semakin lama hitungan ongkir. Empat sampai enam kurir sudah cukup.'),
-                    TextInput::make('ongkir_berat_bawaan')->label('Berat bawaan per barang (gram)')->numeric()->minValue(1)->default(1000)
-                        ->helperText('Dipakai bila berat varian belum diisi di data produk.'),
-                    \Filament\Forms\Components\Toggle::make('ongkir_langsung_bayar')->label('Pesanan dengan ongkir otomatis langsung "Menunggu bayar"')->default(true)->inline(false)
-                        ->helperText('Pelanggan langsung melihat total dan rekening. Matikan bila admin ingin mengecek setiap pesanan dulu.'),
+            \Filament\Schemas\Components\Tabs::make('pengaturan')->persistTabInQueryString()->columnSpanFull()->tabs([
+                \Filament\Schemas\Components\Tabs\Tab::make('Identitas & kontak')->icon(Heroicon::OutlinedBuildingStorefront)->schema([
+                    Section::make('Identitas dan kontak')->columns(2)->schema([
+                        TextInput::make('nama')->label('Nama toko')->required(),
+                        TextInput::make('badan_usaha')->label('Nama usaha (untuk halaman legal)'),
+                        TextInput::make('whatsapp')->label('Nomor WhatsApp')->helperText('Format 62…, tanpa spasi. Dipakai semua tombol WhatsApp di situs.')->required()->regex('/^62\d{8,13}$/'),
+                        TextInput::make('email')->label('Email penjualan')->email(),
+                        TextInput::make('alamat')->label('Alamat singkat')->columnSpanFull(),
+                        TextInput::make('domain')->label('Domain tampil di kaki situs'),
+                        TextInput::make('footer')->label('Teks kaki situs')->helperText('{tahun} diganti tahun berjalan.'),
+                    ]),
                 ]),
-            Section::make('Popup promo')->columns(2)->description('Kapan popup promo muncul di website. Isi popupnya diatur di Konten › Popup promo.')->schema([
-                \Filament\Forms\Components\Select::make('popup_pemicu')->label('Muncul saat')->options([
-                    'diam' => 'Pengunjung diam (tidak menggulir/menyentuh) selama waktu tunggu',
-                    'waktu' => 'Waktu tunggu sejak halaman dibuka',
-                ])->default('diam')->selectablePlaceholder(false),
-                TextInput::make('popup_tunda')->label('Waktu tunggu (detik)')->numeric()->minValue(0)->maxValue(600)->default(15)
-                    ->helperText('Bawaan 15 detik. Popup bisa punya waktu tunggu sendiri.'),
-            ]),
-            Section::make('Mesin pencari')->description('Selama masa uji coba biarkan mati: Google dan mesin pencari lain diminta tidak membaca dan tidak menampilkan situs ini.')->schema([
-                \Filament\Forms\Components\Toggle::make('boleh_indeks')->label('Izinkan Google dan mesin pencari membaca situs')
-                    ->helperText('Nyalakan saat situs siap diumumkan. Setelah dinyalakan, kirim sitemap (alamat-situs/sitemap.xml) di Google Search Console.'),
-            ]),
-            Section::make('Persediaan dan penjualan')->description('Nyalakan setelah stok awal diisi lewat Opname. Selama mati, website tidak menampilkan status stok dan pesanan tidak memotong stok.')->schema([
-                \Filament\Forms\Components\Toggle::make('stok_aktif')->label('Hubungkan stok ke penjualan')
-                    ->helperText('Bila menyala: website menampilkan Tersedia / Sisa sedikit / Habis, pembelian dibatasi sesuai stok (kecuali varian pre-order), stok dicadangkan saat pesanan dikonfirmasi dan keluar saat dikirim.'),
-            ]),
-            Section::make('Aturan belanja')->columns(2)->schema([
-                TextInput::make('min_belanja')->label('Minimal belanja (Rp)')->numeric()->minValue(0)->default(0)->helperText('Isi 0 bila tidak ada minimal.'),
-                Textarea::make('catatan_pesanan')->label('Catatan di halaman checkout')->rows(2)->helperText('Opsional, mis. jadwal pengiriman.'),
+                \Filament\Schemas\Components\Tabs\Tab::make('Pembayaran & belanja')->icon(Heroicon::OutlinedBanknotes)->schema([
+                    Section::make('Pembayaran')->description('Rekening resmi yang dikirim ke pelanggan setelah pesanan dikonfirmasi. Pastikan atas nama usaha atau pemilik yang sah.')->schema([
+                        Repeater::make('rekening')->label('Rekening')->schema([
+                            TextInput::make('bank')->label('Bank')->required(),
+                            TextInput::make('nomor')->label('Nomor rekening')->required(),
+                            TextInput::make('atas_nama')->label('Atas nama')->required(),
+                        ])->columns(3)->defaultItems(0)->addActionLabel('Tambah rekening'),
+                    ]),
+                    Section::make('Aturan belanja')->columns(2)->schema([
+                        TextInput::make('min_belanja')->label('Minimal belanja (Rp)')->numeric()->minValue(0)->default(0)->helperText('Isi 0 bila tidak ada minimal.'),
+                        Textarea::make('catatan_pesanan')->label('Catatan di halaman checkout')->rows(2)->helperText('Opsional, mis. jadwal pengiriman.'),
+                    ]),
+                ]),
+                \Filament\Schemas\Components\Tabs\Tab::make('Ongkir')->icon(Heroicon::OutlinedTruck)->schema([
+                    Section::make('Ongkir otomatis (RajaOngkir)')->columns(2)
+                        ->description(fn () => \App\Support\Ongkir::kunci()
+                            ? 'Kunci API RajaOngkir sudah terpasang. Pelanggan memilih kecamatan dan kurir di checkout, ongkir langsung dihitung.'
+                            : 'Kunci API RajaOngkir belum diisi. Superadmin mengisinya di bagian "Kunci API RajaOngkir" di bawah.')
+                        ->headerActions([
+                            Action::make('ujiOngkir')->label('Cek koneksi')->icon(Heroicon::OutlinedSignal)->color('gray')
+                                ->action(function () {
+                                    [$ok, $pesan] = \App\Support\Ongkir::uji();
+                                    Notification::make()->title($ok ? 'RajaOngkir terhubung' : 'RajaOngkir belum terhubung')->body($pesan)->{$ok ? 'success' : 'danger'}()->send();
+                                }),
+                        ])
+                        ->schema([
+                            Section::make('Kunci API RajaOngkir')->columnSpanFull()->compact()->secondary()
+                                ->description('Khusus Superadmin. Ambil di dashboard Komerce Collaborator › Developer › Settings › Api Key, baris "Shipping Cost" › Show Key. Disimpan terenkripsi.')
+                                ->visible(fn () => self::superadmin())
+                                ->schema([
+                                    TextInput::make('rajaongkir_key_baru')->label('Kunci Shipping Cost')->password()->revealable()
+                                        ->autocomplete('new-password')->maxLength(200)
+                                        ->placeholder(fn () => match (\App\Support\Ongkir::sumberKunci()[1]) {
+                                            'pengaturan' => 'Tersimpan '.\App\Support\Ongkir::kunciSamar().' (kosongkan bila tidak diganti)',
+                                            'env' => 'Memakai kunci dari .env '.\App\Support\Ongkir::kunciSamar().' (isi untuk mengganti)',
+                                            default => 'Tempel kunci di sini',
+                                        })
+                                        ->helperText('Setelah menyimpan, klik "Cek koneksi".'),
+                                    \Filament\Forms\Components\Toggle::make('rajaongkir_key_hapus')->label('Hapus kunci yang tersimpan')
+                                        ->visible(fn () => \App\Support\Ongkir::sumberKunci()[1] === 'pengaturan'),
+                                ]),
+                            \Filament\Forms\Components\Toggle::make('ongkir_aktif')->label('Hitung ongkir otomatis di checkout')->columnSpanFull()
+                                ->helperText('Bila mati atau RajaOngkir sedang gangguan, checkout tetap bisa dipakai dan ongkir dikonfirmasi admin lewat WhatsApp seperti sebelumnya.'),
+                            \Filament\Forms\Components\Select::make('ongkir_asal_id')->label('Dikirim dari (kecamatan gudang)')->searchable()->columnSpanFull()
+                                ->getSearchResultsUsing(function (string $search) {
+                                    $hasil = \App\Support\Ongkir::cariTujuan($search) ?? [];
+                                    foreach ($hasil as $h) {
+                                        Cache::put('ongkir:label:'.$h['id'], $h['label'], now()->addHour());
+                                    }
+
+                                    return collect($hasil)->pluck('label', 'id')->all();
+                                })
+                                ->getOptionLabelUsing(fn ($value) => Cache::get('ongkir:label:'.$value) ?? (\App\Support\Situs::cfg('ongkir_asal_label') ?: 'ID '.$value))
+                                ->live()->afterStateUpdated(fn ($state, $set) => $set('ongkir_asal_label', Cache::get('ongkir:label:'.$state)))
+                                ->helperText('Ketik nama kecamatan atau desa gudang, mis. "Cisaga".'),
+                            \Filament\Forms\Components\Hidden::make('ongkir_asal_label'),
+                            \Filament\Forms\Components\CheckboxList::make('ongkir_kurir')->label('Kurir yang ditawarkan')->options(\App\Support\Ongkir::KURIR)
+                                ->columns(3)->columnSpanFull()->default(['jne', 'pos', 'sicepat', 'jnt'])
+                                ->helperText('Semakin banyak kurir, semakin lama hitungan ongkir. Empat sampai enam kurir sudah cukup.'),
+                            TextInput::make('ongkir_berat_bawaan')->label('Berat bawaan per barang (gram)')->numeric()->minValue(1)->default(1000)
+                                ->helperText('Dipakai bila berat varian belum diisi di data produk.'),
+                            \Filament\Forms\Components\Toggle::make('ongkir_langsung_bayar')->label('Pesanan dengan ongkir otomatis langsung "Menunggu bayar"')->default(true)->inline(false)
+                                ->helperText('Pelanggan langsung melihat total dan rekening. Matikan bila admin ingin mengecek setiap pesanan dulu.'),
+                        ]),
+                ]),
+                \Filament\Schemas\Components\Tabs\Tab::make('Stok')->icon(Heroicon::OutlinedArchiveBox)->schema([
+                    Section::make('Persediaan dan penjualan')->description('Nyalakan setelah stok awal diisi lewat Opname. Selama mati, website tidak menampilkan status stok dan pesanan tidak memotong stok.')->schema([
+                        \Filament\Forms\Components\Toggle::make('stok_aktif')->label('Hubungkan stok ke penjualan')
+                            ->helperText('Bila menyala: website menampilkan Tersedia / Sisa sedikit / Habis, pembelian dibatasi sesuai stok (kecuali varian pre-order), stok dicadangkan saat pesanan dikonfirmasi dan keluar saat dikirim.'),
+                    ]),
+                ]),
+                \Filament\Schemas\Components\Tabs\Tab::make('Popup promo')->icon(Heroicon::OutlinedMegaphone)->schema([
+                    Section::make('Popup promo')->columns(2)->description('Kapan popup promo muncul di website. Isi popupnya diatur di Penjualan › Popup promo.')->schema([
+                        \Filament\Forms\Components\Select::make('popup_pemicu')->label('Muncul saat')->options([
+                            'diam' => 'Pengunjung diam (tidak menggulir/menyentuh) selama waktu tunggu',
+                            'waktu' => 'Waktu tunggu sejak halaman dibuka',
+                        ])->default('diam')->selectablePlaceholder(false),
+                        TextInput::make('popup_tunda')->label('Waktu tunggu (detik)')->numeric()->minValue(0)->maxValue(600)->default(15)
+                            ->helperText('Bawaan 15 detik. Popup bisa punya waktu tunggu sendiri.'),
+                    ]),
+                ]),
+                \Filament\Schemas\Components\Tabs\Tab::make('Mesin pencari')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+                    Section::make('Mesin pencari')->description('Selama masa uji coba biarkan mati: Google dan mesin pencari lain diminta tidak membaca dan tidak menampilkan situs ini.')->schema([
+                        \Filament\Forms\Components\Toggle::make('boleh_indeks')->label('Izinkan Google dan mesin pencari membaca situs')
+                            ->helperText('Nyalakan saat situs siap diumumkan. Setelah dinyalakan, kirim sitemap (alamat-situs/sitemap.xml) di Google Search Console.'),
+                    ]),
+                ]),
             ]),
         ])->statePath('data');
     }
