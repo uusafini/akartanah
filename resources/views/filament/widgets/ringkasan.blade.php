@@ -33,7 +33,7 @@
                 <div class="at-angka">{{ $perluProses }}</div>
                 <div class="at-ket">
                     <span @class(['at-pil', 'at-pil-aman' => ! $perluProses])>{{ $perluProses ? 'Kemas' : 'Aman' }}</span>
-                    {{ $menungguBayar }} menunggu bayar
+                    {{ $konfirmasi ? $konfirmasi.' baru · ' : '' }}{{ $menungguBayar }} menunggu bayar
                 </div>
             </div>
         @endif

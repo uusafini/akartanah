@@ -10,3 +10,70 @@
 #atpg.at-statis .pg{position:static;top:auto;bottom:auto;left:auto;margin:0;width:100%;max-width:none;height:auto;overflow:visible;transform:none;border-radius:0;clip-path:none;box-shadow:none;background:#F6F4EE}
 @media (min-width:40rem){#atpg.at-statis .pg{border-radius:34px}#atpg.at-statis .bar{top:1rem;border-radius:34px 34px 0 0}}
 #atpg.at-statis .bar a.bk{color:#242926}
+/* ===== Keranjang & checkout ===== */
+.at-k-list{display:flex;flex-direction:column;gap:10px}
+.at-k-muat{font-size:13px;color:#5C635E;padding:12px 0}
+.at-k-baris{display:flex;gap:12px;padding:12px;border-radius:18px;background:#fff;border:1px solid #E4DDCF}
+.at-k-baris.habis{opacity:.7}
+.at-k-img{width:72px;height:72px;border-radius:14px;overflow:hidden;background:#ECE7DC;flex:none;display:block}
+.at-k-img img{width:100%;height:100%;object-fit:cover}
+.at-k-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.at-k-nm{font-size:14px;font-weight:700;color:#242926;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.at-k-vr{font-size:12px;color:#5C635E}
+.at-k-hg{font-size:14px;font-weight:800;color:#BA532D}
+.at-k-hg s{font-size:11px;font-weight:500;color:#5C635E;margin-left:4px}
+.at-k-hb{font-size:12px;font-weight:700;color:#A4543B}
+.at-k-aksi{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.at-k-qty{display:inline-flex;align-items:center;border:1px solid #E4DDCF;border-radius:12px;background:#fff}
+.at-k-qty button{width:34px;height:32px;font-size:18px;font-weight:700;color:#242926}
+.at-k-qty span{min-width:28px;text-align:center;font-size:14px;font-weight:800}
+.at-k-hapus{font-size:12px;font-weight:600;color:#A4543B;text-decoration:underline;text-underline-offset:2px;padding:6px}
+.at-k-kosong{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 16px;border-radius:20px;background:#fff;border:1px solid #E4DDCF}
+.at-k-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:999px;background:#2D4F3E;color:#FAF8EF;font-size:14px;font-weight:700;text-align:center}
+.at-k-btn:hover{background:#1E3D22}
+.at-k-btn-oranye{background:#BA532D;color:#fff}
+.at-k-btn-oranye:hover{background:#9F4423}
+.at-k-btn.mati,.at-k-btn:disabled{background:#B9B4AA;cursor:not-allowed}
+.at-k-bawah{position:sticky;bottom:0;z-index:20;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E4DDCF;box-shadow:0 -6px 20px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:8px}
+@media (min-width:40rem){.at-k-bawah{bottom:1rem;border-radius:0 0 34px 34px}}
+.at-k-info{font-size:12px;font-weight:600;color:#A4543B;background:#FBEDE6;border:1px solid #F0CDBE;border-radius:12px;padding:8px 10px}
+.at-k-kartu{padding:16px;border-radius:20px;background:#fff;border:1px solid #E4DDCF}
+.at-k-kartu h2{font-size:15px;font-weight:800;color:#242926;margin-bottom:8px}
+.at-k-ringkas{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#242926}
+.at-k-ringkas li{display:flex;justify-content:space-between;gap:12px}
+.at-k-ringkas li span:last-child{white-space:nowrap;font-weight:700}
+.at-k-ringkas b{color:#5C635E;font-weight:600}
+.at-k-total{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding-top:8px;margin-top:8px;border-top:1px dashed #E4DDCF}
+.at-k-total b{color:#242926}
+.at-k-total.besar b{font-size:18px;color:#BA532D}
+.at-k-catatan{font-size:12px;color:#5C635E;line-height:1.5;margin:8px 0}
+.at-k-isian{display:flex;flex-direction:column;gap:4px}
+.at-k-isian>span{font-size:13px;font-weight:700;color:#242926}
+.at-k-isian em{font-style:normal;font-weight:500;color:#5C635E}
+.at-k-isian input,.at-k-isian textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #BDB6A8;background:#FBFAF6;font-size:16px;color:#242926}
+.at-k-isian input:focus,.at-k-isian textarea:focus{outline:2px solid #2D4F3E;outline-offset:0;background:#fff}
+.at-k-isian small{font-size:11.5px;color:#5C635E}
+.at-k-setuju{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#3D4440;line-height:1.5}
+.at-k-setuju input{width:20px;height:20px;margin-top:1px;accent-color:#2D4F3E;flex:none}
+.at-k-setuju a{color:#2D4F3E;font-weight:700;text-decoration:underline}
+.at-k-galat{font-size:13px;color:#8C3918;background:#FBEDE6;border:1px solid #F0CDBE;border-radius:14px;padding:12px}
+.at-k-galat ul{margin-top:4px;padding-left:18px;list-style:disc}
+.at-k-sukses{display:flex;gap:12px;padding:16px;border-radius:20px;background:#1E3D22;color:#FAF8EF}
+.at-k-sukses svg{color:#B5DC7C;flex:none}
+.at-k-sukses b{font-size:16px}
+.at-k-sukses p{font-size:13px;line-height:1.5;color:rgba(250,248,239,.9);margin-top:2px}
+.at-k-langkah{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#5C635E}
+.at-k-langkah li{position:relative;padding-left:24px}
+.at-k-langkah li:before{content:"";position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;border:2px solid #CFC8BA;background:#fff}
+.at-k-langkah li.selesai{color:#2D4F3E}
+.at-k-langkah li.selesai:before{background:#2D4F3E;border-color:#2D4F3E}
+.at-k-langkah li.kini{color:#242926;font-weight:800}
+.at-k-langkah li.kini:before{background:#BA532D;border-color:#BA532D;box-shadow:0 0 0 4px #FBEDE6}
+.at-k-rek{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:10px 12px;border-radius:12px;background:#F6F4EE;border:1px solid #E4DDCF;font-size:14px}
+.at-k-rek span{font-weight:800;letter-spacing:.02em}
+.at-k-rek small{width:100%;font-size:12px;color:#5C635E}
+#at-kabar{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:90;max-width:min(440px,calc(100% - 32px));padding:12px 16px;border-radius:14px;background:#1E3D22;color:#FAF8EF;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#at-kabar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#at-kabar a{color:#B5DC7C;text-decoration:underline;margin-left:6px}
+@media (prefers-reduced-motion:reduce){#at-kabar{transition:none}}
+[hidden]{display:none!important}

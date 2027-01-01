@@ -19,11 +19,20 @@ class Order extends Model
     {
         return [
             'paid_at' => 'datetime',
+            'consent_at' => 'datetime',
         ];
     }
 
-    public const STATUS = ['Menunggu bayar' => 'Menunggu bayar', 'Dibayar' => 'Dibayar', 'Dikemas' => 'Dikemas', 'Dikirim' => 'Dikirim', 'Selesai' => 'Selesai', 'Dibatalkan' => 'Dibatalkan'];
+    public const STATUS = ['Menunggu konfirmasi' => 'Menunggu konfirmasi', 'Menunggu bayar' => 'Menunggu bayar', 'Dibayar' => 'Dibayar', 'Dikemas' => 'Dikemas', 'Dikirim' => 'Dikirim', 'Selesai' => 'Selesai', 'Dibatalkan' => 'Dibatalkan'];
     public const KANAL = ['web' => 'Website', 'chat' => 'Chat', 'marketplace' => 'Marketplace', 'live' => 'Live', 'toko' => 'Toko offline'];
+
+    /** Status yang masih perlu ditindaklanjuti tim. */
+    public const PERLU_TINDAK = ['Menunggu konfirmasi', 'Dibayar', 'Dikemas'];
+
+    public function urlStatus(): ?string
+    {
+        return $this->access_token ? route('pesanan.lihat', ['nomor' => $this->number, 't' => $this->access_token]) : null;
+    }
 
     public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
     public function items(): HasMany { return $this->hasMany(OrderItem::class); }

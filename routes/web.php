@@ -20,3 +20,14 @@ Route::controller(SitusController::class)->group(function () {
     Route::get('/sitemap.xml', 'sitemap')->name('sitemap');
     Route::get('/robots.txt', 'robots');
 });
+
+// Keranjang dan pesanan (Tahap 1: ongkir dan pembayaran dikonfirmasi admin)
+Route::controller(\App\Http\Controllers\KeranjangController::class)->group(function () {
+    Route::get('/keranjang', 'keranjang')->name('keranjang');
+    Route::get('/keranjang/data', 'data')->middleware('throttle:60,1')->name('keranjang.data');
+    Route::get('/checkout', 'checkout')->name('checkout');
+    Route::post('/checkout', 'simpan')->middleware('throttle:10,1')->name('checkout.simpan');
+    Route::get('/pesanan', 'cek')->name('pesanan.cek');
+    Route::post('/pesanan', 'cari')->middleware('throttle:10,1')->name('pesanan.cari');
+    Route::get('/pesanan/{nomor}', 'lihat')->name('pesanan.lihat');
+});

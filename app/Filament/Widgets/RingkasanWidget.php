@@ -53,6 +53,7 @@ class RingkasanWidget extends Widget
         $puncak = max(1, $grafik->max('nilai'));
         $terbaik = $grafik->sortByDesc('nilai')->first();
 
+        $konfirmasi = Order::query()->where('status', 'Menunggu konfirmasi')->count();
         $perluProses = Order::query()->whereIn('status', ['Dibayar', 'Dikemas'])->count();
         $menungguBayar = Order::query()->where('status', 'Menunggu bayar')->count();
         $tinjauArtikel = Article::query()->where('status', 'Perlu ditinjau')->count() + News::query()->where('status', 'Perlu ditinjau')->count();
@@ -61,6 +62,7 @@ class RingkasanWidget extends Widget
         $stokMenipis = StockLevel::query()->whereColumn('qty', '<=', 'min_qty')->where('min_qty', '>', 0)->count();
 
         $perhatian = array_values(array_filter([
+            $konfirmasi ? ['teks' => "$konfirmasi pesanan baru dari situs menunggu konfirmasi ongkir", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl('index', ['tableFilters' => ['status' => ['value' => 'Menunggu konfirmasi']]]) : null] : null,
             $perluProses ? ['teks' => "$perluProses pesanan sudah dibayar dan perlu dikemas atau dikirim", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,
             $menungguBayar ? ['teks' => "$menungguBayar pesanan menunggu pembayaran", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl() : null] : null,
             $tinjauArtikel ? ['teks' => "$tinjauArtikel tulisan menunggu ditinjau sebelum terbit", 'url' => $user->can('artikel.lihat') ? ArticleResource::getUrl() : null] : null,
@@ -75,7 +77,8 @@ class RingkasanWidget extends Widget
             'ini' => $ini,
             'jumlahIni' => $bulan(now())->count(),
             'perubahan' => $perubahan,
-            'perluProses' => $perluProses,
+            'perluProses' => $perluProses + $konfirmasi,
+            'konfirmasi' => $konfirmasi,
             'menungguBayar' => $menungguBayar,
             'produkAktif' => Product::query()->where('status', 'Aktif')->count(),
             'produkUji' => Product::query()->where('status', 'Uji pasar')->count(),

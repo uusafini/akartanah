@@ -4,6 +4,7 @@
 @endphp
 <footer class="pt-6 pb-2 text-center space-y-0.5 px-4">
     <a href="{{ route('beranda') }}" class="text-[12px] font-semibold text-[#2D4F3E] hover:underline at-hitb">{{ Situs::cfg('domain', 'www.akartanah.com') }}</a>
+    <a href="{{ route('pesanan.cek') }}" class="text-[12px] font-medium text-[#5C635E] hover:text-[#2D4F3E] underline underline-offset-2 block">Cek status pesanan</a>
     <span class="text-[12px] text-[#5C635E] block">{{ str_replace('{tahun}', now()->year, Situs::cfg('footer', '© {tahun} AkarTanah')) }}</span>
     @if (! empty($halamanKaki))
         <nav aria-label="Informasi legal" class="pt-1.5 flex items-center justify-center gap-2 text-[12px]">

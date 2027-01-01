@@ -54,7 +54,7 @@
         <a href="{{ url()->previous() !== url()->current() && str_starts_with(url()->previous(), url('/')) ? url()->previous() : route('katalog') }}" aria-label="Kembali" class="tap-target relative pointer-events-auto w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition bg-black/50 hover:bg-black/70 text-white shadow-sm at-hitb"><x-ikon nama="arrow-left" class="w-[18px] h-[18px]" /></a>
         <span class="flex-1"></span>
         <button type="button" data-bagikan="{{ route('produk', $p->slug) }}" data-judul="{{ $p->name }}" aria-label="Bagikan produk" class="tap-target pointer-events-auto relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition bg-black/50 hover:bg-black/70 text-white shadow-sm at-hitb"><x-ikon nama="share2" class="w-[18px] h-[18px]" /></button>
-        <a href="{{ route('beranda') }}" aria-label="Ke beranda" class="tap-target pointer-events-auto relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition bg-black/50 hover:bg-black/70 text-white shadow-sm at-hitb"><x-ikon nama="home" class="w-[18px] h-[18px]" /></a>
+        <a href="{{ route('keranjang') }}" aria-label="Buka keranjang belanja" class="tap-target pointer-events-auto relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition bg-black/50 hover:bg-black/70 text-white shadow-sm at-hitb"><x-ikon nama="shopping-cart" class="w-[18px] h-[18px]" /><span data-keranjang-n hidden class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#BA532D] text-white text-[11px] font-bold flex items-center justify-center border border-white">0</span></a>
     </div>
 
     <div class="flex-1 -mt-[64px] pb-6">
@@ -267,11 +267,11 @@
             <a href="{{ Situs::wa('Halo AkarTanah, saya mau tanya tentang '.$p->name.': '.route('produk', $p->slug)) }}" target="_blank" rel="noopener" aria-label="Tanya lewat WhatsApp" title="Tanya lewat WhatsApp" class="w-[62px] bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center border-r border-[#FAF8EF]/20 active:scale-95 transition shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h7a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H8.4L5 16.2V13a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"></path><path d="M15 8h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3v3.2L15.6 18H13a3 3 0 0 1-3-3v-2" style="stroke:#B5532E"></path><circle cx="6.2" cy="8.5" r="1" style="fill:#B5532E;stroke:none"></circle><circle cx="8.5" cy="8.5" r="1" style="fill:#B5532E;stroke:none"></circle><circle cx="10.8" cy="8.5" r="1" style="fill:#B5532E;stroke:none"></circle></svg>
             </a>
-            <button type="button" data-bagikan="{{ route('produk', $p->slug) }}" data-judul="{{ $p->name }}" class="flex-1 bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center gap-2 px-2 active:scale-[0.99] transition border-r border-[#FAF8EF]/15">
-                <x-ikon nama="share2" class="w-[20px] h-[20px] shrink-0" /><span class="text-[14px] font-bold leading-tight">Bagikan</span>
+            <button type="button" data-ke-keranjang class="flex-1 bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center gap-2 px-2 active:scale-[0.99] transition border-r border-[#FAF8EF]/15" title="Tambah ke keranjang">
+                <x-ikon nama="shopping-bag" class="w-[20px] h-[20px] shrink-0" /><span class="text-[14px] font-bold leading-tight">Keranjang</span>
             </button>
-            <a href="{{ $pesanWa($v1) }}" target="_blank" rel="noopener" data-pesan class="flex-1 bg-[#BA532D] hover:bg-[#9F4423] text-white flex flex-col items-center justify-center px-3 active:scale-[0.99] transition">
-                <span class="text-[14px] font-bold leading-tight">Pesan sekarang</span>
+            <a href="{{ route('checkout') }}" data-beli class="flex-1 bg-[#BA532D] hover:bg-[#9F4423] text-white flex flex-col items-center justify-center px-3 active:scale-[0.99] transition">
+                <span class="text-[14px] font-bold leading-tight">Beli sekarang</span>
                 <span class="text-[12px] font-semibold text-white/90 leading-tight mt-0.5" data-total>{{ Situs::rupiah($v1->price) }}</span>
             </a>
         </div>

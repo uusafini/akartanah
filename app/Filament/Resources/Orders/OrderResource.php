@@ -62,6 +62,23 @@ class OrderResource extends Resource
 
     protected static int $kolomForm = 1;
 
+    public static function getNavigationBadge(): ?string
+    {
+        $n = Order::query()->where('status', 'Menunggu konfirmasi')->count();
+
+        return $n ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pesanan baru dari situs menunggu konfirmasi';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(static::$kolomForm)->components([
@@ -71,7 +88,8 @@ class OrderResource extends Resource
                 Select::make('customer_id')->label('Pelanggan')->relationship('customer', 'name')->searchable()->preload()
                     ->createOptionForm([TextInput::make('name')->label('Nama')->required(), TextInput::make('phone')->label('No. WA')->required()]),
                 Select::make('channel')->label('Kanal')->options(Order::KANAL)->default('web')->required(),
-                Select::make('status')->options(Order::STATUS)->default('Menunggu bayar')->required(),
+                Select::make('status')->options(Order::STATUS)->default('Menunggu bayar')->required()
+                    ->helperText('Pesanan dari situs masuk sebagai "Menunggu konfirmasi". Isi ongkir, kirim rincian ke WhatsApp, lalu ubah ke "Menunggu bayar".'),
                 Select::make('payment_method')->label('Pembayaran')->options(['transfer' => 'Transfer bank', 'qris' => 'QRIS', 'cash' => 'Tunai', 'gateway' => 'Payment gateway']),
                 DatePicker::make('paid_at')->label('Tanggal bayar'),
             ]),
@@ -90,10 +108,14 @@ class OrderResource extends Resource
                 TextInput::make('subtotal')->label('Subtotal (Rp)')->numeric()->default(0),
                 TextInput::make('shipping')->label('Ongkir (Rp)')->numeric()->default(0),
                 TextInput::make('discount')->label('Diskon (Rp)')->numeric()->default(0),
-                TextInput::make('total')->label('Total (Rp)')->numeric()->default(0),
+                TextInput::make('total')->label('Total (Rp)')->numeric()->default(0)->helperText('Dihitung otomatis saat disimpan: subtotal + ongkir − diskon.'),
                 TextInput::make('courier')->label('Kurir'),
                 TextInput::make('tracking_number')->label('No. resi'),
+                TextInput::make('recipient_name')->label('Nama penerima'),
+                TextInput::make('recipient_phone')->label('WhatsApp penerima')->helperText('Format 62…'),
+                TextInput::make('city')->label('Kota/kabupaten'),
                 Textarea::make('shipping_address')->label('Alamat kirim')->rows(2)->columnSpanFull(),
+                TextInput::make('postal_code')->label('Kode pos'),
                 Textarea::make('notes')->label('Catatan')->rows(2)->columnSpanFull(),
             ]),
         ]);
@@ -104,18 +126,20 @@ class OrderResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('number')->label('Nomor')->searchable()->sortable(),
-                TextColumn::make('customer.name')->label('Pelanggan')->searchable(),
+                TextColumn::make('customer.name')->label('Pelanggan')->searchable()->description(fn (Order $r) => $r->city),
                 TextColumn::make('channel')->label('Kanal')->formatStateUsing(fn ($state) => Order::KANAL[$state] ?? $state),
                 TextColumn::make('total')->label('Total')->formatStateUsing(fn ($state) => $state === null ? '-' : 'Rp '.number_format((int) $state, 0, ',', '.'))->sortable(),
                 TextColumn::make('created_at')->label('Tanggal')->dateTime('j M Y H:i')->sortable(),
                 TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
                     'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
+                    'Menunggu konfirmasi' => 'danger',
                     'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
                     'Dikirim' => 'info',
                     'Dibatalkan', 'Ditahan' => 'danger',
                     default => 'gray',
                 }),
             ])
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 TrashedFilter::make(),
                 SelectFilter::make('status')->options(Order::STATUS),

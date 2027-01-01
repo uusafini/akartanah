@@ -230,7 +230,7 @@ class SitusController extends Controller
     public function robots()
     {
         $isi = app()->environment('production')
-            ? "User-agent: *\nDisallow: /admin\nDisallow: /cari\n\nSitemap: ".route('sitemap')."\n"
+            ? "User-agent: *\nDisallow: /admin\nDisallow: /cari\nDisallow: /keranjang\nDisallow: /checkout\nDisallow: /pesanan\n\nSitemap: ".route('sitemap')."\n"
             : "User-agent: *\nDisallow: /\n";
 
         return response($isi, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

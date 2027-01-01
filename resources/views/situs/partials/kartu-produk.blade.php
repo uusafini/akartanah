@@ -35,6 +35,7 @@
             <p class="text-[16px] font-bold text-[#BA532D] at-pricetag">@if (($p->variants_count ?? 1) > 1)<span class="sr-only">Mulai </span>@endif @include('situs.partials.harga', ['n' => $harga])</p>
         @endif
         @if ($coret)<s class="at-old">{{ Situs::rupiah($coret) }}</s>@endif
-        <a href="{{ route('produk', $p->slug) }}" aria-label="Pilih varian {{ $p->name }}" class="tap-target relative w-9 h-9 rounded-full bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center shrink-0 transition at-hitb"><x-ikon nama="plus" class="w-4 h-4" /></a>
+        @php $satu = ($p->variants_count ?? 0) === 1 && $p->relationLoaded('variants') ? $p->variants->first() : null; @endphp
+        <a href="{{ route('produk', $p->slug) }}" @if ($satu) data-tambah="{{ $satu->id }}" aria-label="Tambah {{ $p->name }} ke keranjang" @else aria-label="Pilih varian {{ $p->name }}" @endif class="tap-target relative w-9 h-9 rounded-full bg-[#2D4F3E] hover:bg-[#1E3D22] text-[#FAF8EF] flex items-center justify-center shrink-0 transition at-hitb"><x-ikon nama="plus" class="w-4 h-4" /></a>
     </div>
 </article>

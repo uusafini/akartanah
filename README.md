@@ -47,7 +47,19 @@ Mengubah tampilan: template ada di `resources/views/situs`. Setelah menambah kel
 jalankan sekali `npm install` lalu `npm run css` untuk membuat ulang `public/css/situs.css`. Gaya tambahan sendiri
 ditulis di `resources/css/situs-tambahan.css`.
 
-Belum ada di tahap ini: keranjang dan checkout (sementara pesan lewat WhatsApp), ongkir, pembayaran, dan chat AI.
+## Keranjang dan pesanan (Tahap 1)
+
+- Keranjang disimpan di browser pengunjung (`localStorage`), jadi halaman tetap ringan. Harga selalu diambil ulang
+  dari database; harga dari browser tidak pernah dipakai.
+- Checkout tanpa akun: nama, nomor WhatsApp (kunci pelanggan), alamat, kota, kode pos opsional, catatan, dan
+  persetujuan Kebijakan Privasi. Dibatasi 10 kiriman per menit per perangkat, ada jebakan anti-bot.
+- Pesanan masuk dengan nomor `AT-YYMM-0001` dan status **Menunggu konfirmasi**. Pelanggan mendapat halaman status
+  (tautan rahasia) dan tombol kirim rincian ke WhatsApp. Cek ulang lewat `/pesanan` (nomor pesanan + WhatsApp).
+- Di dashboard: menu Pesanan memberi tanda jumlah pesanan baru. Buka pesanan, isi ongkir, **Simpan**, lalu
+  **Kirim rincian ke WhatsApp** (berisi total, rekening, dan tautan status), lalu **Tandai menunggu bayar**.
+- Rekening pembayaran, minimal belanja, dan kontak diatur di **Pengaturan › Pengaturan situs**.
+
+Belum ada: ongkir otomatis (Tahap 2), pembayaran online Midtrans (Tahap 3), dan chat AI.
 
 Artikel bertata letak khusus (13 artikel dari prototipe, mis. *Cocopeat Adalah*, *Daun Menguning*, *Kutu Putih*)
 disimpan sebagai HTML di kolom `body`; sumbernya di `database/seeders/data/artikel`. Database yang sudah berjalan
