@@ -49,7 +49,8 @@ class Situs
             return $path;
         }
 
-        return Storage::disk('public')->url($path);
+        // Ikuti alamat yang sedang dibuka (dengan atau tanpa www), bukan APP_URL.
+        return asset('storage/'.ltrim($path, '/'));
     }
 
     public static function aset(string $file): string
