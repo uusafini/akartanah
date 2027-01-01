@@ -26,7 +26,7 @@ class PeranSeeder extends Seeder
 
         // Akun Superadmin pertama. Ganti email dan kata sandi di .env sebelum menjalankan seeder.
         $user = User::query()->firstOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'uus@bromindo.com')],
+            ['email' => env('ADMIN_EMAIL', 'mr.uusafini@gmail.com')],
             [
                 'name' => env('ADMIN_NAME', 'Uus Afini'),
                 'password' => env('ADMIN_PASSWORD', 'ganti-kata-sandi-ini'),
