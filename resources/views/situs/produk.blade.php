@@ -58,7 +58,7 @@
     </div>
 
     <div class="flex-1 -mt-[64px] pb-6">
-        {{-- Galeri: menempel di atas saat digulir, isi halaman bergeser menutupinya --}}
+        {{-- Galeri: tetap terlihat di atas saat digulir, isi halaman bergerak di bawahnya --}}
         <div class="at-galeri-lekat relative w-full aspect-square bg-[#ECE7DC]">
             <div class="w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar [scrollbar-width:none]" aria-label="Galeri foto produk" data-galeri>
                 @foreach ($gambar as $g)

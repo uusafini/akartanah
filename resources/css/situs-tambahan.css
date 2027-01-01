@@ -167,5 +167,7 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 .at-ms-baris { display: flex; align-items: center; gap: 12px; padding: 12px 0; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .at-ms-ikon { transition: none; } }
 
-/* Halaman produk: foto menempel di atas saat digulir; panel isi (z-10, berlatar) bergeser menutupinya */
-.at-galeri-lekat{position:sticky!important;top:0;z-index:0}
+/* Halaman produk: foto tetap terlihat di atas saat digulir, isi halaman bergerak di bawahnya.
+   Tinggi foto dibatasi agar di layar pendek isi halaman masih punya ruang. */
+.at-galeri-lekat{position:sticky!important;top:0;z-index:20;max-height:52svh;box-shadow:0 6px 14px -10px rgba(30,61,34,.45)}
+@media (min-width:640px){.at-galeri-lekat{top:1rem}}
