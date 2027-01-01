@@ -11,7 +11,7 @@ class RecipeItem extends Model
 
     protected function casts(): array
     {
-        return ['qty' => 'decimal:3', 'percent' => 'decimal:2', 'per_unit' => 'decimal:3'];
+        return ['qty' => 'decimal:3', 'percent' => 'decimal:2', 'per_unit' => 'decimal:3', 'loss_pct' => 'decimal:2'];
     }
 
     protected static function booted(): void
@@ -21,7 +21,7 @@ class RecipeItem extends Model
 
     /**
      * Jumlah untuk satu resep (dipakai produksi dan HPP):
-     * bahan = hasil per resep × bahan per unit × persen; komponen = hasil per resep × jumlah per unit.
+     * bahan = hasil per resep × bahan per unit × persen; komponen = hasil per resep × jumlah per unit; keduanya ÷ (1 − susut).
      */
     public function hitungQty(): static
     {
@@ -30,10 +30,12 @@ class RecipeItem extends Model
             return $this;
         }
         $hasil = (float) $r->output_qty;
+        // Susut menaikkan kebutuhan: butuh bersih ÷ (1 − susut)
+        $faktor = 1 / max(0.01, 1 - min(95, max(0, (float) $this->loss_pct)) / 100);
         if ($this->role === 'bahan' && $this->percent !== null) {
-            $this->qty = round($hasil * (float) $r->material_per_unit * (float) $this->percent / 100, 3);
+            $this->qty = round($hasil * (float) $r->material_per_unit * (float) $this->percent / 100 * $faktor, 3);
         } elseif ($this->role === 'komponen' && $this->per_unit !== null) {
-            $this->qty = round($hasil * (float) $this->per_unit, 3);
+            $this->qty = round($hasil * (float) $this->per_unit * $faktor, 3);
         }
 
         return $this;

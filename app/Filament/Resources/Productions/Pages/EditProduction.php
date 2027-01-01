@@ -29,6 +29,8 @@ class EditProduction extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('lembarKerja')->label('Cetak lembar kerja')->icon(\Filament\Support\Icons\Heroicon::OutlinedPrinter)->color('gray')
+                ->url(fn () => route('admin.produksi.lembar-kerja', $this->record), shouldOpenInNewTab: true),
             ProductionResource::aksiMulai()->after(fn () => $this->segarkan()),
             ProductionResource::aksiSelesai()->after(fn () => $this->segarkan()),
             Action::make('batal')->label('Batalkan')->color('gray')->requiresConfirmation()

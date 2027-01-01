@@ -110,6 +110,11 @@ class ProductionResource extends Resource
                         ->helperText('Dari tarif resep, disesuaikan dengan target. Bisa diubah.'),
                     Textarea::make('notes')->label('Catatan')->rows(2)->columnSpanFull(),
                 ]),
+            Section::make('Cara produksi')->visibleOn('edit')->collapsible()
+                ->description('Patokan tim dari resep. Cetak lembar kerja untuk dibawa ke area produksi.')
+                ->schema([
+                    Placeholder::make('cara_produksi')->hiddenLabel()->content(fn (?Production $record) => $record ? static::caraProduksi($record) : null),
+                ]),
             Section::make('Kebutuhan bahan')->visibleOn('edit')->schema([
                 Placeholder::make('tabel_bahan')->hiddenLabel()->content(fn (?Production $record) => $record ? static::tabelBahan($record) : null),
             ]),
@@ -127,6 +132,32 @@ class ProductionResource extends Resource
                         ->content(fn (?Production $record) => $record?->unit_cost !== null ? 'Rp '.Item::angka($record->unit_cost, 2) : '-'),
                 ]),
         ]);
+    }
+
+    /** Langkah kerja dari resep, tampil di halaman produksi. */
+    public static function caraProduksi(Production $p): HtmlString
+    {
+        $r = $p->recipe;
+        $langkah = array_values(array_filter((array) $r?->steps, fn ($l) => filled($l['judul'] ?? null)));
+        if (! $langkah) {
+            return new HtmlString('<p style="font-size:14px;opacity:.75">Resep ini belum punya langkah kerja. Isi di Produksi › Resep › tab Cara produksi.</p>');
+        }
+        $html = '<ol class="at-langkah">';
+        foreach ($langkah as $i => $l) {
+            $html .= '<li><div class="at-langkah-kepala"><b>'.e($l['judul']).'</b>'
+                .(filled($l['menit'] ?? null) ? '<span>'.e($l['menit']).' menit</span>' : '')
+                .(! empty($l['cek']) ? '<span class="cek">Titik cek mutu</span>' : '').'</div>'
+                .(filled($l['instruksi'] ?? null) ? '<p>'.nl2br(e($l['instruksi'])).'</p>' : '').'</li>';
+        }
+        $html .= '</ol>';
+        if (filled($r->quality_check)) {
+            $html .= '<div class="at-langkah-mutu"><b>Standar hasil:</b> '.nl2br(e($r->quality_check)).'</div>';
+        }
+        if (filled($r->notes)) {
+            $html .= '<div class="at-langkah-catatan"><b>Catatan:</b> '.nl2br(e($r->notes)).'</div>';
+        }
+
+        return new HtmlString($html);
     }
 
     public static function tabelBahan(Production $p): HtmlString

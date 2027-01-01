@@ -61,50 +61,93 @@ class RecipeResource extends Resource
         return $itemId ? Item::query()->whereKey($itemId)->value('unit') : null;
     }
 
+    /** Faktor susut: kebutuhan = bersih ÷ (1 − susut). */
+    private static function faktor($susut): float
+    {
+        return 1 / max(0.01, 1 - min(95, max(0, (float) $susut)) / 100);
+    }
+
+    private static function rp(float $n): string
+    {
+        return 'Rp '.number_format(round($n), 0, ',', '.');
+    }
+
+    /** Hitung biaya dari isian formulir (belum disimpan). */
+    public static function hitungForm(Get $get): array
+    {
+        $hasil = (float) $get('output_qty');
+        $bahanPerUnit = (float) $get('material_per_unit');
+        $hpp = fn ($id) => (float) Item::query()->whereKey($id ?: 0)->value('avg_cost');
+        $bahan = 0.0;
+        foreach ($get('bahan') ?? [] as $k) {
+            $bahan += $hasil * $bahanPerUnit * (float) ($k['percent'] ?? 0) / 100 * static::faktor($k['loss_pct'] ?? 0) * $hpp($k['item_id'] ?? null);
+        }
+        $komponen = 0.0;
+        foreach ($get('komponen') ?? [] as $k) {
+            $komponen += $hasil * (float) ($k['per_unit'] ?? 0) * static::faktor($k['loss_pct'] ?? 0) * $hpp($k['item_id'] ?? null);
+        }
+        $tenaga = (int) $get('labor_people') * (int) $get('labor_rate');
+        $overhead = (int) $get('overhead_cost');
+        $total = $bahan + $komponen + $tenaga + $overhead;
+
+        return compact('bahan', 'komponen', 'tenaga', 'overhead', 'total') + ['per_unit' => $hasil > 0 ? $total / $hasil : 0, 'hasil' => $hasil];
+    }
+
     public static function form(Schema $schema): Schema
     {
         $harga = Stok::bolehLihatHarga();
+        $Tabs = \Filament\Schemas\Components\Tabs::class;
+        $Tab = \Filament\Schemas\Components\Tabs\Tab::class;
+        $Kolom = \Filament\Forms\Components\Repeater\TableColumn::class;
 
         return $schema->columns(1)->components([
-            Section::make('Resep')->columns(3)->schema([
-                Select::make('item_id')->label('Barang hasil')->required()->searchable()->live()->columnSpan(2)
-                    ->options(fn () => Item::query()->aktif()->whereIn('procurement', ['Produksi', 'Beli & produksi'])->orderBy('code')->get()
-                        ->mapWithKeys(fn (Item $i) => [$i->id => $i->code.' · '.$i->name]))
-                    ->helperText('Hanya barang dengan cara pengadaan Produksi atau Beli & produksi.'),
-                TextInput::make('name')->label('Nama resep')->required()->maxLength(255)->placeholder('Blok 1 kg, mesin baru'),
-                TextInput::make('output_qty')->label('Hasil per resep')->numeric()->required()->gt(0)->default(100)->live(onBlur: true)
-                    ->suffix(fn (Get $get) => static::satuan($get('item_id'))),
-                TextInput::make('loss_pct')->label('Perkiraan susut')->numeric()->minValue(0)->maxValue(100)->default(0)->suffix('%')
-                    ->helperText('Catatan saja; HPP selalu dihitung dari pemakaian nyata.'),
-                TextInput::make('extra_cost')->label('Biaya tambahan per resep (Rp)')->numeric()->minValue(0)->default(0)->visible($harga)
-                    ->helperText('Upah, listrik mesin, dll. untuk sekali resep.'),
-                Toggle::make('is_default')->label('Resep utama')->inline(false)->default(true),
-                Toggle::make('is_active')->label('Aktif')->inline(false)->default(true),
-                Textarea::make('notes')->label('Catatan / cara kerja')->rows(3)->columnSpanFull(),
-            ]),
-            Section::make('Bahan baku')
-                ->description('Komposisi bahan yang dicampur, dalam persen dari berat bahan per unit hasil. Contoh media tanam: sekam bakar 25%, cocopeat 25%, tanah 50%.')
-                ->columns(12)->schema([
-                    TextInput::make('material_per_unit')->label('Bahan per 1 unit hasil')->numeric()->minValue(0)->columnSpan(5)->live(onBlur: true)
+            $Tabs::make('resep')->persistTabInQueryString()->tabs([
+
+                // 1. Apa yang dibuat
+                $Tab::make('Resep')->icon(Heroicon::OutlinedBookOpen)->columns(3)->schema([
+                    Select::make('item_id')->label('Barang hasil')->required()->searchable()->live()->columnSpan(2)
+                        ->options(fn () => Item::query()->aktif()->whereIn('procurement', ['Produksi', 'Beli & produksi'])->orderBy('name')->get()
+                            ->mapWithKeys(fn (Item $i) => [$i->id => $i->name.' · '.$i->code]))
+                        ->helperText('Barang dengan cara pengadaan Produksi.'),
+                    TextInput::make('name')->label('Nama resep')->required()->maxLength(255)->placeholder('Mis. Campuran standar'),
+                    TextInput::make('output_qty')->label('Hasil sekali produksi')->numeric()->required()->gt(0)->default(100)->live(onBlur: true)
+                        ->suffix(fn (Get $get) => static::satuan($get('item_id'))),
+                    TextInput::make('material_per_unit')->label('Isi bahan per unit')->numeric()->minValue(0)->live(onBlur: true)
                         ->suffix(fn (Get $get) => $get('material_unit') ?: 'kg')
-                        ->helperText(fn (Get $get) => 'Mis. kemasan 5 kg → isi 5. Satu resep memakai '.Item::angka((float) $get('output_qty') * (float) $get('material_per_unit')).' '.($get('material_unit') ?: 'kg').' bahan.')
-                        ->required(fn (Get $get) => count($get('bahan') ?? []) > 0),
-                    Select::make('material_unit')->label('Satuan bahan')->options(array_combine(Item::SATUAN, Item::SATUAN))->default('kg')->native(false)->columnSpan(3)->live(),
-                    Placeholder::make('total_persen')->label('Total komposisi')->columnSpan(4)
+                        ->helperText('Mis. kemasan 5 kg → 5. Kosongkan bila tidak ada bahan baku.'),
+                    Select::make('material_unit')->label('Satuan bahan')->options(array_combine(Item::SATUAN, Item::SATUAN))->default('kg')->native(false)->live(),
+                    Toggle::make('is_default')->label('Resep utama')->inline(false)->default(true),
+                    Toggle::make('is_active')->label('Aktif')->inline(false)->default(true),
+                ]),
+
+                // 2. Bahan baku dan komponen
+                $Tab::make('Bahan & komponen')->icon(Heroicon::OutlinedBeaker)->schema([
+                    Placeholder::make('ringkas_bahan')->hiddenLabel()
                         ->content(function (Get $get) {
                             $t = collect($get('bahan') ?? [])->sum(fn ($k) => (float) ($k['percent'] ?? 0));
-                            $warna = abs($t - 100) < 0.01 ? '#376B28' : '#A9461F';
+                            $ok = abs($t - 100) < 0.01;
+                            $bahan = (float) $get('output_qty') * (float) $get('material_per_unit');
 
-                            return new \Illuminate\Support\HtmlString('<b style="color:'.$warna.'">'.e(Item::angka($t, 2)).'%</b>'.(abs($t - 100) < 0.01 || $t == 0 ? '' : ' · harus 100%'));
+                            return new \Illuminate\Support\HtmlString('<div class="at-resep-ringkas"><span>Sekali produksi memakai <b>'.e(Item::angka($bahan)).' '.e($get('material_unit') ?: 'kg').'</b> bahan baku (belum termasuk susut).</span>'
+                                .($t > 0 ? '<span class="'.($ok ? 'ok' : 'kurang').'">Total komposisi <b>'.e(Item::angka($t, 2)).'%</b>'.($ok ? '' : ' · harus 100%').'</span>' : '').'</div>');
                         }),
-                    Repeater::make('bahan')->relationship('bahan')->hiddenLabel()->orderColumn('sort')->columns(12)->defaultItems(0)->columnSpanFull()
+                    Repeater::make('bahan')->label('Bahan baku (komposisi %)')->relationship('bahan')->orderColumn('sort')->defaultItems(0)
                         ->addActionLabel('Tambah bahan baku')->live()
+                        ->table([
+                            $Kolom::make('Bahan baku')->markAsRequired(),
+                            $Kolom::make('Komposisi')->markAsRequired(),
+                            $Kolom::make('Susut'),
+                            $Kolom::make('Kebutuhan sekali produksi'),
+                        ])
                         ->mutateRelationshipDataBeforeCreateUsing(fn (array $data) => $data + ['role' => 'bahan'])
                         ->mutateRelationshipDataBeforeSaveUsing(fn (array $data) => $data + ['role' => 'bahan'])
                         ->rules([fn (Get $get) => function (string $attribute, $value, \Closure $fail) use ($get) {
                             $baris = collect((array) $value);
                             if ($baris->isEmpty()) {
                                 return;
+                            }
+                            if ((float) $get('material_per_unit') <= 0) {
+                                $fail('Isi "Isi bahan per unit" di tab Resep.');
                             }
                             $t = $baris->sum(fn ($k) => (float) ($k['percent'] ?? 0));
                             if (abs($t - 100) >= 0.01) {
@@ -113,23 +156,26 @@ class RecipeResource extends Resource
                             $satuan = $get('material_unit') ?: 'kg';
                             $beda = Item::query()->whereIn('id', $baris->pluck('item_id')->filter())->where('unit', '!=', $satuan)->pluck('name');
                             if ($beda->isNotEmpty()) {
-                                $fail('Satuan bahan harus sama ('.$satuan.'). Beda satuan: '.$beda->implode(', ').'.');
+                                $fail('Satuan bahan baku harus sama ('.$satuan.'). Beda satuan: '.$beda->implode(', ').'.');
                             }
                         }])
                         ->schema([
-                            Select::make('item_id')->label('Bahan baku')->required()->searchable()->distinct()->columnSpan(7)->live()
+                            Select::make('item_id')->hiddenLabel()->required()->searchable()->distinct()->live()
                                 ->options(fn () => Item::query()->aktif()->where('type', 'Bahan baku')->orderBy('name')->get()
                                     ->mapWithKeys(fn (Item $i) => [$i->id => $i->name.' ('.$i->unit.')'])),
-                            TextInput::make('percent')->label('Komposisi')->numeric()->required()->gt(0)->maxValue(100)->suffix('%')->columnSpan(2)->live(onBlur: true),
-                            Placeholder::make('per_resep')->label('Per resep')->columnSpan(3)
-                                ->content(fn (Get $get) => Item::angka((float) $get('../../output_qty') * (float) $get('../../material_per_unit') * (float) $get('percent') / 100).' '.($get('../../material_unit') ?: 'kg')),
+                            TextInput::make('percent')->hiddenLabel()->numeric()->required()->gt(0)->maxValue(100)->suffix('%')->live(onBlur: true),
+                            TextInput::make('loss_pct')->hiddenLabel()->numeric()->minValue(0)->maxValue(95)->default(0)->suffix('%')->live(onBlur: true),
+                            Placeholder::make('butuh')->hiddenLabel()
+                                ->content(fn (Get $get) => Item::angka((float) $get('../../output_qty') * (float) $get('../../material_per_unit') * (float) $get('percent') / 100 * static::faktor($get('loss_pct')), 2).' '.($get('../../material_unit') ?: 'kg')),
                         ]),
-                ]),
-            Section::make('Komponen')
-                ->description('Pelengkap per 1 unit hasil, mis. kemasan 1 pcs, label 1 lembar.')
-                ->schema([
-                    Repeater::make('komponen')->relationship('komponen')->hiddenLabel()->orderColumn('sort')->columns(12)->defaultItems(0)
+                    Repeater::make('komponen')->label('Komponen (per unit hasil)')->relationship('komponen')->orderColumn('sort')->defaultItems(0)
                         ->addActionLabel('Tambah komponen')->live()
+                        ->table([
+                            $Kolom::make('Komponen')->markAsRequired(),
+                            $Kolom::make('Per unit')->markAsRequired(),
+                            $Kolom::make('Susut'),
+                            $Kolom::make('Kebutuhan sekali produksi'),
+                        ])
                         ->mutateRelationshipDataBeforeCreateUsing(fn (array $data) => $data + ['role' => 'komponen'])
                         ->mutateRelationshipDataBeforeSaveUsing(fn (array $data) => $data + ['role' => 'komponen'])
                         ->rules([fn (Get $get) => function (string $attribute, $value, \Closure $fail) use ($get) {
@@ -138,29 +184,61 @@ class RecipeResource extends Resource
                             }
                         }])
                         ->schema([
-                            Select::make('item_id')->label('Komponen')->required()->searchable()->distinct()->columnSpan(7)->live()
+                            Select::make('item_id')->hiddenLabel()->required()->searchable()->distinct()->live()
                                 ->options(fn () => Item::query()->aktif()->whereIn('type', ['Komponen', 'Bahan baku'])->orderBy('type', 'desc')->orderBy('name')->get()
                                     ->mapWithKeys(fn (Item $i) => [$i->id => $i->name.' ('.$i->unit.')'.($i->type === 'Bahan baku' ? ' · bahan baku' : '')])),
-                            TextInput::make('per_unit')->label('Per unit hasil')->numeric()->required()->gt(0)->columnSpan(2)->live(onBlur: true)
+                            TextInput::make('per_unit')->hiddenLabel()->numeric()->required()->gt(0)->live(onBlur: true)
                                 ->suffix(fn (Get $get) => static::satuan($get('item_id'))),
-                            Placeholder::make('per_resep')->label('Per resep')->columnSpan(3)
-                                ->content(fn (Get $get) => Item::angka((float) $get('../../output_qty') * (float) $get('per_unit')).' '.static::satuan($get('item_id'))),
+                            TextInput::make('loss_pct')->hiddenLabel()->numeric()->minValue(0)->maxValue(95)->default(0)->suffix('%')->live(onBlur: true),
+                            Placeholder::make('butuh')->hiddenLabel()
+                                ->content(fn (Get $get) => Item::angka((float) $get('../../output_qty') * (float) $get('per_unit') * static::faktor($get('loss_pct')), 2).' '.static::satuan($get('item_id'))),
                         ]),
-                    Placeholder::make('perkiraan')->label('Perkiraan HPP per unit hasil')->visible($harga)
-                        ->content(function (Get $get) {
-                            $hasil = (float) $get('output_qty');
-                            $bahanPerUnit = (float) $get('material_per_unit');
-                            $biaya = 0.0;
-                            foreach ($get('bahan') ?? [] as $k) {
-                                $biaya += $hasil * $bahanPerUnit * (float) ($k['percent'] ?? 0) / 100 * (float) Item::query()->whereKey($k['item_id'] ?? 0)->value('avg_cost');
-                            }
-                            foreach ($get('komponen') ?? [] as $k) {
-                                $biaya += $hasil * (float) ($k['per_unit'] ?? 0) * (float) Item::query()->whereKey($k['item_id'] ?? 0)->value('avg_cost');
-                            }
+                    Placeholder::make('info_susut')->hiddenLabel()
+                        ->content('Susut = bagian yang hilang atau terbuang saat diayak, dijemur, dicampur, atau dikemas. Kebutuhan dihitung: jumlah bersih ÷ (1 − susut). Contoh 100 kg dengan susut 5% → 105,26 kg.'),
+                ]),
 
-                            return $hasil > 0 ? 'Rp '.Item::angka(($biaya + (float) $get('extra_cost')) / $hasil, 2).' / '.static::satuan($get('item_id')).' (dari HPP bahan saat ini)' : '-';
+                // 3. Biaya dan HPP
+                $Tab::make('Biaya & HPP')->icon(Heroicon::OutlinedCalculator)->visible($harga)->columns(3)->schema([
+                    TextInput::make('labor_people')->label('Jumlah orang')->numeric()->integer()->minValue(0)->default(0)->suffix('orang')->live(onBlur: true),
+                    TextInput::make('labor_rate')->label('Upah per orang, sekali produksi')->numeric()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true),
+                    TextInput::make('overhead_cost')->label('Overhead sekali produksi')->numeric()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true)
+                        ->helperText('Listrik mesin, bahan bakar, penyusutan alat, bagian sewa tempat produksi.'),
+                    Placeholder::make('rincian_hpp')->label('Rincian HPP')->columnSpanFull()
+                        ->content(function (Get $get) {
+                            $h = static::hitungForm($get);
+                            $satuan = static::satuan($get('item_id')) ?: 'unit';
+                            $baris = [['Bahan baku (termasuk susut)', $h['bahan']], ['Komponen', $h['komponen']], ['Tenaga kerja', $h['tenaga']], ['Overhead', $h['overhead']]];
+                            $html = '<table class="at-hpp"><tbody>';
+                            foreach ($baris as [$l, $n]) {
+                                $html .= '<tr><td>'.e($l).'</td><td>'.e(static::rp($n)).'</td><td>'.($h['total'] > 0 ? e(Item::angka($n / $h['total'] * 100, 1)).'%' : '').'</td></tr>';
+                            }
+                            $html .= '<tr class="jumlah"><td>Total sekali produksi ('.e(Item::angka($h['hasil'])).' '.e($satuan).')</td><td>'.e(static::rp($h['total'])).'</td><td></td></tr>';
+                            $html .= '<tr class="utama"><td>HPP per '.e($satuan).'</td><td>'.e(static::rp($h['per_unit'])).'</td><td></td></tr></tbody></table>';
+                            $html .= '<p class="at-hpp-ket">Harga bahan memakai HPP rata-rata stok saat ini. Bahan yang belum punya HPP dihitung Rp 0.</p>';
+
+                            return new \Illuminate\Support\HtmlString($html);
                         }),
                 ]),
+
+                // 4. Cara produksi (patokan tim)
+                $Tab::make('Cara produksi')->icon(Heroicon::OutlinedClipboardDocumentList)->schema([
+                    TextInput::make('duration_minutes')->label('Perkiraan waktu sekali produksi')->numeric()->integer()->minValue(0)->suffix('menit')->maxWidth('xs'),
+                    Repeater::make('steps')->label('Langkah kerja')->defaultItems(0)->reorderableWithButtons()->collapsible()->cloneable()
+                        ->addActionLabel('Tambah langkah')
+                        ->itemLabel(fn (array $state): ?string => filled($state['judul'] ?? null) ? $state['judul'].(filled($state['menit'] ?? null) ? ' · '.$state['menit'].' menit' : '') : null)
+                        ->columns(6)
+                        ->schema([
+                            TextInput::make('judul')->label('Langkah')->required()->maxLength(120)->columnSpan(4)->placeholder('Mis. Ayak sekam bakar')->live(onBlur: true),
+                            TextInput::make('menit')->label('Waktu')->numeric()->integer()->minValue(0)->suffix('menit')->columnSpan(1),
+                            Toggle::make('cek')->label('Titik cek mutu')->inline(false)->columnSpan(1),
+                            Textarea::make('instruksi')->label('Cara melakukannya')->rows(2)->columnSpanFull()
+                                ->placeholder('Tulis singkat dan jelas, mis. ayak dengan saringan 5 mm, buang gumpalan dan batu.'),
+                        ]),
+                    Textarea::make('quality_check')->label('Standar hasil yang diterima')->rows(3)
+                        ->placeholder('Mis. warna merata, tidak menggumpal, kadar air ±30%, berat per kemasan 5 kg ± 50 g.'),
+                    Textarea::make('notes')->label('Catatan keselamatan / lain-lain')->rows(2)->placeholder('Mis. pakai masker saat mengayak.'),
+                ]),
+            ]),
         ]);
     }
 
@@ -174,6 +252,8 @@ class RecipeResource extends Resource
                 TextColumn::make('name')->label('Resep')->searchable()->weight('bold')->description(fn (Recipe $r) => $r->item?->name),
                 TextColumn::make('output_qty')->label('Hasil')->formatStateUsing(fn ($state, Recipe $r) => Item::angka($state).' '.$r->item?->unit),
                 TextColumn::make('komposisi')->label('Komposisi bahan')->state(fn (Recipe $r) => $r->ringkasanKomposisi() ?: '-')->wrap()->limit(80),
+                TextColumn::make('langkah')->label('Cara produksi')->state(fn (Recipe $r) => count((array) $r->steps) ? count((array) $r->steps).' langkah' : 'Belum diisi')
+                    ->color(fn (Recipe $r) => count((array) $r->steps) ? null : 'warning'),
                 TextColumn::make('components_count')->label('Baris')->alignEnd()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('perkiraan')->label('Perkiraan HPP')->visible($harga)->alignEnd()
                     ->state(fn (Recipe $r) => $r->perkiraanHpp())->formatStateUsing(fn ($state, Recipe $r) => 'Rp '.Item::angka($state, 2).' / '.$r->item?->unit),

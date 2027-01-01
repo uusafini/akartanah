@@ -805,3 +805,26 @@ a.at-perhatian-item:focus-visible {
     opacity: .85;
 }
 .fi-sidebar-group:not([data-group-label=""]) .fi-sidebar-group-items .fi-sidebar-item.fi-active a.fi-sidebar-item-btn .fi-sidebar-item-label::before { opacity: 1; }
+/* Resep: ringkasan dan rincian HPP */
+.at-resep-ringkas { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13.5px; color: var(--at-redup); }
+.at-resep-ringkas b { color: var(--at-teks); }
+.at-resep-ringkas .ok, .at-resep-ringkas .kurang { padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+.at-resep-ringkas .ok { background: #E0EED5; color: #2E5A22; }
+.at-resep-ringkas .kurang { background: #F6DFD4; color: #8C3918; }
+.at-resep-ringkas .ok b, .at-resep-ringkas .kurang b { color: inherit; }
+.at-hpp { width: 100%; max-width: 560px; border-collapse: collapse; font-size: 14px; }
+.at-hpp td { padding: 7px 0; border-bottom: 1px solid var(--at-garis); color: var(--at-teks); }
+.at-hpp td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
+.at-hpp td:nth-child(3) { text-align: right; width: 64px; color: var(--at-redup); font-size: 12.5px; }
+.at-hpp tr.jumlah td { font-weight: 700; }
+.at-hpp tr.utama td { font-weight: 800; font-size: 16px; color: var(--at-hijau); border-bottom: 0; }
+.dark .at-hpp tr.utama td { color: #B5DC7C; }
+.at-hpp-ket { margin-top: 8px; font-size: 12.5px; color: var(--at-redup); }
+/* Cara produksi di halaman produksi */
+.at-langkah { margin: 0; padding-left: 1.25rem; display: grid; gap: 10px; }
+.at-langkah li { padding-left: 4px; }
+.at-langkah-kepala { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; color: var(--at-teks); }
+.at-langkah-kepala span { font-size: 12px; color: var(--at-redup); }
+.at-langkah-kepala span.cek { padding: 1px 8px; border-radius: 999px; background: #FDF0CD; color: #7A5410; font-weight: 700; }
+.at-langkah p { margin-top: 2px; font-size: 13px; color: var(--at-redup); line-height: 1.5; }
+.at-langkah-mutu, .at-langkah-catatan { margin-top: 12px; font-size: 13px; color: var(--at-teks); padding: 10px 12px; border-radius: 12px; background: var(--at-kartu-2); }

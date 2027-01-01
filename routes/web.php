@@ -33,3 +33,7 @@ Route::controller(\App\Http\Controllers\KeranjangController::class)->group(funct
     Route::post('/pesanan', 'cari')->middleware('throttle:10,1')->name('pesanan.cari');
     Route::get('/pesanan/{nomor}', 'lihat')->name('pesanan.lihat');
 });
+
+// Lembar kerja produksi siap cetak (untuk tim di area produksi)
+Route::get('/admin/produksi/{production}/lembar-kerja', \App\Http\Controllers\LembarKerjaController::class)
+    ->name('admin.produksi.lembar-kerja');
