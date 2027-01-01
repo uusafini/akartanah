@@ -183,8 +183,8 @@ class ProductResource extends Resource
         $harga = $record->variants->min('price');
 
         return [
-            'gambar' => \App\Support\Gambar::kecil($record->image, 480),
-            'rasio' => '4/3',
+            'gambar' => \App\Support\Gambar::kecil($record->image, 400),
+            'rasio' => '1/1',
             'badge' => [$record->status, \App\Filament\Support\Warna::status($record->status)],
             'atas' => $record->category?->name,
             'judul' => $record->name,

@@ -1,6 +1,6 @@
 {{-- Tampilan Kartu untuk halaman daftar. Isi tiap kartu dari Resource::kartu($record). --}}
 @php($siapkan($records))
-<div class="atd-kartu-grid" role="list">
+<div class="atd-kartu-grid atd-kol-{{ $kolom ?? 4 }}" role="list">
     @foreach ($records as $record)
         @php($k = $kartu($record))
         @php($tautan = $url($record))

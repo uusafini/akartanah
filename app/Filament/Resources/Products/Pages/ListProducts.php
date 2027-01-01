@@ -13,6 +13,11 @@ class ListProducts extends ListRecords
 
     protected static string $tampilanBawaan = 'kartu';
 
+    /** 5 kartu per baris, 20 per halaman */
+    protected static int $kartuKolom = 5;
+
+    protected static array $kartuPerHalaman = [20, 40, 80];
+
     protected static string $resource = ProductResource::class;
 
     protected function getHeaderActions(): array

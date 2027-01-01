@@ -753,9 +753,16 @@ a.at-perhatian-item:focus-visible {
 .fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn > .fi-icon { background: var(--at-grup); color: #fff !important; }
 
 /* Logo di atas menu */
-.at-logo { display: flex; align-items: center; padding: .25rem .5rem 1rem; text-decoration: none; }
-.at-logo img.penuh { height: 40px; width: auto; }
-.at-logo img.ikon { height: 38px; width: 38px; }
+.at-logo { display: flex; align-items: center; justify-content: flex-start; width: 100%; padding: .25rem .5rem 1rem; background: none; border: 0; cursor: pointer; border-radius: 14px; }
+.at-logo:focus-visible { outline: 2px solid var(--at-hijau); outline-offset: 2px; }
+.at-logo img { display: block; flex: none; object-fit: contain; max-width: none; }
+.at-logo img.penuh { height: 42px; width: auto; aspect-ratio: 600 / 206; }
+.at-logo img.ikon { height: 40px; width: 40px; aspect-ratio: 1 / 1; }
+.fi-main-sidebar:not(.fi-sidebar-open) .at-logo { justify-content: center; padding-inline: 0; }
+/* Tombol ciutkan bawaan disembunyikan: logo yang jadi tombolnya (tombol menu HP tetap ada) */
+@media (min-width: 64rem) {
+    .fi-topbar-collapse-sidebar-btn-ctn, .fi-layout-sidebar-toggle-btn, .fi-sidebar-open-collapse-sidebar-btn, .fi-sidebar-close-collapse-sidebar-btn { display: none !important; }
+}
 .dark .at-logo img.penuh { filter: brightness(0) invert(.92) sepia(.2); }
 .fi-topbar .fi-logo { display: none !important; }
 
@@ -773,3 +780,16 @@ a.at-perhatian-item:focus-visible {
     .fi-sidebar.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav { overflow: visible; }
 }
 .fi-sidebar-header .fi-logo, .fi-sidebar-header-logo-ctn { display: none !important; }
+/* Kartu produk: 5 per baris di layar laptop/desktop */
+.atd-kartu-grid.atd-kol-5 { gap: 12px; }
+@media (min-width: 480px) { .atd-kartu-grid.atd-kol-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .atd-kartu-grid.atd-kol-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .atd-kartu-grid.atd-kol-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .atd-kartu-grid.atd-kol-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.atd-kol-5 .atd-kartu-isi { padding: 10px 12px 12px; gap: 4px; }
+.atd-kol-5 .atd-kartu-judul { font-size: 13.5px; }
+.atd-kol-5 .atd-kartu-atas { font-size: 11.5px; }
+.atd-kol-5 .atd-kartu-angka { font-size: 15px; }
+.atd-kol-5 .atd-kartu-meta { font-size: 11.5px; gap: 4px 8px; }
+.atd-kol-5 .atd-kartu-metaitem + .atd-kartu-metaitem::before { margin-right: 8px; }
+.atd-kol-5 .atd-kartu-badge { top: 8px; left: 8px; font-size: 11px; }

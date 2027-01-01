@@ -49,13 +49,15 @@ trait PunyaTampilanKartu
 
         if ($kartu) {
             $halaman = $this;
+            $perHalaman = property_exists($this, 'kartuPerHalaman') ? static::$kartuPerHalaman : [12, 24, 48];
             $table->content(fn () => view('filament.tabel.kartu', [
+                'kolom' => property_exists($this, 'kartuKolom') ? static::$kartuKolom : 4,
                 'kartu' => fn ($record) => $resource::kartu($record),
                 'siapkan' => fn ($records) => method_exists($resource, 'siapkanKartu') ? $resource::siapkanKartu($records) : null,
                 'url' => fn ($record) => $halaman->getTable()->getRecordUrl($record),
             ]))
-                ->paginated([12, 24, 48])
-                ->defaultPaginationPageOption(12);
+                ->paginated($perHalaman)
+                ->defaultPaginationPageOption($perHalaman[0]);
         }
 
         return $table;
@@ -73,7 +75,7 @@ trait PunyaTampilanKartu
             ->action(function () use ($nilai) {
                 Tampilan::simpan($this->kunciTampilan(), $nilai);
                 $this->tampilan = $nilai;
-                $this->tableRecordsPerPage = $nilai === 'kartu' ? 12 : 10;
+                $this->tableRecordsPerPage = $nilai === 'kartu' ? (property_exists($this, 'kartuPerHalaman') ? static::$kartuPerHalaman[0] : 12) : 10;
                 $this->resetPage();
                 $this->table = $this->table($this->makeTable());
             });
