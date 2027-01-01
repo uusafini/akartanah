@@ -37,6 +37,11 @@ class PengaturanSitus extends Page
         return (bool) auth()->user()?->can('pengaturan.lihat');
     }
 
+    private static function superadmin(): bool
+    {
+        return (bool) auth()->user()?->hasRole('Superadmin');
+    }
+
     public function mount(): void
     {
         $this->form->fill(array_merge(
@@ -69,7 +74,7 @@ class PengaturanSitus extends Page
             Section::make('Ongkir otomatis (RajaOngkir)')->columns(2)
                 ->description(fn () => \App\Support\Ongkir::kunci()
                     ? 'Kunci API RajaOngkir sudah terpasang. Pelanggan memilih kecamatan dan kurir di checkout, ongkir langsung dihitung.'
-                    : 'Kunci API belum diisi: tambahkan RAJAONGKIR_KEY di file .env (dari dashboard RajaOngkir), lalu muat ulang halaman ini.')
+                    : 'Kunci API RajaOngkir belum diisi. Superadmin mengisinya di bagian "Kunci API RajaOngkir" di bawah.')
                 ->headerActions([
                     Action::make('ujiOngkir')->label('Cek koneksi')->icon(Heroicon::OutlinedSignal)->color('gray')
                         ->action(function () {
@@ -78,6 +83,21 @@ class PengaturanSitus extends Page
                         }),
                 ])
                 ->schema([
+                    Section::make('Kunci API RajaOngkir')->columnSpanFull()->compact()->secondary()
+                        ->description('Khusus Superadmin. Ambil di dashboard Komerce Collaborator › Developer › Settings › Api Key, baris "Shipping Cost" › Show Key. Disimpan terenkripsi.')
+                        ->visible(fn () => self::superadmin())
+                        ->schema([
+                            TextInput::make('rajaongkir_key_baru')->label('Kunci Shipping Cost')->password()->revealable()
+                                ->autocomplete('new-password')->maxLength(200)
+                                ->placeholder(fn () => match (\App\Support\Ongkir::sumberKunci()[1]) {
+                                    'pengaturan' => 'Tersimpan '.\App\Support\Ongkir::kunciSamar().' (kosongkan bila tidak diganti)',
+                                    'env' => 'Memakai kunci dari .env '.\App\Support\Ongkir::kunciSamar().' (isi untuk mengganti)',
+                                    default => 'Tempel kunci di sini',
+                                })
+                                ->helperText('Setelah menyimpan, klik "Cek koneksi".'),
+                            \Filament\Forms\Components\Toggle::make('rajaongkir_key_hapus')->label('Hapus kunci yang tersimpan')
+                                ->visible(fn () => \App\Support\Ongkir::sumberKunci()[1] === 'pengaturan'),
+                        ]),
                     \Filament\Forms\Components\Toggle::make('ongkir_aktif')->label('Hitung ongkir otomatis di checkout')->columnSpanFull()
                         ->helperText('Bila mati atau RajaOngkir sedang gangguan, checkout tetap bisa dipakai dan ongkir dikonfirmasi admin lewat WhatsApp seperti sebelumnya.'),
                     \Filament\Forms\Components\Select::make('ongkir_asal_id')->label('Dikirim dari (kecamatan gudang)')->searchable()->columnSpanFull()
@@ -136,6 +156,16 @@ class PengaturanSitus extends Page
         abort_unless(auth()->user()?->can('pengaturan.ubah'), 403);
         $baru = $this->form->getState();
         $lama = (array) Setting::ambil('situs', []);
+
+        // Kunci API disimpan terpisah (terenkripsi) dan hanya boleh diubah Superadmin
+        $kunciBaru = trim((string) ($baru['rajaongkir_key_baru'] ?? ''));
+        $hapusKunci = (bool) ($baru['rajaongkir_key_hapus'] ?? false);
+        unset($baru['rajaongkir_key_baru'], $baru['rajaongkir_key_hapus'], $lama['rajaongkir_key_baru'], $lama['rajaongkir_key_hapus']);
+        if (self::superadmin() && ($kunciBaru !== '' || $hapusKunci)) {
+            \App\Support\Ongkir::simpanKunci($hapusKunci && $kunciBaru === '' ? null : trim($kunciBaru, " \t\"'"));
+        }
+        $this->data['rajaongkir_key_baru'] = null;
+        $this->data['rajaongkir_key_hapus'] = false;
         $baru['min_belanja'] = (int) ($baru['min_belanja'] ?? 0);
         $baru['stok_aktif'] = (bool) ($baru['stok_aktif'] ?? false);
         $baru['boleh_indeks'] = (bool) ($baru['boleh_indeks'] ?? false);

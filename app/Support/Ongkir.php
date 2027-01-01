@@ -3,8 +3,10 @@
 namespace App\Support;
 
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\Promo;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -23,9 +25,60 @@ class Ongkir
         'lion' => 'Lion Parcel', 'wahana' => 'Wahana', 'ncs' => 'NCS', 'rex' => 'REX', 'sentral' => 'Sentral Cargo',
     ];
 
+    private static ?array $kunciMemo = null;
+
+    /**
+     * Kunci API RajaOngkir. Utama: disimpan Superadmin di Pengaturan situs (tabel settings, kunci "integrasi", terenkripsi dengan APP_KEY).
+     * Cadangan: RAJAONGKIR_KEY di .env.
+     */
     public static function kunci(): ?string
     {
-        return config('services.rajaongkir.key') ?: null;
+        return self::sumberKunci()[0];
+    }
+
+    /** @return array{0:?string,1:?string} [kunci, sumber: 'pengaturan'|'env'|null] */
+    public static function sumberKunci(): array
+    {
+        if (self::$kunciMemo !== null) {
+            return self::$kunciMemo;
+        }
+        $tersandi = Cache::remember('ongkir:kunci', 300, fn () => (string) (((array) Setting::ambil('integrasi', []))['rajaongkir_key'] ?? ''));
+        if ($tersandi !== '') {
+            try {
+                $k = trim(Crypt::decryptString($tersandi));
+                if ($k !== '') {
+                    return self::$kunciMemo = [$k, 'pengaturan'];
+                }
+            } catch (Throwable $e) {
+                Log::warning('Kunci RajaOngkir di pengaturan tidak bisa dibuka (APP_KEY berubah?). Isi ulang di Pengaturan situs.');
+            }
+        }
+        $env = trim((string) config('services.rajaongkir.key'));
+
+        return self::$kunciMemo = $env !== '' ? [$env, 'env'] : [null, null];
+    }
+
+    /** Simpan (atau hapus bila kosong) kunci di pengaturan. Hanya dipanggil dari halaman Superadmin. */
+    public static function simpanKunci(?string $kunci): void
+    {
+        $data = (array) Setting::ambil('integrasi', []);
+        $kunci = trim((string) $kunci);
+        if ($kunci === '') {
+            unset($data['rajaongkir_key']);
+        } else {
+            $data['rajaongkir_key'] = Crypt::encryptString($kunci);
+        }
+        Setting::simpan('integrasi', $data);
+        Cache::forget('ongkir:kunci');
+        self::$kunciMemo = null;
+    }
+
+    /** Empat karakter terakhir untuk ditampilkan, mis. "••••ab12". */
+    public static function kunciSamar(): ?string
+    {
+        $k = self::kunci();
+
+        return $k ? '••••'.mb_substr($k, -4) : null;
     }
 
     /** Siap dipakai di checkout: kunci API ada, fitur dinyalakan, gudang asal dipilih, minimal satu kurir. */
@@ -171,10 +224,10 @@ class Ongkir
     {
         $kunci = self::kunci();
         if (! $kunci) {
-            return [false, 'RAJAONGKIR_KEY belum terbaca. Pastikan baris RAJAONGKIR_KEY=... ada di file .env, lalu jalankan php artisan optimize:clear.'];
+            return [false, 'Kunci API belum diisi. Superadmin bisa mengisinya di bagian "Kunci API RajaOngkir" halaman ini.'];
         }
         if ($kunci !== trim($kunci, " \t\"'")) {
-            return [false, 'Kunci di .env mengandung spasi atau tanda kutip di awal/akhir. Tulis tanpa kutip: RAJAONGKIR_KEY=kuncinya'];
+            return [false, 'Kunci mengandung tanda kutip di awal/akhir. Isi ulang kuncinya tanpa tanda kutip.'];
         }
         try {
             $r = self::http()->get('destination/domestic-destination', ['search' => 'ciamis', 'limit' => 1, 'offset' => 0]);

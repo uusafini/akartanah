@@ -260,9 +260,10 @@ Rilis berikutnya: `cd ~/akartanah && bash deploy.sh` (menarik kode terbaru, migr
 
 Checkout bisa menghitung ongkir langsung lewat RajaOngkir API V2 (Komerce).
 
-1. Daftar di https://rajaongkir.com (Komerce), buat kunci API (Shipping Cost).
-2. Isi di `.env`: `RAJAONGKIR_KEY=kunci-kamu`. Jangan pernah simpan kunci di Git.
-3. Dashboard › Pengaturan › Pengaturan situs › **Ongkir otomatis**: klik *Cek koneksi*, pilih kecamatan gudang (mis. Cisaga), centang kurir, nyalakan.
+1. Daftar di https://collaborator.komerce.id, lalu Developer › Settings › Api Key › baris **Shipping Cost** › Show Key.
+2. Login sebagai **Superadmin** › Pengaturan situs › Ongkir otomatis › **Kunci API RajaOngkir**: tempel kunci, Simpan. Kunci disimpan terenkripsi (APP_KEY) di tabel settings, kunci `integrasi`, dan hanya tampil untuk Superadmin (empat karakter terakhir saja). Bila APP_KEY diganti, isi ulang kuncinya.
+   Cadangan: `RAJAONGKIR_KEY` di `.env` dipakai bila kunci di pengaturan kosong.
+3. Klik *Cek koneksi*, pilih kecamatan gudang (mis. Cisaga), centang kurir, nyalakan.
 4. Isi **berat (gram)** tiap varian di data produk. Varian tanpa berat memakai "berat bawaan".
 
 Alur: pelanggan mengetik kecamatan/kelurahan/kode pos → memilih kurir → total tampil. Saat pesanan dikirim, server menghitung ulang ongkir ke RajaOngkir (harga dari browser tidak dipakai). Bila pengaturan "langsung Menunggu bayar" menyala, pesanan langsung berstatus *Menunggu bayar* dan stok dicadangkan (bila stok terhubung).
