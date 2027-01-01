@@ -16,6 +16,9 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 
 /** Identitas situs, kontak, rekening pembayaran, dan aturan belanja. Disimpan di tabel settings (kunci "situs"). */
 class PengaturanSitus extends Page
@@ -32,6 +35,9 @@ class PengaturanSitus extends Page
 
     public ?array $data = [];
 
+    /** false = mode lihat, true = mode ubah. */
+    public bool $ubah = false;
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->can('pengaturan.lihat');
@@ -44,6 +50,16 @@ class PengaturanSitus extends Page
 
     public function mount(): void
     {
+        $this->isiForm();
+    }
+
+    private static function bolehUbah(): bool
+    {
+        return (bool) auth()->user()?->can('pengaturan.ubah');
+    }
+
+    private function isiForm(): void
+    {
         $this->form->fill(array_merge(
             ['harga_saluran' => \App\Support\Harga::BAWAAN, 'harga_pembulatan' => '900', 'popup_pemicu' => 'diam', 'popup_tunda' => 15, 'ongkir_langsung_bayar' => true, 'ongkir_kurir' => ['jne', 'pos', 'sicepat', 'jnt'], 'ongkir_berat_bawaan' => 1000],
             (array) Setting::ambil('situs', [])
@@ -52,9 +68,7 @@ class PengaturanSitus extends Page
 
     public function form(Schema $schema): Schema
     {
-        $bolehUbah = (bool) auth()->user()?->can('pengaturan.ubah');
-
-        return $schema->disabled(! $bolehUbah)->components([
+        return $schema->disabled(fn () => ! (self::bolehUbah() && $this->ubah))->components([
             \Filament\Schemas\Components\Tabs::make('pengaturan')->persistTabInQueryString()->columnSpanFull()->tabs([
                 \Filament\Schemas\Components\Tabs\Tab::make('Identitas & kontak')->icon(Heroicon::OutlinedBuildingStorefront)->schema([
                     Section::make('Identitas dan kontak')->columns(2)->schema([
@@ -188,24 +202,88 @@ class PengaturanSitus extends Page
         ])->statePath('data');
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('ubahPengaturan')->label('Ubah pengaturan')->icon(Heroicon::OutlinedPencilSquare)
+                ->visible(fn () => self::bolehUbah() && ! $this->ubah)
+                ->action(fn () => $this->ubah = true),
+            Action::make('batalUbah')->label('Batal')->color('gray')
+                ->visible(fn () => $this->ubah)
+                ->action(function () {
+                    $this->ubah = false;
+                    $this->isiForm();
+                    $this->resetValidation();
+                }),
+        ];
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema->components([
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
-                ->livewireSubmitHandler('simpan')
+                ->extraAttributes(fn () => ['class' => $this->ubah ? 'at-pengaturan-ubah' : 'at-pengaturan-lihat'])
                 ->footer([
                     Actions::make([
-                        Action::make('simpan')->label('Simpan pengaturan')->submit('simpan')
-                            ->visible(fn () => (bool) auth()->user()?->can('pengaturan.ubah')),
+                        $this->aksiSimpan(),
+                        Action::make('batalBawah')->label('Batal')->color('gray')
+                            ->visible(fn () => $this->ubah)
+                            ->action(function () {
+                                $this->ubah = false;
+                                $this->isiForm();
+                                $this->resetValidation();
+                            }),
                     ]),
                 ]),
         ]);
     }
 
-    public function simpan(): void
+    /** Simpan wajib memasukkan kata sandi akun yang sedang masuk. */
+    private function aksiSimpan(): Action
     {
-        abort_unless(auth()->user()?->can('pengaturan.ubah'), 403);
+        return Action::make('simpan')->label('Simpan pengaturan')->icon(Heroicon::OutlinedLockClosed)
+            ->visible(fn () => self::bolehUbah() && $this->ubah)
+            ->modalHeading('Konfirmasi dengan kata sandi')
+            ->modalDescription('Untuk keamanan, masukkan kata sandi akun kamu sebelum pengaturan disimpan.')
+            ->modalIcon(Heroicon::OutlinedLockClosed)
+            ->modalSubmitActionLabel('Simpan')
+            ->modalWidth('md')
+            ->schema([
+                TextInput::make('kata_sandi')->label('Kata sandi')->password()->revealable()->required()
+                    ->autocomplete('current-password'),
+            ])
+            ->action(function (array $data, Action $action) {
+                $kunci = 'simpan-pengaturan:'.auth()->id();
+                if (RateLimiter::tooManyAttempts($kunci, 5)) {
+                    Notification::make()->title('Terlalu banyak percobaan')
+                        ->body('Coba lagi dalam '.RateLimiter::availableIn($kunci).' detik.')->danger()->send();
+                    $action->halt();
+                }
+                if (! Hash::check((string) ($data['kata_sandi'] ?? ''), (string) auth()->user()->password)) {
+                    RateLimiter::hit($kunci, 60);
+                    throw ValidationException::withMessages(['mountedActions.0.data.kata_sandi' => 'Kata sandi salah.']);
+                }
+                RateLimiter::clear($kunci);
+                try {
+                    $this->form->validate();
+                } catch (ValidationException $e) {
+                    $galat = $e->validator->errors();
+                    Notification::make()->title('Ada isian yang perlu diperbaiki')
+                        ->body(collect($galat->all())->unique()->take(3)->implode(' '))->danger()->send();
+                    $this->setErrorBag($galat);
+                    $action->cancel();
+                }
+                $this->simpanData();
+                $this->ubah = false;
+                $this->isiForm();
+            });
+    }
+
+    /** Tidak public: hanya bisa dipanggil dari aksi Simpan yang sudah memeriksa kata sandi. */
+    private function simpanData(): void
+    {
+        abort_unless(self::bolehUbah(), 403);
         $baru = $this->form->getState();
         $lama = (array) Setting::ambil('situs', []);
 

@@ -882,3 +882,11 @@ a.at-perhatian-item:focus-visible {
   .atr-tabel td.k { text-align: left; font-size: 13px; }
   .atr-tabel td.k::before { content: attr(data-l) ': '; color: var(--at-redup); font-size: 12px; }
 }
+
+/* Pengaturan situs: mode lihat, isian tampil seperti teks biasa */
+.at-pengaturan-lihat .fi-input-wrp { background: var(--at-kartu-2); box-shadow: none; --tw-ring-color: transparent; }
+.at-pengaturan-lihat .fi-input:disabled, .at-pengaturan-lihat textarea:disabled, .at-pengaturan-lihat select:disabled { color: var(--at-teks); -webkit-text-fill-color: var(--at-teks); opacity: 1; cursor: default; }
+.at-pengaturan-lihat .fi-input-wrp-suffix, .at-pengaturan-lihat .fi-input-wrp-prefix { opacity: .8; }
+.at-pengaturan-lihat .fi-fo-repeater-item { box-shadow: none; }
+.at-pengaturan-lihat .fi-fo-repeater-add, .at-pengaturan-lihat .fi-fo-repeater-item-header-end-actions { display: none; }
+.at-pengaturan-lihat .fi-fo-field-wrp-helper-text { display: none; }
