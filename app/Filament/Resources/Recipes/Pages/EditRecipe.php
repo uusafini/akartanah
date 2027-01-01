@@ -14,4 +14,9 @@ class EditRecipe extends EditRecord
     {
         return [DeleteAction::make()->visible(fn () => RecipeResource::canDelete($this->record))];
     }
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('view', ['record' => $this->record]);
+    }
 }

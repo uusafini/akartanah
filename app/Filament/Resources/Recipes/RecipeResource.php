@@ -6,6 +6,7 @@ use App\Filament\Concerns\Berizin;
 use App\Filament\Resources\Recipes\Pages\CreateRecipe;
 use App\Filament\Resources\Recipes\Pages\EditRecipe;
 use App\Filament\Resources\Recipes\Pages\ListRecipes;
+use App\Filament\Resources\Recipes\Pages\ViewRecipe;
 use App\Models\Item;
 use App\Models\Recipe;
 use App\Support\Stok;
@@ -267,6 +268,7 @@ class RecipeResource extends Resource
                 IconColumn::make('is_default')->label('Utama')->boolean(),
             ])
             ->filters([TernaryFilter::make('is_active')->label('Aktif')->default(true)])
+            ->recordUrl(fn (Recipe $record) => static::getUrl('view', ['record' => $record]))
             ->recordActions([EditAction::make()]);
     }
 
@@ -275,6 +277,7 @@ class RecipeResource extends Resource
         return [
             'index' => ListRecipes::route('/'),
             'create' => CreateRecipe::route('/create'),
+            'view' => ViewRecipe::route('/{record}'),
             'edit' => EditRecipe::route('/{record}/edit'),
         ];
     }
