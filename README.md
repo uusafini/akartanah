@@ -40,7 +40,7 @@ php artisan storage:link
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000/admin dan masuk dengan email dan kata sandi dari `.env`.
+Buka http://127.0.0.1:8000/admin (alamat harus sama persis dengan APP_URL di .env, agar gambar tampil) dan masuk dengan email dan kata sandi dari `.env`.
 
 ## Memasang di Rumahweb (shared hosting)
 
