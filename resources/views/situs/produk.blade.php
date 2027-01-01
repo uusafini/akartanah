@@ -78,9 +78,11 @@
         </div>
         @if ($gambar->count() > 1)
             {{-- Thumbnail: satu baris, 5 terlihat, sisanya digeser --}}
-            <div class="at-thumb" role="group" aria-label="Pilih foto produk" data-galeri-thumb>
+            @php $fotoVarian = $p->variants->filter(fn ($v) => filled($v->image))->unique('image')->keyBy('image'); @endphp
+            <div class="at-thumb" role="group" aria-label="Pilih foto atau varian" data-galeri-thumb>
                 @foreach ($gambar as $g)
-                    <button type="button" class="at-thumb-i" data-ke="{{ $loop->index }}" aria-label="Lihat foto {{ $loop->iteration }} dari {{ $gambar->count() }}" @if ($loop->first) aria-current="true" @endif>
+                    @php $vf = $fotoVarian->get($g); @endphp
+                    <button type="button" class="at-thumb-i" data-ke="{{ $loop->index }}" @if ($vf) data-pilih-varian="{{ $vf->id }}" aria-label="Pilih varian {{ $vf->name }}" @else aria-label="Lihat foto {{ $loop->iteration }} dari {{ $gambar->count() }}" @endif @if ($loop->first) aria-current="true" @endif>
                         <img src="{{ Situs::gambar($g) }}" alt="" width="72" height="72" loading="lazy" decoding="async">
                     </button>
                 @endforeach
@@ -152,22 +154,17 @@
                         </div>
                         @php $stok1 = \App\Support\Ketersediaan::status($v1); @endphp
                         <span class="at-stok" data-stok-label data-s="{{ $stok1 }}" @if (! $stok1) hidden @endif>{{ $stok1 }}</span>
-                        <div class="grid grid-cols-3 gap-2">
+                        {{-- Pilihan varian gaya chip: foto kecil + nama; harga tampil di bagian harga atas --}}
+                        <div class="at-chips">
                             @foreach ($p->variants as $v)
-                                <label @class(['atp-var p-1.5 rounded-xl border text-left flex flex-col gap-1.5 transition bg-[#FFFFFF] text-[#242926] border-[#E4DDCF] hover:border-[#BA532D] cursor-pointer', 'is-habis' => \App\Support\Ketersediaan::status($v) === 'Habis'])>
-                                    @php $stokV = \App\Support\Ketersediaan::status($v); @endphp
-                                    <input type="radio" name="varian" value="{{ $v->id }}" class="sr-only" @checked($loop->first)
+                                @php $stokV = \App\Support\Ketersediaan::status($v); $habisV = $stokV === 'Habis' && ! $loop->first; @endphp
+                                <label @class(['at-chip', 'is-habis' => $stokV === 'Habis', 'tanpa-foto' => ! $v->image])>
+                                    <input type="radio" name="varian" value="{{ $v->id }}" class="sr-only" @checked($loop->first) @disabled($habisV)
                                         data-nama="{{ $v->name }}" data-harga="{{ $v->price }}" data-sku="{{ $v->sku }}" data-stok="{{ $stokV }}"
                                         data-coret="{{ $v->compare_price ? Situs::rupiah($v->compare_price) : '' }}" data-gambar="{{ $v->image ? Situs::gambar($v->image) : '' }}">
-                                    <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#ECE7DC]">
-                                        @if ($v->image || $p->image)<img src="{{ Situs::gambar($v->image ?: $p->image) }}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">@endif
-                                    </div>
-                                    <div class="px-0.5">
-                                        <span class="text-[12px] font-semibold block leading-tight line-clamp-1">{{ $v->name }}</span>
-                                        <span class="atp-var-h text-[12px] font-medium block mt-0.5 text-[#BA532D]">{{ Situs::rupiah($v->price) }}</span>
-                                        @if ($v->compare_price)<s class="at-old">{{ Situs::rupiah($v->compare_price) }}</s>@endif
-                                        @if (in_array($stokV, ['Habis', 'Pre-order'], true))<span class="at-var-stok">{{ $stokV }}</span>@endif
-                                    </div>
+                                    @if ($v->image)<img src="{{ Situs::gambar($v->image) }}" alt="" width="30" height="30" loading="lazy" decoding="async">@endif
+                                    <span class="at-chip-n">{{ $v->name }}</span>
+                                    @if ($stokV === 'Pre-order')<span class="at-chip-po">PO</span>@elseif ($stokV === 'Habis')<span class="sr-only">(habis)</span>@endif
                                 </label>
                             @endforeach
                         </div>

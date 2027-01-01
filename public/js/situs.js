@@ -126,7 +126,14 @@
         };
         var akhir = -1;
         gal.addEventListener('scroll', function () { var i = Math.round(gal.scrollLeft / gal.clientWidth); if (i !== akhir) { akhir = i; tandai(i); } }, { passive: true });
-        thumbs.forEach(function (t) { t.addEventListener('click', function () { ke(Number(t.dataset.ke)); }); });
+        thumbs.forEach(function (t) {
+            t.addEventListener('click', function () {
+                // Thumbnail milik varian juga memilih varian itu (kecuali habis); lainnya hanya menampilkan foto
+                var r = t.dataset.pilihVarian && document.querySelector('[data-varian] input[name=varian][value="' + t.dataset.pilihVarian + '"]');
+                if (r && !r.disabled) { if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }
+                ke(Number(t.dataset.ke));
+            });
+        });
         window.atGaleriKe = function (url) {
             var slides = gal.querySelectorAll('[data-slide]');
             for (var i = 0; i < slides.length; i++) { if (slides[i].dataset.slide === url) { ke(i); return true; } }
