@@ -166,18 +166,38 @@ class Ongkir
         return max(1, (int) $total);
     }
 
-    /** Uji koneksi untuk tombol di Pengaturan Situs. */
+    /** Uji koneksi untuk tombol di Pengaturan Situs: menampilkan alasan gagal yang jelas. */
     public static function uji(): array
     {
-        if (! self::kunci()) {
-            return [false, 'RAJAONGKIR_KEY belum diisi di file .env.'];
+        $kunci = self::kunci();
+        if (! $kunci) {
+            return [false, 'RAJAONGKIR_KEY belum terbaca. Pastikan baris RAJAONGKIR_KEY=... ada di file .env, lalu jalankan php artisan optimize:clear.'];
         }
-        Cache::forget('ongkir:tujuan:'.md5('ciamis'));
-        $hasil = self::cariTujuan('ciamis');
-        if ($hasil === null) {
-            return [false, 'Tidak bisa terhubung ke RajaOngkir. Periksa kunci API dan kuota di dashboard RajaOngkir.'];
+        if ($kunci !== trim($kunci, " \t\"'")) {
+            return [false, 'Kunci di .env mengandung spasi atau tanda kutip di awal/akhir. Tulis tanpa kutip: RAJAONGKIR_KEY=kuncinya'];
+        }
+        try {
+            $r = self::http()->get('destination/domestic-destination', ['search' => 'ciamis', 'limit' => 1, 'offset' => 0]);
+        } catch (Throwable $e) {
+            $m = $e->getMessage();
+            $saran = str_contains($m, 'SSL') || str_contains($m, 'certificate') || str_contains($m, 'cURL error 60')
+                ? 'Masalah sertifikat SSL di server/komputer (cURL error 60).'
+                : 'Server tidak bisa menghubungi rajaongkir.komerce.id (cek internet, firewall, atau DNS).';
+
+            return [false, $saran.' Detail: '.mb_substr($m, 0, 200)];
+        }
+        $pesan = (string) ($r->json('meta.message') ?? mb_substr(strip_tags($r->body()), 0, 150));
+        if ($r->successful()) {
+            $label = $r->json('data.0.label') ?? 'tidak ada data';
+
+            return [true, 'Terhubung. Contoh hasil: '.$label];
         }
 
-        return [true, 'Terhubung. Contoh hasil: '.($hasil[0]['label'] ?? 'tidak ada data')];
+        return [false, match (true) {
+            $r->status() === 401 => 'Kunci ditolak (401: '.$pesan.'). Pastikan yang disalin adalah APIKEY "Shipping Cost", bukan "Shipping Delivery", dan sudah aktif.',
+            $r->status() === 403 => 'Akses ditolak (403: '.$pesan.'). Biasanya paket/kuota belum aktif atau habis. Cek di dashboard Komerce Collaborator.',
+            $r->status() === 429 => 'Terlalu banyak permintaan atau kuota harian habis (429: '.$pesan.').',
+            default => 'RajaOngkir menjawab '.$r->status().': '.$pesan,
+        }];
     }
 }
