@@ -8,6 +8,7 @@ use App\Models\ProductVariant;
 use App\Models\Recipe;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Resep standar AkarTanah Potting Mix (media tanam siap pakai), berbasis volume:
@@ -21,6 +22,14 @@ class MediaTanamSiapPakaiSeeder extends Seeder
 {
     public function run(): void
     {
+        foreach (['recipes' => ['duration_minutes', 'steps', 'material_per_unit', 'labor_people'], 'recipe_items' => ['role', 'percent', 'per_unit', 'loss_pct']] as $tabel => $kolom) {
+            if (! Schema::hasColumns($tabel, $kolom)) {
+                $this->command?->error('Database belum diperbarui. Jalankan dulu: php artisan migrate');
+
+                return;
+            }
+        }
+
         DB::transaction(function () {
             $bb = fn (string $kode, string $nama, string $satuan, string $cat) => Item::query()->updateOrCreate(['code' => $kode], [
                 'name' => $nama, 'type' => 'Bahan baku', 'procurement' => 'Beli', 'unit' => $satuan, 'is_active' => true, 'notes' => $cat,
