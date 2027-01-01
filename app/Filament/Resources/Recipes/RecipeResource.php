@@ -134,9 +134,9 @@ class RecipeResource extends Resource
                     Repeater::make('bahan')->label('Bahan baku (komposisi %)')->relationship('bahan')->orderColumn('sort')->defaultItems(0)
                         ->addActionLabel('Tambah bahan baku')->live()
                         ->table([
-                            $Kolom::make('Bahan baku')->markAsRequired(),
-                            $Kolom::make('Komposisi')->markAsRequired(),
-                            $Kolom::make('Susut'),
+                            $Kolom::make('Bahan baku')->markAsRequired()->width('40%'),
+                            $Kolom::make('Komposisi')->markAsRequired()->width('18%'),
+                            $Kolom::make('Susut')->width('16%'),
                             $Kolom::make('Kebutuhan sekali produksi'),
                         ])
                         ->mutateRelationshipDataBeforeCreateUsing(fn (array $data) => $data + ['role' => 'bahan'])
@@ -171,9 +171,9 @@ class RecipeResource extends Resource
                     Repeater::make('komponen')->label('Komponen (per unit hasil)')->relationship('komponen')->orderColumn('sort')->defaultItems(0)
                         ->addActionLabel('Tambah komponen')->live()
                         ->table([
-                            $Kolom::make('Komponen')->markAsRequired(),
-                            $Kolom::make('Per unit')->markAsRequired(),
-                            $Kolom::make('Susut'),
+                            $Kolom::make('Komponen')->markAsRequired()->width('40%'),
+                            $Kolom::make('Per unit')->markAsRequired()->width('18%'),
+                            $Kolom::make('Susut')->width('16%'),
                             $Kolom::make('Kebutuhan sekali produksi'),
                         ])
                         ->mutateRelationshipDataBeforeCreateUsing(fn (array $data) => $data + ['role' => 'komponen'])
@@ -217,6 +217,13 @@ class RecipeResource extends Resource
                             $html .= '<p class="at-hpp-ket">Harga bahan memakai HPP rata-rata stok saat ini. Bahan yang belum punya HPP dihitung Rp 0.</p>';
 
                             return new \Illuminate\Support\HtmlString($html);
+                        }),
+                    Placeholder::make('saran_harga')->label('Saran harga jual')->columnSpanFull()
+                        ->content(function (Get $get) {
+                            $h = static::hitungForm($get);
+                            $harga = \App\Models\ProductVariant::query()->where('item_id', $get('item_id'))->value('price');
+
+                            return new \Illuminate\Support\HtmlString(\App\Support\Harga::tabel($h['per_unit'], $harga ? (int) $harga : null, static::satuan($get('item_id')) ?: 'unit'));
                         }),
                 ]),
 

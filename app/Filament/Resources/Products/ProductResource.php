@@ -136,6 +136,12 @@ class ProductResource extends Resource
                                 ]),
                         ])->columns(6)->minItems(1)->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
                     ]),
+                    Section::make('Harga & margin')->visibleOn('edit')->visible(fn () => \App\Support\Stok::bolehLihatHarga())
+                        ->description('HPP dari resep utama (barang produksi) atau HPP rata-rata stok (barang beli).')
+                        ->schema([
+                            \Filament\Forms\Components\Placeholder::make('harga_margin')->hiddenLabel()
+                                ->content(fn (?Product $record) => $record ? static::tabelMargin($record) : null),
+                        ]),
                 ]),
                 \Filament\Schemas\Components\Tabs\Tab::make('Foto & SEO')->schema([
                     Section::make('Foto dan SEO')->columns(2)->schema([
@@ -167,6 +173,44 @@ class ProductResource extends Resource
         }
 
         return $hasil;
+    }
+
+    /** Per varian: HPP, harga sekarang, margin website, dan saran harga per saluran. */
+    public static function tabelMargin(Product $record): \Illuminate\Support\HtmlString
+    {
+        $varian = $record->variants()->with('item')->orderBy('sort')->get();
+        if ($varian->isEmpty()) {
+            return new \Illuminate\Support\HtmlString('<p class="at-hpp-ket">Belum ada varian.</p>');
+        }
+        $saluran = \App\Support\Harga::saluran();
+        $langsung = collect($saluran)->firstWhere('jenis', 'langsung') ?? $saluran[0];
+        $rp = fn ($n) => 'Rp '.number_format((int) $n, 0, ',', '.');
+        $kepala = '<th>Varian</th><th>HPP</th><th>Harga sekarang</th><th>Margin</th>';
+        foreach ($saluran as $s) {
+            $kepala .= '<th>'.e($s['nama']).'</th>';
+        }
+        $baris = '';
+        foreach ($varian as $v) {
+            $hpp = \App\Support\Harga::hppBarang($v->item);
+            $baris .= '<tr><td><b>'.e($v->name).'</b><small>'.e($v->sku).'</small></td>';
+            if (! $hpp) {
+                $baris .= '<td colspan="'.(3 + count($saluran)).'" class="kosong">HPP belum ada: '.($v->item ? 'isi resep atau catat pembelian/opname barang ini.' : 'varian belum terhubung ke barang.').'</td></tr>';
+                continue;
+            }
+            $m = \App\Support\Harga::margin((float) $v->price, $hpp, $langsung);
+            $aman = $m !== null && $m + 0.05 >= $langsung['margin'];
+            $baris .= '<td class="angka">'.e($rp(round($hpp))).'</td><td class="angka">'.e($rp($v->price)).'</td>'
+                .'<td class="angka"><span class="'.($aman ? 'ok' : 'kurang').'">'.e(\App\Models\Item::angka((float) $m, 1)).'%</span></td>';
+            $saran = collect(\App\Support\Harga::saran($hpp))->keyBy('nama');
+            foreach ($saluran as $s) {
+                $x = $saran[$s['nama']] ?? null;
+                $baris .= '<td class="angka">'.($x ? e($rp($x['harga'])).'<small>'.e(\App\Models\Item::angka((float) $x['margin'], 1)).'%</small>' : '-').'</td>';
+            }
+            $baris .= '</tr>';
+        }
+
+        return new \Illuminate\Support\HtmlString('<div class="at-harga-gulir"><table class="at-harga at-harga-lebar"><thead><tr>'.$kepala.'</tr></thead><tbody>'.$baris.'</tbody></table></div>'
+            .'<p class="at-hpp-ket">Margin = margin bersih di website (target '.e(\App\Models\Item::angka($langsung['margin'], 0)).'%). Kolom saluran berisi saran harga dan margin bersihnya. Atur di Pengaturan situs › Harga jual.</p>');
     }
 
     /** Muat stok semua produk di halaman sekaligus (dipanggil tampilan kartu). */

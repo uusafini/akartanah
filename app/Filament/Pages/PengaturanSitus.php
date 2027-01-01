@@ -45,7 +45,7 @@ class PengaturanSitus extends Page
     public function mount(): void
     {
         $this->form->fill(array_merge(
-            ['popup_pemicu' => 'diam', 'popup_tunda' => 15, 'ongkir_langsung_bayar' => true, 'ongkir_kurir' => ['jne', 'pos', 'sicepat', 'jnt'], 'ongkir_berat_bawaan' => 1000],
+            ['harga_saluran' => \App\Support\Harga::BAWAAN, 'harga_pembulatan' => '900', 'popup_pemicu' => 'diam', 'popup_tunda' => 15, 'ongkir_langsung_bayar' => true, 'ongkir_kurir' => ['jne', 'pos', 'sicepat', 'jnt'], 'ongkir_berat_bawaan' => 1000],
             (array) Setting::ambil('situs', [])
         ));
     }
@@ -78,6 +78,36 @@ class PengaturanSitus extends Page
                     Section::make('Aturan belanja')->columns(2)->schema([
                         TextInput::make('min_belanja')->label('Minimal belanja (Rp)')->numeric()->minValue(0)->default(0)->helperText('Isi 0 bila tidak ada minimal.'),
                         Textarea::make('catatan_pesanan')->label('Catatan di halaman checkout')->rows(2)->helperText('Opsional, mis. jadwal pengiriman.'),
+                    ]),
+                ]),
+                \Filament\Schemas\Components\Tabs\Tab::make('Harga jual')->icon(Heroicon::OutlinedCalculator)->visible(fn () => \App\Support\Stok::bolehLihatHarga())->schema([
+                    Section::make('Saluran penjualan')->description('Dipakai untuk saran harga jual di Resep dan Produk. Perbarui potongan marketplace bila tarifnya berubah.')->schema([
+                        Repeater::make('harga_saluran')->hiddenLabel()->defaultItems(0)->reorderable()->addActionLabel('Tambah saluran')
+                            ->default(\App\Support\Harga::BAWAAN)
+                            ->table([
+                                \Filament\Forms\Components\Repeater\TableColumn::make('Saluran')->markAsRequired()->width('26%'),
+                                \Filament\Forms\Components\Repeater\TableColumn::make('Jenis')->width('20%'),
+                                \Filament\Forms\Components\Repeater\TableColumn::make('Potongan / diskon')->width('16%'),
+                                \Filament\Forms\Components\Repeater\TableColumn::make('Biaya per pesanan')->width('18%'),
+                                \Filament\Forms\Components\Repeater\TableColumn::make('Target margin')->width('16%'),
+                            ])
+                            ->schema([
+                                TextInput::make('nama')->required()->maxLength(60),
+                                \Filament\Forms\Components\Select::make('jenis')->options(['langsung' => 'Langsung', 'marketplace' => 'Marketplace', 'reseller' => 'Reseller'])->default('langsung')->required()->selectablePlaceholder(false),
+                                TextInput::make('potongan')->numeric()->minValue(0)->maxValue(90)->default(0)->suffix('%'),
+                                TextInput::make('biaya')->numeric()->minValue(0)->default(0)->prefix('Rp'),
+                                TextInput::make('margin')->numeric()->minValue(0)->maxValue(90)->default(40)->suffix('%'),
+                            ]),
+                        \Filament\Forms\Components\Placeholder::make('ket_saluran')->hiddenLabel()->content(new \Illuminate\Support\HtmlString(
+                            '<ul style="font-size:13px;line-height:1.6;opacity:.8;list-style:disc;padding-left:1.2rem">'
+                            .'<li><b>Langsung</b> (website/WhatsApp): potongan = biaya pembayaran bila ada.</li>'
+                            .'<li><b>Marketplace</b>: potongan = total biaya admin/layanan %, biaya per pesanan = biaya proses tetap.</li>'
+                            .'<li><b>Reseller</b>: potongan = diskon dari harga website; target margin = margin minimum yang masih diterima.</li>'
+                            .'<li>Margin bersih = (harga − potongan − biaya per pesanan − HPP) ÷ harga.</li></ul>')),
+                    ]),
+                    Section::make('Pembulatan')->schema([
+                        \Filament\Forms\Components\Select::make('harga_pembulatan')->label('Bulatkan saran harga')->native(false)->default('900')->selectablePlaceholder(false)
+                            ->options(['900' => 'Berakhiran 900 (mis. Rp 20.900)', '500' => 'Ke atas, kelipatan Rp 500', '100' => 'Ke atas, kelipatan Rp 100']),
                     ]),
                 ]),
                 \Filament\Schemas\Components\Tabs\Tab::make('Ongkir')->icon(Heroicon::OutlinedTruck)->schema([
@@ -192,6 +222,12 @@ class PengaturanSitus extends Page
         $baru['stok_aktif'] = (bool) ($baru['stok_aktif'] ?? false);
         $baru['boleh_indeks'] = (bool) ($baru['boleh_indeks'] ?? false);
         $baru['ongkir_aktif'] = (bool) ($baru['ongkir_aktif'] ?? false);
+        if (array_key_exists('harga_saluran', $baru)) {
+            $baru['harga_saluran'] = array_values(array_map(fn ($x) => [
+                'nama' => (string) ($x['nama'] ?? ''), 'jenis' => $x['jenis'] ?? 'langsung',
+                'potongan' => (float) ($x['potongan'] ?? 0), 'biaya' => (int) ($x['biaya'] ?? 0), 'margin' => (float) ($x['margin'] ?? 0),
+            ], (array) $baru['harga_saluran']));
+        }
         $baru['popup_pemicu'] = ($baru['popup_pemicu'] ?? 'diam') === 'waktu' ? 'waktu' : 'diam';
         $baru['popup_tunda'] = max(0, min(600, (int) ($baru['popup_tunda'] ?? 15)));
         $baru['ongkir_langsung_bayar'] = (bool) ($baru['ongkir_langsung_bayar'] ?? true);
