@@ -9,7 +9,10 @@ LOG="$APP/storage/logs/pasang.log"
 TANDA="$APP/storage/app/terpasang"
 KUNCI="$APP/storage/app/pasang.lock"
 
-mkdir -p "$APP/storage/logs" "$APP/storage/app"
+# Folder kerja Laravel (kadang tidak ikut terbentuk saat ekstrak ZIP di File Manager)
+mkdir -p "$APP/storage/logs" "$APP/storage/app/public" "$APP/storage/app/private" \
+  "$APP/storage/framework/cache/data" "$APP/storage/framework/sessions" "$APP/storage/framework/views" \
+  "$APP/bootstrap/cache"
 [ -f "$TANDA" ] && exit 0
 [ -f "$KUNCI" ] && exit 0
 touch "$KUNCI"
@@ -28,6 +31,9 @@ echo "PHP: $PHP ($($PHP -r 'echo PHP_VERSION;'))"
 
 gagal() { echo "GAGAL: $1"; rm -f "$KUNCI"; exit 1; }
 
+case "$APP" in *public_html*) gagal "Folder aplikasi tidak boleh di dalam public_html.";; esac
+[ -f vendor/autoload.php ] || gagal "Folder vendor tidak lengkap. Ekstrak ulang akartanah-hosting.zip."
+[ -d vendor/filament ] || gagal "Folder vendor/filament tidak ada. Ekstrak ulang akartanah-hosting.zip."
 [ -f .env ] || gagal "File .env belum ada. Salin .env.hosting.example menjadi .env lalu isi datanya."
 grep -q '=<' .env && gagal ".env masih berisi contoh (<...>). Isi data database dan ADMIN_PASSWORD dulu."
 $PHP -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' || gagal "PHP minimal 8.3. Pilih versi di cPanel › Select PHP Version."
