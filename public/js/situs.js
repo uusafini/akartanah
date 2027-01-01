@@ -269,6 +269,15 @@
         hc.querySelector('form').addEventListener('submit', function () { var b = hc.querySelector('[data-kirim-pesanan]'); b.disabled = true; b.textContent = 'Mengirim pesanan…'; });
     }
 
+    // Geser perbandingan sketsa dan hasil akhir (Layanan): sketsa menutup foto jadi sesuai posisi geser
+    document.querySelectorAll('.ba .ba-r').forEach(function (r) {
+        var ba = r.closest('.ba');
+        var atur = function () { ba.style.setProperty('--p', r.value + '%'); };
+        r.addEventListener('input', atur);
+        r.addEventListener('change', atur);
+        atur();
+    });
+
     // Tombol kembali ke atas, muncul setelah menggulir 520 px; lingkarannya menunjukkan sejauh mana halaman dibaca
     (function () {
         var R = 13, C = 2 * Math.PI * R, b = document.createElement('button');
