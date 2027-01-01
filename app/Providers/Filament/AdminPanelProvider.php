@@ -52,7 +52,15 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->unsavedChangesAlerts()
             ->databaseNotifications(false)
-            ->navigationGroups(['Penjualan', 'Katalog', 'Gudang', 'Konten', 'Chat & AI', 'Pengaturan'])
+            ->navigationGroups([
+                // Grup berikon: sub menu tampil sebagai pohon; saat menu diciutkan, ikon grup membuka daftar sub menu
+                \Filament\Navigation\NavigationGroup::make('Penjualan')->icon(\Filament\Support\Icons\Heroicon::OutlinedShoppingCart),
+                \Filament\Navigation\NavigationGroup::make('Katalog')->icon(\Filament\Support\Icons\Heroicon::OutlinedSquares2x2),
+                \Filament\Navigation\NavigationGroup::make('Gudang')->icon(\Filament\Support\Icons\Heroicon::OutlinedArchiveBox),
+                \Filament\Navigation\NavigationGroup::make('Konten')->icon(\Filament\Support\Icons\Heroicon::OutlinedNewspaper),
+                \Filament\Navigation\NavigationGroup::make('Chat & AI')->icon(\Filament\Support\Icons\Heroicon::OutlinedChatBubbleLeftRight),
+                \Filament\Navigation\NavigationGroup::make('Pengaturan')->icon(\Filament\Support\Icons\Heroicon::OutlinedCog6Tooth),
+            ])
             ->navigationItems([
                 \Filament\Navigation\NavigationItem::make('Hutang')
                     ->group('Gudang')->sort(8)
@@ -75,7 +83,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => new \Illuminate\Support\HtmlString('<script>try{document.cookie="at_layar="+(innerWidth<640?"hp":"lebar")+";path=/;max-age=31536000;samesite=lax"}catch(e){}</script>'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new \Illuminate\Support\HtmlString('<script src="'.asset('js/admin-menu.js').'?v='.@filemtime(public_path('js/admin-menu.js')).'" defer></script>'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="'.asset('css/akartanah.css').'?v='.@filemtime(public_path('css/akartanah.css')).'">')
-            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.hooks.sapaan'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.hooks.logo'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.hooks.tombol-tema'))
             ->middleware([
                 DisableBladeIconComponents::class,

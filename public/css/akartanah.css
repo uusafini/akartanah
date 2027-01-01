@@ -694,45 +694,82 @@ a.at-perhatian-item:focus-visible {
 .dark .at-pratinjau-tautan, .dark .at-pratinjau-isi span { color: #B5DC7C; }
 .dark .fi-btn-group .at-tombol-tampilan.aktif { background: #2C3A31; color: #B5DC7C; }
 
-/* ===== Menu kiri berwarna: tiap grup punya warna; ikon menu di dalamnya mengikuti warna grup ===== */
-.fi-sidebar-group[data-group-label=""] { --at-grup: #2D4F3E; --at-grup-ikon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iYmxhY2siIGFyaWEtaGlkZGVuPSJ0cnVlIiBkYXRhLXNsb3Q9Imljb24iPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Im0yLjI1IDEyIDguOTU0LTguOTU1Yy40NC0uNDM5IDEuMTUyLS40MzkgMS41OTEgMEwyMS43NSAxMk00LjUgOS43NXYxMC4xMjVjMCAuNjIxLjUwNCAxLjEyNSAxLjEyNSAxLjEyNUg5Ljc1di00Ljg3NWMwLS42MjEuNTA0LTEuMTI1IDEuMTI1LTEuMTI1aDIuMjVjLjYyMSAwIDEuMTI1LjUwNCAxLjEyNSAxLjEyNVYyMWg0LjEyNWMuNjIxIDAgMS4xMjUtLjUwNCAxLjEyNS0xLjEyNVY5Ljc1TTguMjUgMjFoOC4yNSIvPiA8L3N2Zz4g"); }
+/* ===== Menu kiri: grup berwarna, sub menu bergaya pohon (akordeon) ===== */
+.fi-sidebar-group[data-group-label=""] { --at-grup: #2D4F3E; }
+.fi-sidebar-group[data-group-label="Penjualan"] { --at-grup: #C96A1B; }
+.fi-sidebar-group[data-group-label="Katalog"] { --at-grup: #2F6FB0; }
+.fi-sidebar-group[data-group-label="Gudang"] { --at-grup: #8A5A2B; }
+.fi-sidebar-group[data-group-label="Konten"] { --at-grup: #7A4FC0; }
+.fi-sidebar-group[data-group-label="Chat & AI"] { --at-grup: #0F8C7E; }
+.fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #5A6675; }
 .dark .fi-sidebar-group[data-group-label=""] { --at-grup: #8FC27A; }
-.fi-sidebar-group[data-group-label="Penjualan"] { --at-grup: #C96A1B; --at-grup-ikon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iYmxhY2siIGFyaWEtaGlkZGVuPSJ0cnVlIiBkYXRhLXNsb3Q9Imljb24iPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0yLjI1IDNoMS4zODZjLjUxIDAgLjk1NS4zNDMgMS4wODcuODM1bC4zODMgMS40MzdNNy41IDE0LjI1YTMgMyAwIDAgMC0zIDNoMTUuNzVtLTEyLjc1LTNoMTEuMjE4YzEuMTIxLTIuMyAyLjEtNC42ODQgMi45MjQtNy4xMzhhNjAuMTE0IDYwLjExNCAwIDAgMC0xNi41MzYtMS44NE03LjUgMTQuMjUgNS4xMDYgNS4yNzJNNiAyMC4yNWEuNzUuNzUgMCAxIDEtMS41IDAgLjc1Ljc1IDAgMCAxIDEuNSAwWm0xMi43NSAwYS43NS43NSAwIDEgMS0xLjUgMCAuNzUuNzUgMCAwIDEgMS41IDBaIi8+IDwvc3ZnPiA="); }
 .dark .fi-sidebar-group[data-group-label="Penjualan"] { --at-grup: #F0A860; }
-.fi-sidebar-group[data-group-label="Katalog"] { --at-grup: #2F6FB0; --at-grup-ikon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iYmxhY2siIGFyaWEtaGlkZGVuPSJ0cnVlIiBkYXRhLXNsb3Q9Imljb24iPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0zLjc1IDZBMi4yNSAyLjI1IDAgMCAxIDYgMy43NWgyLjI1QTIuMjUgMi4yNSAwIDAgMSAxMC41IDZ2Mi4yNWEyLjI1IDIuMjUgMCAwIDEtMi4yNSAyLjI1SDZhMi4yNSAyLjI1IDAgMCAxLTIuMjUtMi4yNVY2Wk0zLjc1IDE1Ljc1QTIuMjUgMi4yNSAwIDAgMSA2IDEzLjVoMi4yNWEyLjI1IDIuMjUgMCAwIDEgMi4yNSAyLjI1VjE4YTIuMjUgMi4yNSAwIDAgMS0yLjI1IDIuMjVINkEyLjI1IDIuMjUgMCAwIDEgMy43NSAxOHYtMi4yNVpNMTMuNSA2YTIuMjUgMi4yNSAwIDAgMSAyLjI1LTIuMjVIMThBMi4yNSAyLjI1IDAgMCAxIDIwLjI1IDZ2Mi4yNUEyLjI1IDIuMjUgMCAwIDEgMTggMTAuNWgtMi4yNWEyLjI1IDIuMjUgMCAwIDEtMi4yNS0yLjI1VjZaTTEzLjUgMTUuNzVhMi4yNSAyLjI1IDAgMCAxIDIuMjUtMi4yNUgxOGEyLjI1IDIuMjUgMCAwIDEgMi4yNSAyLjI1VjE4QTIuMjUgMi4yNSAwIDAgMSAxOCAyMC4yNWgtMi4yNUEyLjI1IDIuMjUgMCAwIDEgMTMuNSAxOHYtMi4yNVoiLz4gPC9zdmc+IA=="); }
 .dark .fi-sidebar-group[data-group-label="Katalog"] { --at-grup: #7DB3E8; }
-.fi-sidebar-group[data-group-label="Gudang"] { --at-grup: #8A5A2B; --at-grup-ikon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iYmxhY2siIGFyaWEtaGlkZGVuPSJ0cnVlIiBkYXRhLXNsb3Q9Imljb24iPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Im0yMC4yNSA3LjUtLjYyNSAxMC42MzJhMi4yNSAyLjI1IDAgMCAxLTIuMjQ3IDIuMTE4SDYuNjIyYTIuMjUgMi4yNSAwIDAgMS0yLjI0Ny0yLjExOEwzLjc1IDcuNU0xMCAxMS4yNWg0TTMuMzc1IDcuNWgxNy4yNWMuNjIxIDAgMS4xMjUtLjUwNCAxLjEyNS0xLjEyNXYtMS41YzAtLjYyMS0uNTA0LTEuMTI1LTEuMTI1LTEuMTI1SDMuMzc1Yy0uNjIxIDAtMS4xMjUuNTA0LTEuMTI1IDEuMTI1djEuNWMwIC42MjEuNTA0IDEuMTI1IDEuMTI1IDEuMTI1WiIvPiA8L3N2Zz4g"); }
 .dark .fi-sidebar-group[data-group-label="Gudang"] { --at-grup: #D2A46E; }
-.fi-sidebar-group[data-group-label="Konten"] { --at-grup: #7A4FC0; --at-grup-ikon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iYmxhY2siIGFyaWEtaGlkZGVuPSJ0cnVlIiBkYXRhLXNsb3Q9Imljb24iPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0xMiA3LjVoMS41bS0xLjUgM2gxLjVtLTcuNSAzaDcuNW0tNy41IDNoNy41bTMtOWgzLjM3NWMuNjIxIDAgMS4xMjUuNTA0IDEuMTI1IDEuMTI1VjE4YTIuMjUgMi4yNSAwIDAgMS0yLjI1IDIuMjVNMTYuNSA3LjVWMThhMi4yNSAyLjI1IDAgMCAwIDIuMjUgMi4yNU0xNi41IDcuNVY0Ljg3NWMwLS42MjEtLjUwNC0xLjEyNS0xLjEyNS0xLjEyNUg0LjEyNUMzLjUwNCAzLjc1IDMgNC4yNTQgMyA0Ljg3NVYxOGEyLjI1IDIuMjUgMCAwIDAgMi4yNSAyLjI1aDEzLjVNNiA3LjVoM3YzSDZ2LTNaIi8+IDwvc3ZnPiA="); }
 .dark .fi-sidebar-group[data-group-label="Konten"] { --at-grup: #B79BEA; }
-.fi-sidebar-group[data-group-label="Chat & AI"] { --at-grup: #0F8C7E; --at-grup-ikon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iYmxhY2siIGFyaWEtaGlkZGVuPSJ0cnVlIiBkYXRhLXNsb3Q9Imljb24iPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0yMC4yNSA4LjUxMWMuODg0LjI4NCAxLjUgMS4xMjggMS41IDIuMDk3djQuMjg2YzAgMS4xMzYtLjg0NyAyLjEtMS45OCAyLjE5My0uMzQuMDI3LS42OC4wNTItMS4wMi4wNzJ2My4wOTFsLTMtM2MtMS4zNTQgMC0yLjY5NC0uMDU1LTQuMDItLjE2M2EyLjExNSAyLjExNSAwIDAgMS0uODI1LS4yNDJtOS4zNDUtOC4zMzRhMi4xMjYgMi4xMjYgMCAwIDAtLjQ3Ni0uMDk1IDQ4LjY0IDQ4LjY0IDAgMCAwLTguMDQ4IDBjLTEuMTMxLjA5NC0xLjk3NiAxLjA1Ny0xLjk3NiAyLjE5MnY0LjI4NmMwIC44MzcuNDYgMS41OCAxLjE1NSAxLjk1MW05LjM0NS04LjMzNFY2LjYzN2MwLTEuNjIxLTEuMTUyLTMuMDI2LTIuNzYtMy4yMzVBNDguNDU1IDQ4LjQ1NSAwIDAgMCAxMS4yNSAzYy0yLjExNSAwLTQuMTk4LjEzNy02LjI0LjQwMi0xLjYwOC4yMDktMi43NiAxLjYxNC0yLjc2IDMuMjM1djYuMjI2YzAgMS42MjEgMS4xNTIgMy4wMjYgMi43NiAzLjIzNS41NzcuMDc1IDEuMTU3LjE0IDEuNzQuMTk0VjIxbDQuMTU1LTQuMTU1Ii8+IDwvc3ZnPiA="); }
 .dark .fi-sidebar-group[data-group-label="Chat & AI"] { --at-grup: #5CCFC0; }
-.fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #5A6675; --at-grup-ikon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZT0iYmxhY2siIGFyaWEtaGlkZGVuPSJ0cnVlIiBkYXRhLXNsb3Q9Imljb24iPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik05LjU5NCAzLjk0Yy4wOS0uNTQyLjU2LS45NCAxLjExLS45NGgyLjU5M2MuNTUgMCAxLjAyLjM5OCAxLjExLjk0bC4yMTMgMS4yODFjLjA2My4zNzQuMzEzLjY4Ni42NDUuODcuMDc0LjA0LjE0Ny4wODMuMjIuMTI3LjMyNS4xOTYuNzIuMjU3IDEuMDc1LjEyNGwxLjIxNy0uNDU2YTEuMTI1IDEuMTI1IDAgMCAxIDEuMzcuNDlsMS4yOTYgMi4yNDdhMS4xMjUgMS4xMjUgMCAwIDEtLjI2IDEuNDMxbC0xLjAwMy44MjdjLS4yOTMuMjQxLS40MzguNjEzLS40My45OTJhNy43MjMgNy43MjMgMCAwIDEgMCAuMjU1Yy0uMDA4LjM3OC4xMzcuNzUuNDMuOTkxbDEuMDA0LjgyN2MuNDI0LjM1LjUzNC45NTUuMjYgMS40M2wtMS4yOTggMi4yNDdhMS4xMjUgMS4xMjUgMCAwIDEtMS4zNjkuNDkxbC0xLjIxNy0uNDU2Yy0uMzU1LS4xMzMtLjc1LS4wNzItMS4wNzYuMTI0YTYuNDcgNi40NyAwIDAgMS0uMjIuMTI4Yy0uMzMxLjE4My0uNTgxLjQ5NS0uNjQ0Ljg2OWwtLjIxMyAxLjI4MWMtLjA5LjU0My0uNTYuOTQtMS4xMS45NGgtMi41OTRjLS41NSAwLTEuMDE5LS4zOTgtMS4xMS0uOTRsLS4yMTMtMS4yODFjLS4wNjItLjM3NC0uMzEyLS42ODYtLjY0NC0uODdhNi41MiA2LjUyIDAgMCAxLS4yMi0uMTI3Yy0uMzI1LS4xOTYtLjcyLS4yNTctMS4wNzYtLjEyNGwtMS4yMTcuNDU2YTEuMTI1IDEuMTI1IDAgMCAxLTEuMzY5LS40OWwtMS4yOTctMi4yNDdhMS4xMjUgMS4xMjUgMCAwIDEgLjI2LTEuNDMxbDEuMDA0LS44MjdjLjI5Mi0uMjQuNDM3LS42MTMuNDMtLjk5MWE2LjkzMiA2LjkzMiAwIDAgMSAwLS4yNTVjLjAwNy0uMzgtLjEzOC0uNzUxLS40My0uOTkybC0xLjAwNC0uODI3YTEuMTI1IDEuMTI1IDAgMCAxLS4yNi0xLjQzbDEuMjk3LTIuMjQ3YTEuMTI1IDEuMTI1IDAgMCAxIDEuMzctLjQ5MWwxLjIxNi40NTZjLjM1Ni4xMzMuNzUxLjA3MiAxLjA3Ni0uMTI0LjA3Mi0uMDQ0LjE0Ni0uMDg2LjIyLS4xMjguMzMyLS4xODMuNTgyLS40OTUuNjQ0LS44NjlsLjIxNC0xLjI4WiIvPiA8cGF0aCBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0xNSAxMmEzIDMgMCAxIDEtNiAwIDMgMyAwIDAgMSA2IDBaIi8+IDwvc3ZnPiA="); }
 .dark .fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #A9B4C2; }
-.fi-sidebar-group { --at-grup: var(--at-hijau); }
-.fi-sidebar-group-btn { gap: .625rem; }
-.fi-sidebar-group-btn::before {
-    content: ""; flex: none; width: 22px; height: 22px; border-radius: 7px;
-    background: var(--at-grup);
-    -webkit-mask: var(--at-grup-ikon) center / 15px 15px no-repeat, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: var(--at-grup-ikon) center / 15px 15px no-repeat, linear-gradient(#000 0 0);
-    mask-composite: exclude;
+
+.fi-sidebar-nav-groups { gap: .25rem !important; }
+/* Baris induk (grup) seperti item menu: ikon berwarna, label, panah */
+.fi-sidebar-group-btn {
+    gap: .75rem; padding: .5rem .625rem; border-radius: 14px; cursor: pointer; transition: background-color .15s;
 }
-.fi-sidebar-group-label { color: var(--at-grup) !important; font-weight: 700; letter-spacing: .01em; }
+.fi-sidebar-group-btn:hover { background: color-mix(in srgb, var(--at-grup) 9%, transparent); }
+.fi-sidebar-group-btn > .fi-icon,
+.fi-sidebar-group-dropdown-trigger-btn > .fi-icon,
 .fi-sidebar-item-btn > .fi-sidebar-item-icon {
-    box-sizing: content-box; padding: 5px; border-radius: 9px;
+    box-sizing: content-box; padding: 5px; border-radius: 9px; flex: none;
     color: var(--at-grup) !important;
     background: color-mix(in srgb, var(--at-grup) 13%, transparent);
-    transition: background-color .15s, color .15s;
 }
-.fi-sidebar-item-btn:hover > .fi-sidebar-item-icon { background: color-mix(in srgb, var(--at-grup) 22%, transparent); }
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-icon { background: var(--at-grup); color: #fff !important; }
-.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-icon { color: #10190F !important; }
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: color-mix(in srgb, var(--at-grup) 12%, transparent); }
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label { color: var(--at-teks); }
-/* Menu kiri diciutkan: hanya ikon, grup dipisah garis tipis; nama muncul sebagai tooltip saat disorot */
-.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-group + .fi-sidebar-group { border-top: 1px solid var(--at-garis); padding-top: .5rem; margin-top: .25rem; }
-.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn { justify-content: center; }
+.fi-sidebar-group-label { color: var(--at-teks) !important; font-size: .875rem !important; font-weight: 600 !important; flex: 1; }
+.fi-sidebar-group:not(.fi-collapsed) > .fi-sidebar-group-btn .fi-sidebar-group-label,
+.fi-sidebar-group.fi-active > .fi-sidebar-group-btn .fi-sidebar-group-label { color: var(--at-grup) !important; font-weight: 700 !important; }
+.fi-sidebar-group.fi-active > .fi-sidebar-group-btn > .fi-icon { background: var(--at-grup); color: #fff !important; }
+.dark .fi-sidebar-group.fi-active > .fi-sidebar-group-btn > .fi-icon { color: #10190F !important; }
+.fi-sidebar-group-collapse-btn { color: var(--at-redup); transition: transform .2s ease; }
+
+/* Sub menu: garis pohon dengan warna induk, tanpa ikon */
+.fi-sidebar-group-items { padding-left: .5rem; }
+.fi-sidebar-item-grouped-border { width: 26px !important; }
+.fi-sidebar-item-grouped-border-part-not-first,
+.fi-sidebar-item-grouped-border-part-not-last { background-color: color-mix(in srgb, var(--at-grup) 35%, transparent) !important; width: 1.5px !important; }
+.fi-sidebar-item-grouped-border > .fi-sidebar-item-grouped-border-part { background-color: color-mix(in srgb, var(--at-grup) 45%, transparent) !important; width: 6px !important; height: 6px !important; }
+.fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border > .fi-sidebar-item-grouped-border-part { background-color: var(--at-grup) !important; width: 9px !important; height: 9px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--at-grup) 20%, transparent); }
+.fi-sidebar-group-items .fi-sidebar-item-btn { padding-block: .4rem; border-radius: 10px; }
+.fi-sidebar-group-items .fi-sidebar-item-btn:hover { background: color-mix(in srgb, var(--at-grup) 8%, transparent); }
+.fi-sidebar-group-items .fi-sidebar-item-label { font-size: .875rem; color: var(--at-redup); font-weight: 500; }
+.fi-sidebar-group-items .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: color-mix(in srgb, var(--at-grup) 11%, transparent); }
+.fi-sidebar-group-items .fi-sidebar-item.fi-active .fi-sidebar-item-label { color: var(--at-grup) !important; font-weight: 700; }
+/* Menu tanpa grup (Ringkasan) */
+.fi-sidebar-group[data-group-label=""] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: color-mix(in srgb, var(--at-grup) 11%, transparent); }
+.fi-sidebar-group[data-group-label=""] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-icon { background: var(--at-grup); color: #fff !important; }
+
+/* Menu diciutkan: hanya ikon grup; sorot = nama, klik = daftar sub menu */
 .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn,
-.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: transparent !important; }
+.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: transparent !important; justify-content: center; }
+.fi-sidebar-group-dropdown-trigger-btn { display: flex; justify-content: center; width: 100%; padding: .35rem 0; border-radius: 12px; }
+.fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn > .fi-icon { background: var(--at-grup); color: #fff !important; }
+
+/* Logo di atas menu */
+.at-logo { display: flex; align-items: center; padding: .25rem .5rem 1rem; text-decoration: none; }
+.at-logo img.penuh { height: 40px; width: auto; }
+.at-logo img.ikon { height: 38px; width: 38px; }
+.dark .at-logo img.penuh { filter: brightness(0) invert(.92) sepia(.2); }
+.fi-topbar .fi-logo { display: none !important; }
+
+/* Garis pohon menyambung penuh */
+.fi-sidebar-group-items { row-gap: 0 !important; gap: 0 !important; }
+.fi-sidebar-group-items .fi-sidebar-item-btn { margin-block: 0; }
+.fi-sidebar-item-grouped-border { align-self: stretch; height: auto !important; }
+.fi-sidebar-item-grouped-border-part-not-first { top: -.45rem !important; bottom: 50% !important; }
+.fi-sidebar-item-grouped-border-part-not-last { top: 50% !important; bottom: -.45rem !important; }
+.fi-sidebar-group .fi-dropdown-list-item-icon { color: var(--at-grup) !important; }
+.fi-sidebar-group .fi-dropdown-header { color: var(--at-grup); font-weight: 700; }
+/* Menu diciutkan: daftar sub menu (flyout) tidak terpotong */
+@media (min-width: 64rem) {
+    .fi-sidebar.fi-main-sidebar:not(.fi-sidebar-open) { overflow: visible; }
+    .fi-sidebar.fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav { overflow: visible; }
+}
+.fi-sidebar-header .fi-logo, .fi-sidebar-header-logo-ctn { display: none !important; }
