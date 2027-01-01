@@ -194,7 +194,7 @@ class Ongkir
         }
 
         return [false, match (true) {
-            $r->status() === 401 => 'Kunci ditolak (401: '.$pesan.'). Pastikan yang disalin adalah APIKEY "Shipping Cost", bukan "Shipping Delivery", dan sudah aktif.',
+            in_array($r->status(), [400, 401], true) && stripos($pesan, 'key') !== false => 'Kunci ditolak ('.$r->status().': '.$pesan.'). Pastikan yang disalin adalah APIKEY "Shipping Cost", bukan "Shipping Delivery", dan sudah aktif. Kunci RajaOngkir lama (sebelum pindah ke Komerce) tidak berlaku.',
             $r->status() === 403 => 'Akses ditolak (403: '.$pesan.'). Biasanya paket/kuota belum aktif atau habis. Cek di dashboard Komerce Collaborator.',
             $r->status() === 429 => 'Terlalu banyak permintaan atau kuota harian habis (429: '.$pesan.').',
             default => 'RajaOngkir menjawab '.$r->status().': '.$pesan,
