@@ -1,7 +1,9 @@
 /* Gaya tambahan khusus situs Laravel (di luar CSS prototipe) */
-.atp-var:has(input:checked){background:#2D4F3E;color:#FAF8EF;border-color:#2D4F3E}
-.atp-var:has(input:checked) .atp-var-h{color:rgba(250,248,239,.9)}
-.atp-var:has(input:checked) .at-old{color:#FAF8EF;opacity:.75}
+/* Varian terpilih: bingkai merah tebal + tanda centang (berlaku di semua produk) */
+.atp-var{position:relative}
+.atp-var:has(input:checked){border-color:#D1322B!important;box-shadow:0 0 0 2px #D1322B;background:#FFF6F5}
+.atp-var:has(input:checked) .line-clamp-1{font-weight:700}
+.atp-var:has(input:checked)::after{content:"";position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:#D1322B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px #fff;z-index:1}
 .atp-var:has(input:focus-visible){outline:2px solid #BA532D;outline-offset:2px}
 .atk-search input::-webkit-search-cancel-button{cursor:pointer}
 :focus-visible{outline:2px solid #BA532D;outline-offset:2px}

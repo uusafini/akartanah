@@ -144,7 +144,7 @@
                         <span class="at-stok" data-stok-label data-s="{{ $stok1 }}" @if (! $stok1) hidden @endif>{{ $stok1 }}</span>
                         <div class="grid grid-cols-3 gap-2">
                             @foreach ($p->variants as $v)
-                                <label @class(['is-habis' => \App\Support\Ketersediaan::status($v) === 'Habis']) class="atp-var p-1.5 rounded-xl border text-left flex flex-col gap-1.5 transition bg-[#FFFFFF] text-[#242926] border-[#E4DDCF] hover:border-[#BA532D] cursor-pointer">
+                                <label @class(['atp-var p-1.5 rounded-xl border text-left flex flex-col gap-1.5 transition bg-[#FFFFFF] text-[#242926] border-[#E4DDCF] hover:border-[#BA532D] cursor-pointer', 'is-habis' => \App\Support\Ketersediaan::status($v) === 'Habis'])>
                                     @php $stokV = \App\Support\Ketersediaan::status($v); @endphp
                                     <input type="radio" name="varian" value="{{ $v->id }}" class="sr-only" @checked($loop->first)
                                         data-nama="{{ $v->name }}" data-harga="{{ $v->price }}" data-sku="{{ $v->sku }}" data-stok="{{ $stokV }}"
