@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             PeranSeeder::class,
             DataAwalSeeder::class,
             ProyekSeeder::class,
+            MediaTanamSiapPakaiSeeder::class,
         ]);
 
         // Kode produk dari data awal dirapikan (q1, p15, … → AT-PT-NEEM, …)
