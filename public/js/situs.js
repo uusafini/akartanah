@@ -94,7 +94,8 @@
             var pesan = 'Halo AkarTanah, saya mau pesan:\n' + pv.dataset.nama + ' – ' + d.nama + '\nJumlah: ' + jumlah +
                 '\nHarga: ' + rp(d.harga) + (jumlah > 1 ? ' (total ' + rp(d.harga * jumlah) + ')' : '') + '\n' + pv.dataset.url;
             set('[data-pesan]', function (e) { e.href = 'https://wa.me/' + pv.dataset.wa + '?text=' + encodeURIComponent(pesan); });
-            if (d.gambar) set('[data-gambar-utama]', function (e) { e.src = d.gambar; });
+            // Tampilkan foto varian: geser galeri ke fotonya; bila tidak ada di galeri, ganti foto pertama
+            if (d.gambar && !(window.atGaleriKe && window.atGaleriKe(d.gambar))) set('[data-gambar-utama]', function (e) { e.src = d.gambar; });
             // Status stok varian (hanya tampil bila stok terhubung ke penjualan)
             var habis = d.stok === 'Habis';
             set('[data-stok-label]', function (e) { e.hidden = !d.stok; e.textContent = d.stok || ''; e.dataset.s = d.stok || ''; });
@@ -111,9 +112,27 @@
         });
     }
 
-    // Penghitung foto galeri produk
-    var gal = document.querySelector('[data-galeri]'), gn = document.querySelector('[data-galeri-n]');
-    if (gal && gn) gal.addEventListener('scroll', function () { gn.textContent = Math.round(gal.scrollLeft / gal.clientWidth) + 1; }, { passive: true });
+    // Galeri foto produk: penghitung, thumbnail, dan lompat ke foto varian
+    var gal = document.querySelector('[data-galeri]'), gn = document.querySelector('[data-galeri-n]'), gt = document.querySelector('[data-galeri-thumb]');
+    if (gal) {
+        var thumbs = gt ? gt.querySelectorAll('[data-ke]') : [];
+        var ke = function (i, halus) { gal.scrollTo({ left: i * gal.clientWidth, behavior: halus === false ? 'auto' : 'smooth' }); };
+        var tandai = function (i) {
+            if (gn) gn.textContent = i + 1;
+            thumbs.forEach(function (t, j) { if (j === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+            var t = thumbs[i];
+            // geser baris thumbnail (tanpa menggulir halaman) agar thumbnail aktif terlihat
+            if (t && gt) { var kiri = t.offsetLeft - gt.offsetLeft, kanan = kiri + t.offsetWidth; if (kiri < gt.scrollLeft + 16 || kanan > gt.scrollLeft + gt.clientWidth - 16) gt.scrollTo({ left: kiri - 16, behavior: 'smooth' }); }
+        };
+        var akhir = -1;
+        gal.addEventListener('scroll', function () { var i = Math.round(gal.scrollLeft / gal.clientWidth); if (i !== akhir) { akhir = i; tandai(i); } }, { passive: true });
+        thumbs.forEach(function (t) { t.addEventListener('click', function () { ke(Number(t.dataset.ke)); }); });
+        window.atGaleriKe = function (url) {
+            var slides = gal.querySelectorAll('[data-slide]');
+            for (var i = 0; i < slides.length; i++) { if (slides[i].dataset.slide === url) { ke(i); return true; } }
+            return false;
+        };
+    }
 
     // Tab lompat (mis. Profil: Tentang kami / Bantuan & kontak)
     document.querySelectorAll('.pf-tabs').forEach(function (g) {

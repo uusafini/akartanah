@@ -58,11 +58,11 @@
     </div>
 
     <div class="flex-1 -mt-[64px] pb-6">
-        {{-- Galeri: tetap terlihat di atas saat digulir, isi halaman bergerak di bawahnya --}}
-        <div class="at-galeri-lekat relative w-full aspect-square bg-[#ECE7DC]">
+        {{-- Galeri foto; thumbnail di bawahnya --}}
+        <div class="relative w-full aspect-square bg-[#ECE7DC]">
             <div class="w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar [scrollbar-width:none]" aria-label="Galeri foto produk" data-galeri>
                 @foreach ($gambar as $g)
-                    <div class="relative w-full h-full shrink-0 snap-center">
+                    <div class="relative w-full h-full shrink-0 snap-center" data-slide="{{ Situs::gambar($g) }}">
                         <img src="{{ Situs::gambar($g) }}" alt="{{ $loop->first ? $p->name : $p->name.' foto '.$loop->iteration }}" width="480" height="480" class="w-full h-full object-cover" @if ($loop->first) fetchpriority="high" data-gambar-utama @else loading="lazy" @endif decoding="async">
                         @if ($loop->first)
                             <span @class(['absolute bottom-3 left-3 max-w-[75%] px-2.5 py-1 rounded-full bg-[#2D4F3E]/95 text-[#FAF8EF] text-[12px] font-semibold truncate', 'at-gl-cap' => $galuh])>
@@ -76,6 +76,16 @@
                 <span class="absolute right-3 bottom-3 px-2.5 py-1 rounded-full bg-black/55 text-white text-[12px] font-medium tabular-nums"><span data-galeri-n>1</span>/{{ $gambar->count() }}</span>
             @endif
         </div>
+        @if ($gambar->count() > 1)
+            {{-- Thumbnail: satu baris, 5 terlihat, sisanya digeser --}}
+            <div class="at-thumb" role="group" aria-label="Pilih foto produk" data-galeri-thumb>
+                @foreach ($gambar as $g)
+                    <button type="button" class="at-thumb-i" data-ke="{{ $loop->index }}" aria-label="Lihat foto {{ $loop->iteration }} dari {{ $gambar->count() }}" @if ($loop->first) aria-current="true" @endif>
+                        <img src="{{ Situs::gambar($g) }}" alt="" width="72" height="72" loading="lazy" decoding="async">
+                    </button>
+                @endforeach
+            </div>
+        @endif
 
         <div class="relative z-10 bg-[#F6F4EE] space-y-2.5">
             {{-- Harga & judul --}}
