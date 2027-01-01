@@ -228,6 +228,21 @@ SSH Rumahweb memakai port 2223: `ssh usercpanel@akartanah.com -p 2223`, atau men
 
 Rilis berikutnya: `cd ~/akartanah && bash deploy.sh` (menarik kode terbaru, migrasi, dan membersihkan cache).
 
+### Tanpa SSH (paket tanpa Terminal, mis. Unlimited S)
+
+1. Siapkan database dan versi PHP seperti langkah 1–2 di atas.
+2. Unggah `akartanah-hosting.zip` (sudah berisi `vendor`) lewat cPanel › File Manager ke folder home (sejajar
+   `public_html`, bukan di dalamnya), lalu **Extract**. Hasilnya folder `~/akartanah`.
+3. Di File Manager, salin `akartanah/.env.hosting.example` menjadi `akartanah/.env`, lalu **Edit** dan isi data database
+   serta `ADMIN_PASSWORD`.
+4. cPanel › Cron Jobs › tambah cron **setiap menit** dengan perintah
+   `bash $HOME/akartanah/scripts/pasang-hosting.sh`. Skrip membuat APP_KEY, migrasi dan isi database, storage link,
+   mengganti `public_html` dengan jalan pintas ke `akartanah/public` (isi lama disimpan sebagai `public_html_lama_…`),
+   dan cache. Tunggu 2–3 menit, cek `akartanah/storage/logs/pasang.log` sampai tertulis SELESAI, lalu hapus cron itu.
+5. Tambahkan cron tetap setiap menit: `cd $HOME/akartanah && php artisan schedule:run >> /dev/null 2>&1`.
+6. cPanel › SSL/TLS Status › Run AutoSSL.
+
+
 ## Aturan konten yang dijaga sistem
 
 - Tanpa klaim SNI, ISO, atau halal sebelum bersertifikat; tanpa klaim medis.
