@@ -81,6 +81,7 @@ class DataAwalSeeder extends Seeder
                 'specs' => $p['specs'],
                 'collections' => $p['collections'],
                 'image' => $p['image'],
+                'featured_rank' => self::UNGGULAN[$p['code']] ?? null,
             ]);
             foreach ($p['variants'] as $i => $v) {
                 $produk->variants()->updateOrCreate(['sku' => $v['sku']], [
@@ -92,6 +93,9 @@ class DataAwalSeeder extends Seeder
             }
         }
     }
+
+    /** Lima produk yang tampil sebagai "Produk pilihan" di beranda prototipe. */
+    private const UNGGULAN = ['pg1' => 1, 'p1' => 2, 'p3' => 3, 'p52' => 4, 'p4' => 5];
 
     private function konten(): void
     {

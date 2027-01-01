@@ -71,7 +71,7 @@ class NewsResource extends Resource
                 TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
                 Select::make('category')->label('Kategori')->options(News::KATEGORI)->default('Pengumuman')->required(),
                 DatePicker::make('date')->label('Tanggal terbit')->default(now())->required(),
-                FileUpload::make('image')->label('Gambar 16:9')->image()->disk('public')->directory('media/kabar'),
+                FileUpload::make('image')->label('Gambar 16:9')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/kabar'),
                 TextInput::make('image_caption')->label('Keterangan gambar'),
                 Textarea::make('excerpt')->label('Ringkasan')->rows(2)->maxLength(400)->required()->columnSpanFull(),
                 Repeater::make('body')->label('Paragraf')->simple(Textarea::make('p')->rows(3)->required())->minItems(1)->columnSpanFull(),

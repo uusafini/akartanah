@@ -75,6 +75,7 @@ class ProductResource extends Resource
                 TextInput::make('subcategory')->label('Subkategori'),
                 Select::make('line')->label('Lini')->options(Product::LINI),
                 TextInput::make('badge')->label('Label kartu'),
+                TextInput::make('featured_rank')->label('Urutan di Produk pilihan')->numeric()->minValue(1)->helperText('Isi 1, 2, 3… agar tampil di beranda. Kosongkan bila tidak.'),
                 TagsInput::make('collections')->label('Koleksi')->columnSpanFull(),
             ]),
             Section::make('Deskripsi')->schema([
@@ -94,13 +95,16 @@ class ProductResource extends Resource
                     TextInput::make('name')->label('Nama varian')->required(),
                     TextInput::make('sku')->label('SKU')->required()->distinct(),
                     TextInput::make('price')->label('Harga (Rp)')->numeric()->minValue(0)->required(),
+                    TextInput::make('compare_price')->label('Harga coret (Rp)')->numeric()->minValue(0)
+                        ->helperText('Hanya bila harga ini benar pernah berlaku.')
+                        ->rule(fn ($get) => fn ($attr, $value, $fail) => $value && $value <= (int) $get('price') ? $fail('Harga coret harus lebih tinggi dari harga jual.') : null),
                     TextInput::make('weight_gram')->label('Berat (gram)')->numeric()->minValue(0),
                     Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
-                ])->columns(5)->minItems(1)->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
+                ])->columns(6)->minItems(1)->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
             ]),
             Section::make('Foto dan SEO')->columns(2)->schema([
-                FileUpload::make('image')->label('Foto utama')->image()->disk('public')->directory('media/produk')->imageEditor(),
-                FileUpload::make('gallery')->label('Galeri')->image()->multiple()->reorderable()->disk('public')->directory('media/produk'),
+                FileUpload::make('image')->label('Foto utama')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/produk')->imageEditor(),
+                FileUpload::make('gallery')->label('Galeri')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->multiple()->reorderable()->disk('public')->directory('media/produk'),
                 TextInput::make('seo_title')->label('Judul SEO')->maxLength(60)->helperText('Maksimal 60 karakter'),
                 Textarea::make('seo_description')->label('Deskripsi SEO')->maxLength(160)->rows(2),
             ]),

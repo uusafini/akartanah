@@ -77,7 +77,7 @@ class TestimonialResource extends Resource
                 Textarea::make('story')->label('Cerita lengkap')->rows(5)->columnSpanFull(),
                 TextInput::make('since')->label('Status pelanggan')->placeholder('Pelanggan sejak 2025'),
                 TextInput::make('garden')->label('Kebun')->placeholder('Balkon 1,5 × 3 m'),
-                FileUpload::make('photo')->label('Foto kiriman')->image()->disk('public')->directory('media/testimoni')->required(),
+                FileUpload::make('photo')->label('Foto kiriman')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/testimoni')->required(),
                 FileUpload::make('avatar')->label('Foto profil')->image()->avatar()->disk('public')->directory('media/testimoni'),
             ]),
             Section::make('Izin dan tampilan')->columns(2)->schema([

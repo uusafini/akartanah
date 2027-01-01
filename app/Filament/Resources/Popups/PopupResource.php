@@ -78,7 +78,7 @@ class PopupResource extends Resource
                 TextInput::make('delay_seconds')->label('Lama tunggu khusus (detik)')->numeric()->maxValue(600),
             ]),
             Section::make('Konten')->columns(2)->schema([
-                FileUpload::make('image')->label('Gambar')->image()->disk('public')->directory('media/popup'),
+                FileUpload::make('image')->label('Gambar')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/popup'),
                 TextInput::make('ribbon')->label('Label pita')->default('🌱 Penawaran spesial'),
                 TextInput::make('headline')->label('Teks besar')->placeholder('HEMAT 25%'),
                 TextInput::make('subtitle')->label('Subjudul'),

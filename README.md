@@ -20,8 +20,35 @@ Dokumen acuan: audit prototipe dan rencana sistem (Claude Docs), dan prototipe R
   Rating, jumlah terjual, dan ulasan contoh dari prototipe tidak diimpor.
 - Cadangan database harian (`php artisan akartanah:backup`) dan skrip rilis `deploy.sh`.
 
-Belum ada di tahap ini: halaman situs publik, checkout dan pembayaran, ongkir, chat AI di server.
-Itu dikerjakan di fase berikutnya sesuai roadmap.
+## Situs publik (Fase 2)
+
+Tampilan mengikuti prototipe (kolom HP 480 px, di desktop tampil di tengah). Semua isi dibaca dari database.
+
+| Alamat | Isi |
+|---|---|
+| `/` | Beranda: topik, Seri Galuh + Kartu Mutu batch terbaru, promo aktif, produk pilihan, belanja per kebutuhan, panduan, testimoni berizin |
+| `/katalog` | Katalog dengan kategori, koleksi, pencarian, urutan, halaman |
+| `/produk/{slug}` | Detail produk: galeri, varian, jumlah, pesan via WhatsApp |
+| `/panduan`, `/panduan/{slug}` | Panduan per topik dan halaman panduan |
+| `/kabar`, `/kabar/{slug}` | Kabar AkarTanah |
+| `/halaman/{slug}` | Privasi, disclaimer, garansi |
+| `/profil`, `/layanan` | Profil dan layanan |
+| `/batch/{kode}` | Kartu Mutu per batch |
+| `/sitemap.xml`, `/robots.txt` | Untuk Google (robots hanya mengizinkan indeks bila `APP_ENV=production`) |
+
+SEO dan kecepatan:
+- Halaman dibuat di server (bukan JavaScript), dengan judul, deskripsi, canonical, Open Graph, dan data terstruktur
+  (Organization, Product, HowTo, FAQPage, NewsArticle, BreadcrumbList).
+- CSS hanya berisi kelas yang dipakai (sekitar 86 KB, ±18 KB setelah kompresi), JavaScript ±6 KB, huruf disimpan di server sendiri.
+- Gambar di bawah layar dimuat belakangan (lazy), foto unggahan dashboard otomatis diperkecil maks. 1200 px.
+- `public/.htaccess` mengaktifkan kompresi dan cache browser.
+
+Mengubah tampilan: template ada di `resources/views/situs`. Setelah menambah kelas CSS baru di template,
+jalankan sekali `npm install` lalu `npm run css` untuk membuat ulang `public/css/situs.css`. Gaya tambahan sendiri
+ditulis di `resources/css/situs-tambahan.css`.
+
+Belum ada di tahap ini: keranjang dan checkout (sementara pesan lewat WhatsApp), ongkir, pembayaran, chat AI di server,
+dan 13 artikel bertata letak khusus dari prototipe (disembunyikan sampai isinya dipindahkan).
 
 ## Menjalankan di laptop
 

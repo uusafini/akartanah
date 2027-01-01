@@ -86,7 +86,7 @@ class ArticleResource extends Resource
                     TextInput::make('url')->label('Tautan')->url(),
                 ])->columns(2)->defaultItems(0)->columnSpanFull(),
                 TagsInput::make('related_products')->label('Kode produk terkait')->columnSpanFull(),
-                FileUpload::make('image')->label('Gambar')->image()->disk('public')->directory('media/artikel')->columnSpanFull(),
+                FileUpload::make('image')->label('Gambar')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/artikel')->columnSpanFull(),
             ]),
             Section::make('SEO dan terbit')->columns(2)->schema([
                 TextInput::make('seo_title')->label('Judul SEO')->maxLength(60),

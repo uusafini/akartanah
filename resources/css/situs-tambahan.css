@@ -1,0 +1,7 @@
+/* Gaya tambahan khusus situs Laravel (di luar CSS prototipe) */
+.atp-var:has(input:checked){background:#2D4F3E;color:#FAF8EF;border-color:#2D4F3E}
+.atp-var:has(input:checked) .atp-var-h{color:rgba(250,248,239,.9)}
+.atp-var:has(input:checked) .at-old{color:#FAF8EF;opacity:.75}
+.atp-var:has(input:focus-visible){outline:2px solid #BA532D;outline-offset:2px}
+.atk-search input::-webkit-search-cancel-button{cursor:pointer}
+:focus-visible{outline:2px solid #BA532D;outline-offset:2px}
