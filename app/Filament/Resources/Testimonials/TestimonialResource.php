@@ -48,6 +48,8 @@ class TestimonialResource extends Resource
 
     protected static ?string $model = Testimonial::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleBottomCenterText;
 
     protected static string|UnitEnum|null $navigationGroup = 'Konten';
@@ -61,6 +63,12 @@ class TestimonialResource extends Resource
     protected static ?string $recordTitleAttribute = 'name';
 
     protected static int $kolomForm = 1;
+
+    public static function getNavigationBadge(): ?string { return \App\Filament\Support\Lencana::testimoni(); }
+
+    public static function getNavigationBadgeColor(): ?string { return 'gray'; }
+
+    public static function getNavigationBadgeTooltip(): ?string { return 'Testimoni belum punya izin tayang'; }
 
     public static function form(Schema $schema): Schema
     {
@@ -93,22 +101,29 @@ class TestimonialResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'avatar' => $record->photo ? \App\Support\Gambar::kecil($record->photo, 96) : \App\Filament\Support\AvatarInisial::svg($record->name),
+            'judul' => $record->name,
+            'sub' => trim($record->role.' · '.$record->city, ' ·') ?: null,
+            'kutipan' => $record->quote,
+            'badge' => [$record->status, \App\Filament\Support\Warna::status($record->status)],
+            'lencana' => [$record->consent ? ['Izin tayang', 'success'] : ['Belum ada izin', 'danger']],
+            'meta' => [$record->rating ? str_repeat('★', (int) $record->rating).' '.$record->rating.'/5' : null],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                ImageColumn::make('photo')->label('')->disk('public'),
+                ImageColumn::make('photo')->label('')->state(fn ($record) => $record->photo ? \App\Support\Gambar::kecil($record->photo, 96) : \App\Filament\Support\AvatarInisial::svg($record->name))->circular()->imageSize(36),
                 TextColumn::make('name')->label('Pelanggan')->searchable()->description(fn (Testimonial $r) => trim($r->role.' · '.$r->city, ' ·')),
                 TextColumn::make('quote')->label('Kutipan')->limit(70)->toggleable(),
                 TextColumn::make('rating')->label('Rating'),
                 IconColumn::make('consent')->label('Izin')->boolean(),
-                TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
-                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
-                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
-                    'Dikirim' => 'info',
-                    'Dibatalkan', 'Ditahan' => 'danger',
-                    default => 'gray',
-                }),
+                TextColumn::make('status')->label('Status')->badge()->color(fn (?string $state): string => \App\Filament\Support\Warna::status($state)),
             ])
             ->filters([
 

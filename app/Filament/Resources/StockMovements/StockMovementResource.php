@@ -29,9 +29,11 @@ class StockMovementResource extends Resource
 
     protected static ?string $model = StockMovement::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsUpDown;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Persediaan';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
     protected static ?int $navigationSort = 3;
 
@@ -49,6 +51,7 @@ class StockMovementResource extends Resource
         $harga = Stok::bolehLihatHarga();
 
         return $table
+            ->deferLoading()
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['item:id,code,name,unit', 'warehouse:id,name', 'user:id,name']))
             ->defaultSort('id', 'desc')
             ->columns([

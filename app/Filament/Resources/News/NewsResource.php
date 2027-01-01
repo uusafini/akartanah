@@ -48,6 +48,8 @@ class NewsResource extends Resource
 
     protected static ?string $model = News::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
     protected static string|UnitEnum|null $navigationGroup = 'Konten';
@@ -65,48 +67,60 @@ class NewsResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(static::$kolomForm)->components([
-            Section::make('Isi kabar')->columns(2)->schema([
-                TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
-                    ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
-                TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
-                Select::make('category')->label('Kategori')->options(News::KATEGORI)->default('Pengumuman')->required(),
-                DatePicker::make('date')->label('Tanggal terbit')->default(now())->required(),
-                FileUpload::make('image')->label('Gambar 16:9')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/kabar'),
-                TextInput::make('image_caption')->label('Keterangan gambar'),
-                Textarea::make('excerpt')->label('Ringkasan')->rows(2)->maxLength(400)->required()->columnSpanFull(),
-                Repeater::make('body')->label('Paragraf')->simple(Textarea::make('p')->rows(3)->required())->minItems(1)->columnSpanFull(),
-                TagsInput::make('highlights')->label('Poin penting (maks. 5)')->columnSpanFull(),
-                Select::make('cta_target')->label('Tombol di akhir')->options(['whatsapp' => 'Chat WhatsApp', 'catalog' => 'Buka katalog', 'community' => 'Halaman komunitas', 'profile' => 'Profil / standar mutu']),
-                TextInput::make('cta_label')->label('Teks tombol'),
-            ]),
-            Section::make('Tampilan dan terbit')->columns(2)->schema([
-                Toggle::make('featured')->label('Tampil di slide halaman depan'),
-                DatePicker::make('featured_until')->label('Di slide sampai'),
-                Toggle::make('pinned')->label('Sematkan di atas halaman Kabar'),
-                DatePicker::make('pinned_until')->label('Sematkan sampai')->helperText('Cocok untuk info sementara seperti jadwal libur.'),
-                    Select::make('status')->label('Status')->options(['Draf' => 'Draf', 'Perlu ditinjau' => 'Perlu ditinjau', 'Terbit' => 'Terbit', 'Diarsipkan' => 'Diarsipkan'])->default('Draf')->required()
-                        ->disableOptionWhen(fn (string $value): bool => in_array($value, ['Terbit', 'Diarsipkan']) && ! static::bolehTerbit())
-                        ->helperText('Tim Konten menyimpan draf atau mengirim untuk ditinjau; Admin dan Superadmin menerbitkan.'),
+            \Filament\Schemas\Components\Tabs::make('kabar')->persistTabInQueryString()->columnSpan(['default' => 'full', 'xl' => 'full'])->tabs([
+                \Filament\Schemas\Components\Tabs\Tab::make('Isi kabar')->schema([
+                    Section::make('Isi kabar')->columns(2)->schema([
+                        TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
+                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
+                        TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
+                        Select::make('category')->label('Kategori')->options(News::KATEGORI)->default('Pengumuman')->required(),
+                        DatePicker::make('date')->label('Tanggal terbit')->default(now())->required(),
+                        FileUpload::make('image')->label('Gambar 16:9')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/kabar'),
+                        TextInput::make('image_caption')->label('Keterangan gambar'),
+                        Textarea::make('excerpt')->label('Ringkasan')->rows(2)->maxLength(400)->required()->columnSpanFull(),
+                        Repeater::make('body')->label('Paragraf')->simple(Textarea::make('p')->rows(3)->required())->minItems(1)->columnSpanFull(),
+                        TagsInput::make('highlights')->label('Poin penting (maks. 5)')->columnSpanFull(),
+                        Select::make('cta_target')->label('Tombol di akhir')->options(['whatsapp' => 'Chat WhatsApp', 'catalog' => 'Buka katalog', 'community' => 'Halaman komunitas', 'profile' => 'Profil / standar mutu']),
+                        TextInput::make('cta_label')->label('Teks tombol'),
+                    ]),
+                ]),
+                \Filament\Schemas\Components\Tabs\Tab::make('Tampilan & terbit')->schema([
+                    Section::make('Tampilan dan terbit')->columns(2)->schema([
+                        Toggle::make('featured')->label('Tampil di slide halaman depan'),
+                        DatePicker::make('featured_until')->label('Di slide sampai'),
+                        Toggle::make('pinned')->label('Sematkan di atas halaman Kabar'),
+                        DatePicker::make('pinned_until')->label('Sematkan sampai')->helperText('Cocok untuk info sementara seperti jadwal libur.'),
+                            Select::make('status')->label('Status')->options(['Draf' => 'Draf', 'Perlu ditinjau' => 'Perlu ditinjau', 'Terbit' => 'Terbit', 'Diarsipkan' => 'Diarsipkan'])->default('Draf')->required()
+                                ->disableOptionWhen(fn (string $value): bool => in_array($value, ['Terbit', 'Diarsipkan']) && ! static::bolehTerbit())
+                                ->helperText('Tim Konten menyimpan draf atau mengirim untuk ditinjau; Admin dan Superadmin menerbitkan.'),
+                    ]),
+                ]),
             ]),
         ]);
+    }
+
+    public static function kartu($record): array
+    {
+        return [
+            'gambar' => \App\Support\Gambar::kecil($record->image, 480),
+            'rasio' => '16/9',
+            'badge' => [$record->status, \App\Filament\Support\Warna::status($record->status)],
+            'atas' => $record->category,
+            'judul' => $record->title,
+            'meta' => [$record->date?->translatedFormat('j M Y'), $record->pinned ? 'Disematkan' : null],
+        ];
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                ImageColumn::make('image')->label('')->disk('public'),
+                ImageColumn::make('image')->label('')->state(fn ($record) => \App\Support\Gambar::kecil($record->image, 160))->imageHeight(40),
                 TextColumn::make('title')->label('Judul')->searchable()->wrap()->limit(80),
                 TextColumn::make('category')->label('Kategori'),
                 TextColumn::make('date')->label('Tanggal')->date('j M Y')->sortable(),
                 IconColumn::make('pinned')->label('Sematan')->boolean(),
-                TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
-                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
-                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
-                    'Dikirim' => 'info',
-                    'Dibatalkan', 'Ditahan' => 'danger',
-                    default => 'gray',
-                }),
+                TextColumn::make('status')->label('Status')->badge()->color(fn (?string $state): string => \App\Filament\Support\Warna::status($state)),
             ])
             ->filters([
                 TrashedFilter::make(),

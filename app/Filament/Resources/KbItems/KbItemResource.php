@@ -48,6 +48,8 @@ class KbItemResource extends Resource
 
     protected static ?string $model = KbItem::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
     protected static string|UnitEnum|null $navigationGroup = 'Chat & AI';
@@ -99,13 +101,7 @@ class KbItemResource extends Resource
                 TextColumn::make('category.name')->label('Kategori')->toggleable(),
                 TextColumn::make('type')->label('Jenis')->toggleable(),
                 IconColumn::make('important')->label('Penting')->boolean(),
-                TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
-                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
-                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
-                    'Dikirim' => 'info',
-                    'Dibatalkan', 'Ditahan' => 'danger',
-                    default => 'gray',
-                }),
+                TextColumn::make('status')->label('Status')->badge()->color(fn (?string $state): string => \App\Filament\Support\Warna::status($state)),
             ])
             ->filters([
                 TrashedFilter::make(),

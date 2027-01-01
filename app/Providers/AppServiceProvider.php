@@ -24,6 +24,21 @@ class AppServiceProvider extends ServiceProvider
         // Superadmin boleh semua; peran lain mengikuti izin di database.
         Gate::before(fn ($user) => $user->hasRole('Superadmin') ? true : null);
 
+        // Dashboard: tabel ditumpuk rapi di HP, tombol Ubah per baris cukup ikon (baris sudah bisa diklik)
+        \Filament\Tables\Table::configureUsing(fn (\Filament\Tables\Table $table) => $table->stackedOnMobile());
+        \Filament\Actions\EditAction::configureUsing(fn (\Filament\Actions\EditAction $action) => $action->iconButton()->tooltip('Ubah'));
+        \Filament\Actions\ViewAction::configureUsing(fn (\Filament\Actions\ViewAction $action) => $action->iconButton()->tooltip('Lihat'));
+
+        // Tombol Simpan/Batal menempel di bawah layar pada formulir
+        \Filament\Pages\BasePage::stickyFormActions();
+
+        // Catat login terakhir pengguna dashboard
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($e) {
+            if ($e->user instanceof \App\Models\User) {
+                $e->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            }
+        });
+
         // Di hosting: semua tautan memakai https bila APP_URL https (hindari konten campuran di belakang proxy).
         if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

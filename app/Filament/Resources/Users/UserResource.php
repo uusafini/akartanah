@@ -48,6 +48,8 @@ class UserResource extends Resource
 
     protected static ?string $model = User::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static string|UnitEnum|null $navigationGroup = 'Pengaturan';
@@ -80,15 +82,30 @@ class UserResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'avatar' => $record->getFilamentAvatarUrl() ?? \App\Filament\Support\AvatarInisial::svg($record->name),
+            'judul' => $record->name,
+            'sub' => $record->job_title ?: $record->email,
+            'lencana' => [
+                ...$record->roles->map(fn ($r) => [$r->name, $r->name === 'Superadmin' ? 'success' : 'info'])->all(),
+                $record->is_active ? null : ['Nonaktif', 'danger'],
+            ],
+            'meta' => [$record->last_login_at ? 'Aktif '.$record->last_login_at->diffForHumans() : 'Belum pernah login'],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                ImageColumn::make('photo')->label('')->disk('public')->circular(),
+                ImageColumn::make('photo')->label('')->state(fn ($record) => $record->getFilamentAvatarUrl() ?? \App\Filament\Support\AvatarInisial::svg($record->name))->circular()->imageSize(36),
                 TextColumn::make('name')->label('Nama')->searchable()->description(fn (User $r) => $r->email),
                 TextColumn::make('roles.name')->label('Peran')->badge(),
                 TextColumn::make('job_title')->label('Jabatan')->toggleable(),
                 IconColumn::make('is_active')->label('Aktif')->boolean(),
+                TextColumn::make('last_login_at')->label('Terakhir aktif')->since()->sortable()->placeholder('Belum pernah'),
             ])
             ->filters([
 

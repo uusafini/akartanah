@@ -48,6 +48,8 @@ class QuickReplyResource extends Resource
 
     protected static ?string $model = QuickReply::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;
 
     protected static string|UnitEnum|null $navigationGroup = 'Chat & AI';

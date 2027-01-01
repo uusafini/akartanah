@@ -48,6 +48,16 @@ class OrderResource extends Resource
 
     protected static ?string $model = Order::class;
 
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['number', 'recipient_name', 'recipient_phone'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Pelanggan' => $record->recipient_name, 'Total' => 'Rp '.number_format((int) $record->total, 0, ',', '.'), 'Status' => $record->status];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;
 
     protected static string|UnitEnum|null $navigationGroup = 'Penjualan';
@@ -64,9 +74,7 @@ class OrderResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $n = Order::query()->where('status', 'Menunggu konfirmasi')->count();
-
-        return $n ? (string) $n : null;
+        return \App\Filament\Support\Lencana::pesanan();
     }
 
     public static function getNavigationBadgeColor(): ?string
@@ -132,20 +140,14 @@ class OrderResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('Belum ada pesanan')->emptyStateDescription('Pesanan dari website dan yang dicatat admin muncul di sini. Bagikan katalog ke pelanggan lewat WhatsApp untuk mulai menerima pesanan.')->emptyStateIcon(Heroicon::OutlinedShoppingCart)
             ->columns([
                 TextColumn::make('number')->label('Nomor')->searchable()->sortable(),
                 TextColumn::make('customer.name')->label('Pelanggan')->searchable()->description(fn (Order $r) => $r->city),
                 TextColumn::make('channel')->label('Kanal')->formatStateUsing(fn ($state) => Order::KANAL[$state] ?? $state),
                 TextColumn::make('total')->label('Total')->formatStateUsing(fn ($state) => $state === null ? '-' : 'Rp '.number_format((int) $state, 0, ',', '.'))->sortable(),
                 TextColumn::make('created_at')->label('Tanggal')->dateTime('j M Y H:i')->sortable(),
-                TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
-                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
-                    'Menunggu konfirmasi' => 'danger',
-                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
-                    'Dikirim' => 'info',
-                    'Dibatalkan', 'Ditahan' => 'danger',
-                    default => 'gray',
-                }),
+                TextColumn::make('status')->label('Status')->badge()->color(fn (?string $state): string => \App\Filament\Support\Warna::status($state)),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([

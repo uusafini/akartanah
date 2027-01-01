@@ -48,6 +48,8 @@ class PageResource extends Resource
 
     protected static ?string $model = Page::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static string|UnitEnum|null $navigationGroup = 'Konten';
@@ -93,13 +95,7 @@ class PageResource extends Resource
                 TextColumn::make('slug')->label('Alamat'),
                 IconColumn::make('show_in_footer')->label('Footer')->boolean(),
                 IconColumn::make('is_legal')->label('Hukum')->boolean(),
-                TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
-                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
-                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
-                    'Dikirim' => 'info',
-                    'Dibatalkan', 'Ditahan' => 'danger',
-                    default => 'gray',
-                }),
+                TextColumn::make('status')->label('Status')->badge()->color(fn (?string $state): string => \App\Filament\Support\Warna::status($state)),
             ])
             ->filters([
 

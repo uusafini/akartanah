@@ -48,6 +48,8 @@ class PopupResource extends Resource
 
     protected static ?string $model = Popup::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
 
     protected static string|UnitEnum|null $navigationGroup = 'Konten';
@@ -124,9 +126,29 @@ class PopupResource extends Resource
             ->openUrlInNewTab();
     }
 
+    public static function kartu($record): array
+    {
+        $kini = $record->status === 'Aktif' && \App\Support\PopupPromo::berlaku($record, now(\App\Support\PopupPromo::ZONA));
+
+        return [
+            'gambar' => \App\Support\Gambar::kecil($record->image, 480),
+            'rasio' => '4/3',
+            'badge' => [$record->status, \App\Filament\Support\Warna::status($record->status)],
+            'atas' => $record->headline,
+            'judul' => $record->title,
+            'sub' => $record->name,
+            'lencana' => [$kini ? ['Tampil sekarang', 'success'] : ['Tidak tampil sekarang', 'gray']],
+            'meta' => [
+                $record->starts_on || $record->ends_on ? trim(($record->starts_on?->translatedFormat('j M') ?? '…').' – '.($record->ends_on?->translatedFormat('j M Y') ?? '…')) : 'Tanpa batas tanggal',
+                'Prioritas '.$record->priority,
+            ],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('Belum ada popup promo')->emptyStateDescription('Buat popup untuk menawarkan promo kepada pengunjung website.')->emptyStateIcon(Heroicon::OutlinedMegaphone)
             ->columns([
                 TextColumn::make('name')->label('Popup')->searchable()->description(fn (Popup $r) => $r->title),
                 TextColumn::make('starts_on')->label('Mulai')->date('j M Y'),
@@ -135,13 +157,7 @@ class PopupResource extends Resource
                 IconColumn::make('tampil_kini')->label('Tampil sekarang')->boolean()
                     ->state(fn (Popup $r) => $r->status === 'Aktif' && \App\Support\PopupPromo::berlaku($r, now(\App\Support\PopupPromo::ZONA)))
                     ->tooltip('Aktif dan berlaku pada tanggal, hari, dan jam ini (WIB)'),
-                TextColumn::make('status')->label('Status')->badge()->color(fn (string $state): string => match ($state) {
-                    'Terbit', 'Aktif', 'Tampil', 'Lolos', 'Selesai', 'Dibayar' => 'success',
-                    'Perlu ditinjau', 'Uji pasar', 'Menunggu uji', 'Menunggu bayar', 'Dikemas' => 'warning',
-                    'Dikirim' => 'info',
-                    'Dibatalkan', 'Ditahan' => 'danger',
-                    default => 'gray',
-                }),
+                TextColumn::make('status')->label('Status')->badge()->color(fn (?string $state): string => \App\Filament\Support\Warna::status($state)),
             ])
             ->filters([
 

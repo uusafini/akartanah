@@ -50,11 +50,13 @@ class BatchResource extends Resource
 
     protected static ?string $model = Batch::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBeaker;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Produksi & mutu';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 11;
 
     protected static ?string $modelLabel = 'batch';
 

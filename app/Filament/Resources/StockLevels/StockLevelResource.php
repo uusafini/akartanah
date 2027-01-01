@@ -30,9 +30,11 @@ class StockLevelResource extends Resource
 
     protected static ?string $model = StockLevel::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Persediaan';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
     protected static ?int $navigationSort = 2;
 
@@ -62,6 +64,7 @@ class StockLevelResource extends Resource
         $harga = Stok::bolehLihatHarga();
 
         return $table
+            ->deferLoading()
             ->modifyQueryUsing(fn (Builder $query) => $query->join('items', 'items.id', '=', 'stock_levels.item_id')
                 ->where('items.is_active', true)->select('stock_levels.*')->with(['item', 'warehouse']))
             ->defaultSort('items.code')

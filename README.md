@@ -278,3 +278,13 @@ Hasil pencarian tujuan di-cache 7 hari dan tarif 6 jam agar hemat kuota.
 - Tampil di beranda, katalog, produk, panduan, kabar, layanan, profil, dan pencarian. Tidak tampil di keranjang, checkout, status pesanan, cek batch, dan halaman legal.
 - Tombol **Pratinjau** membuka beranda dengan popup langsung tampil (juga untuk Draf), hanya untuk tim yang login, tanpa memengaruhi hitungan frekuensi.
 - Harga coret wajib lebih tinggi dari harga promo dan harus harga normal yang benar-benar berlaku.
+
+## Tampilan dashboard
+
+- Halaman Produk, Artikel, Kabar, Testimoni, Hasil kerja, Popup promo, Pelanggan, Pengguna, dan Barang punya tombol **Daftar / Kartu** di kiri kotak Cari. Pilihan disimpan per pengguna (kolom `users.preferences`). Di HP, bawaannya Kartu.
+- Isi kartu diatur di `Resource::kartu($record)`; tampilannya di `resources/views/filament/tabel/kartu.blade.php`, gaya di `public/css/akartanah.css` (awalan `atd-`).
+- Gambar tabel/kartu memakai thumbnail WebP (`App\Support\Gambar::kecil`), dibuat sekali di `storage/app/public/kecil/`.
+- Huruf dan foto profil inisial dari server sendiri (tanpa fonts.bunny.net / ui-avatars.com).
+- Menu: 6 grup (Gudang = persediaan, pembelian, produksi). Lencana hanya untuk yang perlu tindakan. Pencarian global: produk, pesanan, pelanggan, artikel, barang.
+- Formulir Produk, Artikel, Kabar, Pembelian memakai tab; tombol Simpan menempel di bawah; peringatan bila meninggalkan halaman dengan perubahan belum disimpan.
+- Kode produk lama dari data awal dirapikan otomatis (`App\Support\KodeProduk`), termasuk tautan produk terkait di artikel.

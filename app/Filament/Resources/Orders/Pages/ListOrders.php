@@ -16,4 +16,9 @@ class ListOrders extends ListRecords
             CreateAction::make(),
         ];
     }
+
+    public function getTabs(): array
+    {
+        return \App\Filament\Support\TabStatus::buat(\App\Models\Order::class, ['Perlu dikonfirmasi' => 'Menunggu konfirmasi', 'Menunggu bayar' => 'Menunggu bayar', 'Perlu dikirim' => ['Dibayar', 'Dikemas'], 'Dikirim' => 'Dikirim', 'Selesai' => 'Selesai', 'Dibatalkan' => 'Dibatalkan']);
+    }
 }

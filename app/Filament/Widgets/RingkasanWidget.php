@@ -65,6 +65,8 @@ class RingkasanWidget extends Widget
             ->whereNotNull('due_on')->whereDate('due_on', '<=', today()->addDays(7))->count() : 0;
         $belumDiterima = $user->can('stok.lihat') || $user->can('pembelian.lihat') ? \App\Models\Purchase::query()->where('is_cancelled', false)->where('receive_status', '!=', 'Diterima')->count() : 0;
 
+        $batchUji = \App\Models\Batch::query()->where('status', 'Menunggu uji')->count();
+
         $perhatian = array_values(array_filter([
             $hutangTempo ? ['teks' => "$hutangTempo nota pembelian jatuh tempo dalam 7 hari", 'url' => \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'hutang'])] : null,
             $belumDiterima ? ['teks' => "$belumDiterima nota pembelian barangnya belum diterima lengkap", 'url' => \App\Filament\Resources\Purchases\PurchaseResource::canViewAny() ? \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'terima']) : null] : null,
@@ -74,6 +76,7 @@ class RingkasanWidget extends Widget
             $tinjauArtikel ? ['teks' => "$tinjauArtikel tulisan menunggu ditinjau sebelum terbit", 'url' => $user->can('artikel.lihat') ? ArticleResource::getUrl() : null] : null,
             $stokMenipis ? ['teks' => "$stokMenipis barang stoknya di bawah batas minimum", 'url' => $user->can('stok.lihat') ? \App\Filament\Resources\StockLevels\StockLevelResource::getUrl() : null] : null,
             $kbKedaluwarsa ? ['teks' => "$kbKedaluwarsa item basis pengetahuan sudah lewat masa berlaku", 'url' => $user->can('chat.lihat') ? KbItemResource::getUrl() : null] : null,
+            $batchUji ? ['teks' => "$batchUji batch produksi menunggu uji mutu", 'url' => $user->can('batch.lihat') ? \App\Filament\Resources\Batches\BatchResource::getUrl() : null] : null,
             $testiTanpaIzin ? ['teks' => "$testiTanpaIzin testimoni belum punya izin tayang", 'url' => $user->can('website.lihat') ? TestimonialResource::getUrl() : null] : null,
         ]));
 
@@ -89,6 +92,11 @@ class RingkasanWidget extends Widget
             'produkAktif' => Product::query()->where('status', 'Aktif')->count(),
             'produkUji' => Product::query()->where('status', 'Uji pasar')->count(),
             'kbAktif' => KbItem::query()->where('status', 'Aktif')->count(),
+            'lihatPelanggan' => $user->can('pelanggan.lihat'),
+            'pelangganBaru' => \App\Models\Customer::query()->where('created_at', '>=', now()->subDays(30))->count(),
+            'pelangganTotal' => \App\Models\Customer::query()->count(),
+            'urlPelanggan' => \App\Filament\Resources\Customers\CustomerResource::getUrl(),
+            'urlKatalog' => route('katalog'),
             'personaAktif' => Persona::query()->where('is_active', true)->count(),
             'grafik' => $grafik,
             'puncak' => $puncak,

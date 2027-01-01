@@ -37,11 +37,13 @@ class RecipeResource extends Resource
 
     protected static ?string $model = Recipe::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Produksi & mutu';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 9;
 
     protected static ?string $modelLabel = 'resep';
 

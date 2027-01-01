@@ -48,6 +48,8 @@ class PersonaResource extends Resource
 
     protected static ?string $model = Persona::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
 
     protected static string|UnitEnum|null $navigationGroup = 'Chat & AI';

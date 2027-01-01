@@ -48,6 +48,8 @@ class KbCategoryResource extends Resource
 
     protected static ?string $model = KbCategory::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
 
     protected static string|UnitEnum|null $navigationGroup = 'Chat & AI';

@@ -13,5 +13,8 @@ class DatabaseSeeder extends Seeder
             DataAwalSeeder::class,
             ProyekSeeder::class,
         ]);
+
+        // Kode produk dari data awal dirapikan (q1, p15, … → AT-PT-NEEM, …)
+        \App\Support\KodeProduk::rapikan();
     }
 }

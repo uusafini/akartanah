@@ -48,11 +48,13 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->darkMode(true)
             ->sidebarCollapsibleOnDesktop()
+            ->unsavedChangesAlerts()
             ->databaseNotifications(false)
-            ->navigationGroups(['Penjualan', 'Katalog', 'Persediaan', 'Pembelian', 'Produksi & mutu', 'Konten', 'Chat & AI', 'Pengaturan'])
+            ->navigationGroups(['Penjualan', 'Katalog', 'Gudang', 'Konten', 'Chat & AI', 'Pengaturan'])
             ->navigationItems([
                 \Filament\Navigation\NavigationItem::make('Hutang')
-                    ->group('Pembelian')->sort(3)->icon(\Filament\Support\Icons\Heroicon::OutlinedReceiptPercent)
+                    ->group('Gudang')->sort(8)
+                    ->badge(fn () => \App\Filament\Support\Lencana::hutang(), color: 'danger')->icon(\Filament\Support\Icons\Heroicon::OutlinedReceiptPercent)
                     ->url(fn (): string => \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'hutang']))
                     ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.purchases.index') && request()->query('tab') === 'hutang')
                     ->visible(fn (): bool => \App\Support\Stok::bolehLihatHarga()),
@@ -64,12 +66,13 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
-            ->font('Plus Jakarta Sans')
+            ->font('Plus Jakarta Sans', url: asset('css/admin-font.css'), provider: \Filament\FontProviders\LocalFontProvider::class)
+            ->defaultAvatarProvider(\App\Filament\Support\AvatarInisial::class)
             ->sidebarWidth('16.5rem')
             ->maxContentWidth('full')
+            ->renderHook(PanelsRenderHook::HEAD_START, fn () => new \Illuminate\Support\HtmlString('<script>try{document.cookie="at_layar="+(innerWidth<640?"hp":"lebar")+";path=/;max-age=31536000;samesite=lax"}catch(e){}</script>'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="'.asset('css/akartanah.css').'?v='.@filemtime(public_path('css/akartanah.css')).'">')
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.hooks.sapaan'))
-            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.hooks.sidebar-kaki'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.hooks.tombol-tema'))
             ->middleware([
                 DisableBladeIconComponents::class,

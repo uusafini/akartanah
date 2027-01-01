@@ -30,11 +30,13 @@ class SupplierResource extends Resource
 
     protected static ?string $model = Supplier::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pembelian';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 6;
 
     protected static ?string $modelLabel = 'pemasok';
 

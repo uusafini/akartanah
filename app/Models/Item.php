@@ -61,7 +61,8 @@ class Item extends Model
 
     public function totalStok(): float
     {
-        return (float) ($this->total_qty ?? $this->levels()->sum('qty'));
+        // total_qty dari withSum bernilai null bila belum ada stok; jangan query ulang per baris
+        return (float) (array_key_exists('total_qty', $this->attributes) ? $this->total_qty : $this->levels()->sum('qty'));
     }
 
     public function keadaan(): string

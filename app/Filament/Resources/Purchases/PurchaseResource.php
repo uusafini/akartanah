@@ -46,11 +46,13 @@ class PurchaseResource extends Resource
 
     protected static ?string $model = Purchase::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pembelian';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $modelLabel = 'pembelian';
 
@@ -145,75 +147,81 @@ class PurchaseResource extends Resource
         $kunci = fn (?Purchase $record) => $record && ! $record->bisaDiubah();
 
         return $schema->columns(1)->components([
-            Section::make('Nota')->columns(3)->disabled($kunci)
-                ->description(fn (?Purchase $record) => $record && ! $record->bisaDiubah()
-                    ? ($record->is_cancelled ? 'Nota ini dibatalkan.' : 'Barang sudah diterima, jadi isi dan biaya nota terkunci agar harga pokok tidak berubah.')
-                    : null)
-                ->schema([
-                    Select::make('supplier_id')->label('Pemasok')->required()->searchable()->preload()->live()
-                        ->relationship('supplier', 'name', fn ($query) => $query->where('is_active', true))
-                        ->createOptionModalHeading('Pemasok baru')->createOptionForm([
-                            TextInput::make('name')->label('Nama pemasok')->required(),
-                            TextInput::make('phone')->label('WhatsApp / telepon'),
-                            TextInput::make('city')->label('Kota'),
-                            TextInput::make('payment_terms_days')->label('Termin bayar (hari)')->numeric()->default(0),
-                        ])
-                        ->afterStateUpdated(fn ($state, Get $get, Set $set) => static::aturJatuhTempo($state, $get('purchased_on'), $set)),
-                    DatePicker::make('purchased_on')->label('Tanggal nota')->default(today())->required()->native(false)->maxDate(today())->live()
-                        ->afterStateUpdated(fn ($state, Get $get, Set $set) => static::aturJatuhTempo($get('supplier_id'), $state, $set)),
-                    Select::make('warehouse_id')->label('Masuk ke gudang')->required()->native(false)
-                        ->options(fn () => Warehouse::query()->where('is_active', true)->pluck('name', 'id'))
-                        ->default(fn () => Warehouse::query()->where('is_active', true)->value('id')),
-                    TextInput::make('supplier_invoice')->label('Nomor nota pemasok')->maxLength(60),
-                    DatePicker::make('due_on')->label('Jatuh tempo')->native(false)
-                        ->helperText('Terisi otomatis dari termin pemasok. Kosong = tunai.'),
-                ]),
-            Section::make('Barang')->disabled($kunci)->schema([
-                Repeater::make('items')->relationship()->hiddenLabel()->orderColumn('sort')->columns(12)->minItems(1)
-                    ->addActionLabel('Tambah barang')->reorderable(false)->live()
-                    ->schema([
-                        Select::make('item_id')->label('Barang')->required()->searchable()->columnSpan(6)->live()
-                            ->options(fn () => Item::query()->aktif()->whereIn('procurement', ['Beli', 'Beli & produksi'])->orderBy('code')->get()
-                                ->mapWithKeys(fn (Item $i) => [$i->id => $i->code.' · '.$i->name]))
-                            ->afterStateUpdated(function ($state, Set $set) {
-                                $item = $state ? Item::query()->with('units')->find($state) : null;
-                                $satuan = $item?->units->first();
-                                $set('unit_name', $satuan?->name ?? $item?->unit);
-                                $set('unit_factor', (float) ($satuan?->factor ?? 1));
-                            }),
-                        Select::make('unit_name')->label('Satuan beli')->required()->native(false)->columnSpan(3)->live()
-                            ->options(fn (Get $get) => static::satuan($get('item_id')))
-                            ->afterStateUpdated(fn ($state, Get $get, Set $set) => $set('unit_factor', static::faktor($get('item_id'), $state))),
-                        Hidden::make('unit_factor')->default(1),
-                        TextInput::make('qty')->label('Jumlah')->numeric()->required()->gt(0)->columnSpan(3)->live(onBlur: true),
-                        TextInput::make('price')->label('Harga per satuan (Rp)')->numeric()->required()->minValue(0)->columnSpan(3)->live(onBlur: true),
-                        Placeholder::make('jumlah_baris')->label('Nilai baris')->columnSpan(3)
-                            ->content(fn (Get $get) => static::rupiah((float) $get('qty') * (float) $get('price'))),
-                        Hidden::make('received_qty')->dehydrated(false),
-                        Placeholder::make('diterima')->label('Sudah diterima')->columnSpan(6)
-                            ->visibleOn('edit')
-                            ->content(fn (Get $get) => Item::angka((float) $get('received_qty')).' dari '.Item::angka((float) $get('qty')).' '.$get('unit_name')),
+            \Filament\Schemas\Components\Tabs::make('pembelian')->persistTabInQueryString()->columnSpan(['default' => 'full', 'xl' => 'full'])->tabs([
+                \Filament\Schemas\Components\Tabs\Tab::make('Nota & barang')->schema([
+                    Section::make('Nota')->columns(3)->disabled($kunci)
+                        ->description(fn (?Purchase $record) => $record && ! $record->bisaDiubah()
+                            ? ($record->is_cancelled ? 'Nota ini dibatalkan.' : 'Barang sudah diterima, jadi isi dan biaya nota terkunci agar harga pokok tidak berubah.')
+                            : null)
+                        ->schema([
+                            Select::make('supplier_id')->label('Pemasok')->required()->searchable()->preload()->live()
+                                ->relationship('supplier', 'name', fn ($query) => $query->where('is_active', true))
+                                ->createOptionModalHeading('Pemasok baru')->createOptionForm([
+                                    TextInput::make('name')->label('Nama pemasok')->required(),
+                                    TextInput::make('phone')->label('WhatsApp / telepon'),
+                                    TextInput::make('city')->label('Kota'),
+                                    TextInput::make('payment_terms_days')->label('Termin bayar (hari)')->numeric()->default(0),
+                                ])
+                                ->afterStateUpdated(fn ($state, Get $get, Set $set) => static::aturJatuhTempo($state, $get('purchased_on'), $set)),
+                            DatePicker::make('purchased_on')->label('Tanggal nota')->default(today())->required()->native(false)->maxDate(today())->live()
+                                ->afterStateUpdated(fn ($state, Get $get, Set $set) => static::aturJatuhTempo($get('supplier_id'), $state, $set)),
+                            Select::make('warehouse_id')->label('Masuk ke gudang')->required()->native(false)
+                                ->options(fn () => Warehouse::query()->where('is_active', true)->pluck('name', 'id'))
+                                ->default(fn () => Warehouse::query()->where('is_active', true)->value('id')),
+                            TextInput::make('supplier_invoice')->label('Nomor nota pemasok')->maxLength(60),
+                            DatePicker::make('due_on')->label('Jatuh tempo')->native(false)
+                                ->helperText('Terisi otomatis dari termin pemasok. Kosong = tunai.'),
+                        ]),
+                    Section::make('Barang')->disabled($kunci)->schema([
+                        Repeater::make('items')->relationship()->hiddenLabel()->orderColumn('sort')->columns(12)->minItems(1)
+                            ->addActionLabel('Tambah barang')->reorderable(false)->live()
+                            ->schema([
+                                Select::make('item_id')->label('Barang')->required()->searchable()->columnSpan(6)->live()
+                                    ->options(fn () => Item::query()->aktif()->whereIn('procurement', ['Beli', 'Beli & produksi'])->orderBy('code')->get()
+                                        ->mapWithKeys(fn (Item $i) => [$i->id => $i->code.' · '.$i->name]))
+                                    ->afterStateUpdated(function ($state, Set $set) {
+                                        $item = $state ? Item::query()->with('units')->find($state) : null;
+                                        $satuan = $item?->units->first();
+                                        $set('unit_name', $satuan?->name ?? $item?->unit);
+                                        $set('unit_factor', (float) ($satuan?->factor ?? 1));
+                                    }),
+                                Select::make('unit_name')->label('Satuan beli')->required()->native(false)->columnSpan(3)->live()
+                                    ->options(fn (Get $get) => static::satuan($get('item_id')))
+                                    ->afterStateUpdated(fn ($state, Get $get, Set $set) => $set('unit_factor', static::faktor($get('item_id'), $state))),
+                                Hidden::make('unit_factor')->default(1),
+                                TextInput::make('qty')->label('Jumlah')->numeric()->required()->gt(0)->columnSpan(3)->live(onBlur: true),
+                                TextInput::make('price')->label('Harga per satuan (Rp)')->numeric()->required()->minValue(0)->columnSpan(3)->live(onBlur: true),
+                                Placeholder::make('jumlah_baris')->label('Nilai baris')->columnSpan(3)
+                                    ->content(fn (Get $get) => static::rupiah((float) $get('qty') * (float) $get('price'))),
+                                Hidden::make('received_qty')->dehydrated(false),
+                                Placeholder::make('diterima')->label('Sudah diterima')->columnSpan(6)
+                                    ->visibleOn('edit')
+                                    ->content(fn (Get $get) => Item::angka((float) $get('received_qty')).' dari '.Item::angka((float) $get('qty')).' '.$get('unit_name')),
+                            ]),
                     ]),
-            ]),
-            Section::make('Biaya dan total')->columns(4)->disabled($kunci)
-                ->description('Ongkir, biaya lain, dan diskon dibagi ke tiap barang sesuai nilainya dan masuk harga pokok. PPN dicatat terpisah, tidak masuk harga pokok.')
-                ->schema([
-                    TextInput::make('shipping')->label('Ongkir (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
-                    TextInput::make('other_cost')->label('Biaya lain (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
-                    TextInput::make('discount')->label('Diskon (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
-                    TextInput::make('tax')->label('PPN (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
-                    Placeholder::make('subtotal_tampil')->label('Subtotal barang')
-                        ->content(fn (Get $get) => static::rupiah(static::subtotalForm($get))),
-                    Placeholder::make('total_tampil')->label('Total nota')
-                        ->content(fn (Get $get) => static::rupiah(max(0, static::subtotalForm($get) + (float) $get('shipping') + (float) $get('other_cost') - (float) $get('discount') + (float) $get('tax')))),
-                    Placeholder::make('status_tampil')->label('Status')->visibleOn('edit')->columnSpan(2)
-                        ->content(fn (?Purchase $record) => $record ? $record->receive_status.' · '.$record->payment_status
-                            .($record->paid ? ' · dibayar '.static::rupiah($record->paid).', sisa '.static::rupiah($record->sisaBayar()) : '') : '-'),
+                    Section::make('Biaya dan total')->columns(4)->disabled($kunci)
+                        ->description('Ongkir, biaya lain, dan diskon dibagi ke tiap barang sesuai nilainya dan masuk harga pokok. PPN dicatat terpisah, tidak masuk harga pokok.')
+                        ->schema([
+                            TextInput::make('shipping')->label('Ongkir (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            TextInput::make('other_cost')->label('Biaya lain (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            TextInput::make('discount')->label('Diskon (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            TextInput::make('tax')->label('PPN (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            Placeholder::make('subtotal_tampil')->label('Subtotal barang')
+                                ->content(fn (Get $get) => static::rupiah(static::subtotalForm($get))),
+                            Placeholder::make('total_tampil')->label('Total nota')
+                                ->content(fn (Get $get) => static::rupiah(max(0, static::subtotalForm($get) + (float) $get('shipping') + (float) $get('other_cost') - (float) $get('discount') + (float) $get('tax')))),
+                            Placeholder::make('status_tampil')->label('Status')->visibleOn('edit')->columnSpan(2)
+                                ->content(fn (?Purchase $record) => $record ? $record->receive_status.' · '.$record->payment_status
+                                    .($record->paid ? ' · dibayar '.static::rupiah($record->paid).', sisa '.static::rupiah($record->sisaBayar()) : '') : '-'),
+                        ]),
                 ]),
-            Section::make('Lampiran dan catatan')->columns(2)->schema([
-                FileUpload::make('invoice_file')->label('Foto nota')->image()->disk('local')->directory('nota-pembelian')->visibility('private')
-                    ->maxSize(5120)->imageResizeMode('contain')->imageResizeTargetWidth('1600')->imageResizeUpscale(false)->openable()->downloadable(),
-                Textarea::make('notes')->label('Catatan')->rows(4),
+                \Filament\Schemas\Components\Tabs\Tab::make('Lampiran & catatan')->schema([
+                    Section::make('Lampiran dan catatan')->columns(2)->schema([
+                        FileUpload::make('invoice_file')->label('Foto nota')->image()->disk('local')->directory('nota-pembelian')->visibility('private')
+                            ->maxSize(5120)->imageResizeMode('contain')->imageResizeTargetWidth('1600')->imageResizeUpscale(false)->openable()->downloadable(),
+                        Textarea::make('notes')->label('Catatan')->rows(4),
+                    ]),
+                ]),
             ]),
         ]);
     }

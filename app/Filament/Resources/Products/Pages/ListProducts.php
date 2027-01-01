@@ -4,10 +4,15 @@ namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
 use Filament\Actions\CreateAction;
+use App\Filament\Concerns\PunyaTampilanKartu;
 use Filament\Resources\Pages\ListRecords;
 
 class ListProducts extends ListRecords
 {
+    use PunyaTampilanKartu;
+
+    protected static string $tampilanBawaan = 'kartu';
+
     protected static string $resource = ProductResource::class;
 
     protected function getHeaderActions(): array
@@ -15,5 +20,10 @@ class ListProducts extends ListRecords
         return [
             CreateAction::make(),
         ];
+    }
+
+    public function getTabs(): array
+    {
+        return \App\Filament\Support\TabStatus::buat(\App\Models\Product::class, ['Aktif' => 'Aktif', 'Uji pasar' => 'Uji pasar', 'Nonaktif' => 'Nonaktif']);
     }
 }

@@ -48,11 +48,13 @@ class WarehouseResource extends Resource
 
     protected static ?string $model = Warehouse::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Persediaan';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 13;
 
     protected static ?string $modelLabel = 'gudang';
 

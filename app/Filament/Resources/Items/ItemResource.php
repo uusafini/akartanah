@@ -45,9 +45,19 @@ class ItemResource extends Resource
 
     protected static ?string $model = Item::class;
 
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['code', 'name'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Kode' => $record->code, 'Jenis' => $record->type];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Persediaan';
+    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
     protected static ?int $navigationSort = 1;
 
@@ -57,10 +67,6 @@ class ItemResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    public static function getGloballySearchableAttributes(): array
-    {
-        return ['code', 'name'];
-    }
 
     public static function getEloquentQuery(): Builder
     {
@@ -115,11 +121,31 @@ class ItemResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        $stok = $record->totalStok();
+        $min = (float) $record->min_stock;
+        $keadaan = $record->keadaan();
+        $warna = match ($keadaan) { 'Habis' => 'danger', 'Menipis' => 'warning', default => 'success' };
+        $harga = \App\Support\Stok::bolehLihatHarga();
+
+        return [
+            'atas' => $record->code,
+            'judul' => $record->name,
+            'sub' => $record->type,
+            'angka' => \App\Models\Item::angka($stok).' '.$record->unit,
+            'bilah' => ['persen' => $min > 0 ? $stok / ($min * 2) * 100 : ($stok > 0 ? 100 : 0), 'warna' => $warna, 'label' => $keadaan],
+            'badge' => [$stok <= 0 ? 'Belum ada stok' : $keadaan, $warna],
+            'meta' => [$min > 0 ? 'min '.\App\Models\Item::angka($min) : null, $harga ? 'HPP Rp '.\App\Models\Item::angka($record->avg_cost, 0) : null, $record->procurement],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         $harga = Stok::bolehLihatHarga();
 
         return $table
+            ->deferLoading()
             ->defaultSort('code')
             ->columns([
                 TextColumn::make('code')->label('Kode')->searchable()->sortable()->weight('bold')->size('sm'),

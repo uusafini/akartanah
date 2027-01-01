@@ -36,6 +36,8 @@ class ProjectResource extends Resource
 
     protected static ?string $model = Project::class;
 
+    protected static bool $isGloballySearchable = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
     protected static string|UnitEnum|null $navigationGroup = 'Konten';
@@ -85,13 +87,27 @@ class ProjectResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'gambar' => \App\Support\Gambar::kecil($record->image, 480),
+            'rasio' => '4/3',
+            'badge' => [$record->status, $record->status === 'Tampil' ? 'success' : 'gray'],
+            'atas' => $record->tag,
+            'judul' => $record->title,
+            'sub' => $record->keterangan() ?: null,
+            'lencana' => [$record->is_sample ? ['Contoh', 'warning'] : ['Asli', 'success']],
+            'meta' => ['Urutan '.$record->sort],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->reorderable('sort')
             ->defaultSort('sort')
             ->columns([
-                ImageColumn::make('image')->label('')->disk('public')->imageHeight(56),
+                ImageColumn::make('image')->label('')->state(fn ($record) => \App\Support\Gambar::kecil($record->image, 160))->imageHeight(48),
                 TextColumn::make('title')->label('Proyek')->searchable()->wrap()
                     ->description(fn (Project $r) => $r->keterangan()),
                 TextColumn::make('tag')->label('Label')->badge()->color('gray'),
