@@ -10,6 +10,8 @@
     $menit = max(2, (int) ceil(str_word_count(strip_tags($a->summary.' '.implode(' ', (array) $a->steps).' '.$a->note.' '.$a->body)) / 180));
     $tanggal = $a->published_at ?? $a->created_at;
     $berikut = $lainnya->first();
+    // Artikel bertata letak khusus (dari prototipe) membawa judul, ringkasan, dan isinya sendiri di kolom body.
+    $khusus = $a->body && str_contains($a->body, 'class="art-h"');
 @endphp
 @push('head')
     <meta property="article:published_time" content="{{ $tanggal?->toIso8601String() }}">
@@ -31,11 +33,17 @@
     'mainEntityOfPage' => route('panduan.show', $a->slug),
     'step' => count((array) $a->steps) >= 2 ? collect($a->steps)->values()->map(fn ($s, $i) => ['@type' => 'HowToStep', 'position' => $i + 1, 'text' => preg_replace('/^\d+\.\s*/', '', $s)])->all() : null,
 ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-@if ($a->faq)
+@php
+    $faqJsonLd = collect($a->faq ?? [])->map(fn ($f) => ['q' => $f['q'] ?? '', 'a' => $f['a'] ?? '']);
+    if ($khusus && preg_match_all('#<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>#s', $a->body, $m, PREG_SET_ORDER)) {
+        $faqJsonLd = $faqJsonLd->merge(collect($m)->map(fn ($x) => ['q' => trim(strip_tags($x[1])), 'a' => trim(preg_replace('/\s+/', ' ', strip_tags($x[2])))]));
+    }
+@endphp
+@if ($faqJsonLd->isNotEmpty())
 <script type="application/ld+json">{!! json_encode([
     '@context' => 'https://schema.org',
     '@type' => 'FAQPage',
-    'mainEntity' => collect($a->faq)->map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'] ?? '', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a'] ?? '']])->values()->all(),
+    'mainEntity' => $faqJsonLd->map(fn ($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]])->values()->all(),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endif
 <script type="application/ld+json">{!! json_encode([
@@ -50,6 +58,20 @@
 @endpush
 
 @section('penuh')
+@if ($khusus)
+<div id="atpg" class="on at-statis" aria-label="{{ $a->title }}">
+    <div class="pg">
+        <div class="bar">
+            <a href="{{ route('panduan.index', array_filter(['pilar' => $a->pillar])) }}" aria-label="Kembali ke daftar panduan" class="bk at-hit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+            <div class="bt"><small>Panduan · {{ $a->pillar ?: 'Artikel' }}</small><b>{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::before($a->title, ':'), 40) }}</b></div>
+            <button type="button" data-bagikan="{{ route('panduan.show', $a->slug) }}" data-judul="{{ $a->title }}" aria-label="Bagikan artikel" class="sh at-hit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></button>
+        </div>
+        <article>{!! $a->body !!}</article>
+        @include('situs.partials.footer')
+        <div class="pb-8"></div>
+    </div>
+</div>
+@else
 <div class="w-full min-h-screen sm:min-h-[calc(100vh-2rem)] flex flex-col bg-[#F6F4EE] box-border">
     <div class="sticky top-0 sm:top-4 z-30 h-[64px] px-4 border-b border-[#E4DDCF] flex items-center justify-between gap-3 bg-[#FFFFFF] shadow-2xs shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -190,4 +212,5 @@
         </div>
     </article>
 </div>
+@endif
 @endsection

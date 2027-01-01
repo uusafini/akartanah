@@ -69,7 +69,7 @@ class ArticleResource extends Resource
                 TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
                     ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
                 TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
-                Select::make('pillar')->label('Pilar')->options(['Urban Farming' => 'Urban Farming', 'Media Tanam' => 'Media Tanam', 'Hobi & Ruang Hidup' => 'Hobi & Ruang Hidup', 'Masa Depan & Pensiun' => 'Masa Depan & Pensiun']),
+                Select::make('pillar')->label('Pilar')->options(fn () => collect(array_keys(config('situs.warna_pilar')))->mapWithKeys(fn ($p) => [$p => $p])->all()),
                 TextInput::make('audience')->label('Untuk siapa'),
                 TextInput::make('author')->label('Penulis')->default('Tim Agronomi AkarTanah'),
                 Textarea::make('excerpt')->label('Ringkasan kartu')->rows(2)->maxLength(400)->columnSpanFull(),
@@ -88,6 +88,11 @@ class ArticleResource extends Resource
                 TagsInput::make('related_products')->label('Kode produk terkait')->columnSpanFull(),
                 FileUpload::make('image')->label('Gambar')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/artikel')->columnSpanFull(),
             ]),
+            Section::make('Isi HTML (artikel tata letak khusus)')
+                ->description('Artikel dari prototipe yang tata letaknya khusus. Ubah teks di antara tag dengan hati-hati; jangan menghapus tag atau atribut class.')
+                ->visible(fn ($record) => filled($record?->body))->collapsed()->schema([
+                    Textarea::make('body')->label('HTML')->rows(24)->extraInputAttributes(['style' => 'font-family:ui-monospace,Menlo,monospace;font-size:12px']),
+                ]),
             Section::make('SEO dan terbit')->columns(2)->schema([
                 TextInput::make('seo_title')->label('Judul SEO')->maxLength(60),
                 TextInput::make('focus_keyword')->label('Kata kunci utama'),

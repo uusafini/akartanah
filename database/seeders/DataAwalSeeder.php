@@ -94,6 +94,22 @@ class DataAwalSeeder extends Seeder
         }
     }
 
+    private function isiKhusus(string $slug): ?string
+    {
+        $file = database_path("seeders/data/artikel/{$slug}.html");
+
+        return is_file($file) ? file_get_contents($file) : null;
+    }
+
+    private function ringkasanKhusus(string $slug): ?string
+    {
+        static $data = null;
+        $data ??= json_decode((string) @file_get_contents(database_path('seeders/data/artikel/_ringkasan.json')), true) ?: [];
+        $teks = $data[$slug] ?? null;
+
+        return $teks ? \Illuminate\Support\Str::limit($teks, 155, '…') : null;
+    }
+
     /** Lima produk yang tampil sebagai "Produk pilihan" di beranda prototipe. */
     private const UNGGULAN = ['pg1' => 1, 'p1' => 2, 'p3' => 3, 'p52' => 4, 'p4' => 5];
 
@@ -114,7 +130,9 @@ class DataAwalSeeder extends Seeder
                 'faq' => $a['faq'] ?? [],
                 'references' => $a['references'] ?? [],
                 'related_products' => $a['related_products'] ?? [],
-                'body' => ! empty($a['custom_layout']) ? 'Artikel bertata letak khusus dari prototipe. Isi lengkapnya dipindahkan saat halaman situs dibuat.' : null,
+                // Artikel bertata letak khusus: isi HTML lengkap ada di database/seeders/data/artikel/{slug}.html
+                'body' => ! empty($a['custom_layout']) ? $this->isiKhusus($a['slug']) : null,
+                'seo_description' => ! empty($a['custom_layout']) ? $this->ringkasanKhusus($a['slug']) : ($a['seo_description'] ?? null),
                 'image' => $a['image'] ?? null,
                 'status' => 'Terbit',
                 'published_at' => $a['published_at'],

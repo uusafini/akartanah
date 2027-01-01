@@ -5,3 +5,8 @@
 .atp-var:has(input:focus-visible){outline:2px solid #BA532D;outline-offset:2px}
 .atk-search input::-webkit-search-cancel-button{cursor:pointer}
 :focus-visible{outline:2px solid #BA532D;outline-offset:2px}
+/* Artikel bertata letak khusus tampil sebagai halaman biasa, bukan lapisan melayang seperti di prototipe */
+#atpg.at-statis{position:static;inset:auto;z-index:auto;display:block;background:transparent;opacity:1;transition:none}
+#atpg.at-statis .pg{position:static;top:auto;bottom:auto;left:auto;margin:0;width:100%;max-width:none;height:auto;overflow:visible;transform:none;border-radius:0;clip-path:none;box-shadow:none;background:#F6F4EE}
+@media (min-width:40rem){#atpg.at-statis .pg{border-radius:34px}#atpg.at-statis .bar{top:1rem;border-radius:34px 34px 0 0}}
+#atpg.at-statis .bar a.bk{color:#242926}

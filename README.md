@@ -47,8 +47,12 @@ Mengubah tampilan: template ada di `resources/views/situs`. Setelah menambah kel
 jalankan sekali `npm install` lalu `npm run css` untuk membuat ulang `public/css/situs.css`. Gaya tambahan sendiri
 ditulis di `resources/css/situs-tambahan.css`.
 
-Belum ada di tahap ini: keranjang dan checkout (sementara pesan lewat WhatsApp), ongkir, pembayaran, chat AI di server,
-dan 13 artikel bertata letak khusus dari prototipe (disembunyikan sampai isinya dipindahkan).
+Belum ada di tahap ini: keranjang dan checkout (sementara pesan lewat WhatsApp), ongkir, pembayaran, dan chat AI.
+
+Artikel bertata letak khusus (13 artikel dari prototipe, mis. *Cocopeat Adalah*, *Daun Menguning*, *Kutu Putih*)
+disimpan sebagai HTML di kolom `body`; sumbernya di `database/seeders/data/artikel`. Database yang sudah berjalan
+cukup diisi dengan `php artisan akartanah:artikel-khusus` (tidak menghapus data lain). Teksnya bisa diubah di
+dashboard: Artikel › buka artikel › bagian "Isi HTML".
 
 ## Menjalankan di laptop
 

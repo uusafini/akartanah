@@ -10,7 +10,7 @@ const sumber = ['resources/css/situs-font.css', 'resources/css/situs-prototipe.c
     .replace(/:where\((\.[^\s>{}()]+>:not\(:last-child\))\)/g, '$1');
 
 const [hasil] = await new PurgeCSS().purge({
-    content: ['resources/views/situs/**/*.blade.php', 'public/js/situs.js', 'config/situs.php'],
+    content: ['resources/views/situs/**/*.blade.php', 'public/js/situs.js', 'config/situs.php', 'database/seeders/data/artikel/*.html'],
     css: [{ raw: sumber }],
     defaultExtractor: (isi) => isi.match(/[^<>"'`\s]*[^<>"'`\s:]/g) || [],
     keyframes: true,
