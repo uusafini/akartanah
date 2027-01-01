@@ -35,7 +35,7 @@ class ProdukTerlaris extends Page
 
     protected static string|\UnitEnum|null $navigationGroup = 'Penjualan';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     public ?array $data = [];
 
