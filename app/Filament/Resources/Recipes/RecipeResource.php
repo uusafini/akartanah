@@ -62,6 +62,31 @@ class RecipeResource extends Resource
         return $itemId ? Item::query()->whereKey($itemId)->value('unit') : null;
     }
 
+    /** Pilihan barang hasil: Setengah jadi dan Produk (nama produk · varian), yang dibuat lewat resep. */
+    public static function pilihanHasil(): array
+    {
+        return Item::query()->aktif()->whereIn('flow', Item::ALUR_RESEP)->with('variant.product')->get()
+            ->sortBy(fn (Item $i) => ($i->type === 'Setengah jadi' ? '1' : '2').($i->variant?->product?->name ?? $i->name).' '.str_pad((string) ($i->variant?->sort ?? 0), 4, '0', STR_PAD_LEFT))
+            ->groupBy(fn (Item $i) => $i->type === 'Setengah jadi' ? 'Setengah jadi' : 'Produk')
+            ->map(fn ($g) => $g->mapWithKeys(fn (Item $i) => [$i->id => ($i->variant?->product ? $i->variant->product->name.' · '.$i->variant->name : $i->name).' · '.$i->alurLabel()])->all())
+            ->all();
+    }
+
+    /** Buat barang hasil baru dari formulir resep; kode dibuat otomatis. */
+    public static function buatBarangHasil(array $data): int
+    {
+        $dasar = ($data['type'] === 'Setengah jadi' ? 'SJ-' : 'PR-').strtoupper(\Illuminate\Support\Str::slug(\Illuminate\Support\Str::limit($data['name'], 24, ''), '-'));
+        $kode = $dasar;
+        for ($i = 2; Item::query()->where('code', $kode)->exists(); $i++) {
+            $kode = $dasar.'-'.$i;
+        }
+
+        return Item::query()->create([
+            'code' => $kode, 'name' => $data['name'], 'type' => $data['type'], 'flow' => $data['flow'], 'unit' => $data['unit'],
+            'batch_line' => $data['batch_line'] ?? null, 'batch_code' => $data['batch_code'] ?? null, 'is_active' => true, 'min_stock' => 0,
+        ])->id;
+    }
+
     /** Alur barang hasil dari isian formulir. */
     public static function alur(Get $get, string $awal = ''): ?string
     {
@@ -125,8 +150,20 @@ class RecipeResource extends Resource
                 // 1. Apa yang dibuat
                 $Tab::make('Resep')->icon(Heroicon::OutlinedBookOpen)->columns(3)->schema([
                     Select::make('item_id')->label('Barang hasil')->required()->searchable()->live()->columnSpan(2)
-                        ->options(fn () => Item::query()->aktif()->whereIn('flow', Item::ALUR_RESEP)->orderBy('name')->get()
-                            ->mapWithKeys(fn (Item $i) => [$i->id => $i->name.' · '.$i->code.' · '.$i->alurLabel()]))
+                        ->options(fn () => static::pilihanHasil())
+                        ->createOptionForm([
+                            TextInput::make('name')->label('Nama barang')->required()->maxLength(255)->placeholder('Sekam bakar'),
+                            Select::make('type')->label('Kategori')->options(['Setengah jadi' => 'Setengah jadi (curah, dipakai/dikemas lagi)', 'Produk' => 'Produk (langsung dijual)'])
+                                ->default('Setengah jadi')->required()->native(false),
+                            Select::make('flow')->label('Alur')->required()->native(false)->default('OL')
+                                ->options(collect(Item::ALUR_RESEP)->mapWithKeys(fn ($k) => [$k => Item::ALUR[$k][0].' · '.Item::ALUR[$k][1]])->all()),
+                            TextInput::make('unit')->label('Satuan stok')->required()->default('kg')->datalist(Item::SATUAN),
+                            TextInput::make('batch_line')->label('Kode lini (nomor batch)')->maxLength(10)->placeholder('GL'),
+                            TextInput::make('batch_code')->label('Kode produk (nomor batch)')->maxLength(10)->placeholder('SB')
+                                ->helperText('Isi keduanya agar tiap produksi dapat nomor batch, mis. GL-SB-2701-01.'),
+                        ])
+                        ->createOptionUsing(fn (array $data) => static::buatBarangHasil($data))
+                        ->createOptionModalHeading('Barang hasil baru')
                         ->helperText(fn (Get $get) => ($a = static::alur($get)) ? 'Alur '.Item::ALUR[$a][0].': '.Item::ALUR[$a][1] : 'Barang dengan alur Kemas, Racik, Olah, atau Murni.'),
                     TextInput::make('name')->label('Nama resep')->required()->maxLength(255)->placeholder('Mis. Campuran standar'),
                     TextInput::make('output_qty')->label('Hasil sekali produksi')->numeric()->required()->gt(0)->default(100)->live(onBlur: true)

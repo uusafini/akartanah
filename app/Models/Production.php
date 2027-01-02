@@ -77,6 +77,34 @@ class Production extends Model
             ->with(['item', 'components'])->get()->sortBy('item.name')->values();
     }
 
+    /** Kemas dari stok isi tanpa batch (mis. curah yang dibeli jadi): satu produksi Kemas, langsung selesai. */
+    public static function kemasLangsung(Recipe $resep, float $jumlah, int $gudang, string $tanggal, ?string $catatan = null): self
+    {
+        return DB::transaction(function () use ($resep, $jumlah, $gudang, $tanggal, $catatan) {
+            $p = static::query()->create([
+                'recipe_id' => $resep->id, 'item_id' => $resep->item_id, 'warehouse_id' => $gudang, 'produced_on' => $tanggal, 'target_qty' => $jumlah,
+                'extra_cost' => (float) $resep->output_qty > 0 ? (int) round((int) $resep->extra_cost * $jumlah / (float) $resep->output_qty) : 0,
+                'notes' => $catatan,
+            ]);
+            $p->susunKebutuhan();
+            $p->refresh()->mulai($tanggal);
+            $p->refresh()->selesaikan($jumlah, [], null, $tanggal);
+
+            return $p->refresh();
+        });
+    }
+
+    /**
+     * Produksi curah yang masih punya sisa untuk dikemas, paling lama dulu.
+     * @return \Illuminate\Support\Collection<int, Production>
+     */
+    public static function curahTersedia(int $itemId, int $gudang): \Illuminate\Support\Collection
+    {
+        return static::query()->where('item_id', $itemId)->where('warehouse_id', $gudang)->where('status', 'Selesai')
+            ->with('batch')->orderBy('produced_on')->orderBy('id')->get()
+            ->filter(fn (Production $p) => $p->sisaCurah() > 0)->values();
+    }
+
     /**
      * Kemas hasil curah ke beberapa ukuran sekaligus. $baris = [recipe_id => jumlah unit].
      * Tiap ukuran jadi satu produksi Kemas (langsung selesai) dengan batch yang sama dengan curahnya.
@@ -216,6 +244,20 @@ class Production extends Model
                             static::ubahTertahan($induk->item_id, $induk->warehouse_id, -$dikemas);
                         }
                         $induk->forceFill(['packed_qty' => round((float) $induk->packed_qty + $dikemas, 3)])->save();
+                    } elseif (! $this->parent_id) {
+                        // Curah dipakai produksi lain (mis. racikan): kurangi sisa batch curah paling lama dulu
+                        $butuh = $jumlah;
+                        foreach (static::curahTersedia($k->item_id, $this->warehouse_id) as $asal) {
+                            if ($butuh <= 0) {
+                                break;
+                            }
+                            $ambil = min($butuh, $asal->sisaCurah());
+                            if ($asal->is_held) {
+                                static::ubahTertahan($asal->item_id, $asal->warehouse_id, -$ambil);
+                            }
+                            $asal->forceFill(['packed_qty' => round((float) $asal->packed_qty + $ambil, 3)])->save();
+                            $butuh = round($butuh - $ambil, 3);
+                        }
                     }
                 }
                 $k->forceFill(['actual_qty' => $jumlah, 'unit_cost' => $hpp])->save();
