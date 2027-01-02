@@ -14,7 +14,7 @@ class LaporanProduksi extends HalamanSegera
 
     protected static string|\UnitEnum|null $navigationGroup = 'Laporan';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $slug = 'segera/laporan-produksi';
 

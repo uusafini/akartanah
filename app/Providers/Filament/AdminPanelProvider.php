@@ -78,7 +78,7 @@ class AdminPanelProvider extends PanelProvider
                     ->visible(fn (): bool => \App\Support\Stok::bolehLihatHarga()),
                 // Pintasan ke laporan keuangan (halamannya tetap di menu Keuangan)
                 \Filament\Navigation\NavigationItem::make('Keuangan (laba rugi & neraca)')
-                    ->group('Laporan')->sort(5)->icon(\Filament\Support\Icons\Heroicon::OutlinedPresentationChartLine)
+                    ->group('Laporan')->sort(4)->icon(\Filament\Support\Icons\Heroicon::OutlinedPresentationChartLine)
                     ->url(fn (): string => \App\Filament\Pages\LaporanKeuangan::getUrl())
                     ->isActiveWhen(fn (): bool => false)
                     ->visible(fn (): bool => (bool) auth()->user()?->can('keuangan.lihat')),

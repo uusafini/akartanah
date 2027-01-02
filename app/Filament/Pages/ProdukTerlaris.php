@@ -29,13 +29,18 @@ class ProdukTerlaris extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
 
-    protected static ?string $navigationLabel = 'Produk terlaris';
+    protected static ?string $navigationLabel = 'Terlaris';
 
-    protected static ?string $title = 'Produk terlaris di beranda';
+    protected static ?string $title = 'Terlaris';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Laporan';
+    public function getSubheading(): ?string
+    {
+        return 'Urutan produk terlaris pilihan perusahaan yang tampil di halaman pengunjung. Produk teratas tampil paling depan.';
+    }
 
-    protected static ?int $navigationSort = 2;
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten';
+
+    protected static ?int $navigationSort = 5;
 
     public ?array $data = [];
 

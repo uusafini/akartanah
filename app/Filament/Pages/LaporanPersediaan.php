@@ -29,7 +29,7 @@ class LaporanPersediaan extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Laporan';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $navigationLabel = 'Stok & nilai persediaan';
 
