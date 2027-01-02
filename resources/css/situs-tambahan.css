@@ -158,6 +158,9 @@ body.at-ada-bawah #at-top{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 .at-ms-kaki .at-ms-ikon:focus-visible, .at-ms-baris:focus-visible { outline: 2px solid #2D4F3E; outline-offset: 2px; }
 .at-ms-baris { display: flex; align-items: center; gap: 12px; padding: 12px 0; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .at-ms-ikon { transition: none; } }
+.at-ms-logo { background: none; overflow: visible; }
+.at-ms-logo img { width: 100%; height: 100%; display: block; }
+.at-ms-baris .at-ms-logo { width: 36px; height: 36px; }
 
 /* Halaman produk: thumbnail foto di bawah galeri, satu baris, 5 terlihat, sisanya digeser */
 .at-thumb{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 16px;background:#F6F4EE;scrollbar-width:none;-webkit-overflow-scrolling:touch}

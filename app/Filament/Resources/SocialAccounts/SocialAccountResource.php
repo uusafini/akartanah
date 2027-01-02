@@ -55,7 +55,7 @@ class SocialAccountResource extends Resource
     {
         return $schema->components([
             Section::make('Akun')->columns(2)->schema([
-                Select::make('platform')->label('Platform')->options(SocialAccount::pilihan())->required()->searchable()->live()
+                Select::make('platform')->label('Platform')->options(SocialAccount::pilihanBerlogo())->allowHtml()->required()->native(false)->live()
                     ->afterStateUpdated(fn (Get $get, Set $set, ?string $state) => $get('username') && ($url = SocialAccount::tautanDari($state, $get('username'))) ? $set('url', $url) : null),
                 TextInput::make('username')->label('Username')->maxLength(100)->placeholder('akartanah')
                     ->prefix(fn (Get $get) => (SocialAccount::PLATFORM[$get('platform')] ?? [4 => ''])[4] ?: null)
@@ -107,7 +107,7 @@ class SocialAccountResource extends Resource
                 TextColumn::make('name')->label('Akun')->searchable(['name', 'username', 'url'])
                     ->state(fn (SocialAccount $record) => $record->name ?: $record->namaPlatform())
                     ->description(fn (SocialAccount $record) => $record->tampilUsername()),
-                TextColumn::make('platform')->label('Platform')->badge()->color('gray')
+                TextColumn::make('platform')->label('Platform')->color('gray')
                     ->formatStateUsing(fn (SocialAccount $record) => $record->namaPlatform())->sortable(),
                 TextColumn::make('url')->label('Tautan')->limit(40)->color('primary')
                     ->url(fn (SocialAccount $record) => $record->url, shouldOpenInNewTab: true)

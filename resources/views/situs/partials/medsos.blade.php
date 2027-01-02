@@ -4,8 +4,8 @@
     @if ($gaya === 'kaki')
         <nav aria-label="Media sosial AkarTanah" class="at-ms-kaki">
             @foreach ($akun as $a)
-                <a href="{{ $a['url'] }}" target="_blank" rel="noopener me" class="at-ms-ikon at-hitb" style="--ms: {{ $a['warna'] }}"
-                   aria-label="AkarTanah di {{ $a['nama'] }}{{ $a['username'] ? ' ('.$a['username'].')' : '' }}" title="{{ $a['nama'] }}">{{ $a['singkat'] }}</a>
+                <a href="{{ $a['url'] }}" target="_blank" rel="noopener me" class="at-ms-ikon at-ms-logo at-hitb"
+                   aria-label="AkarTanah di {{ $a['nama'] }}{{ $a['username'] ? ' ('.$a['username'].')' : '' }}" title="{{ $a['nama'] }}"><img src="{{ $a['logo'] }}" alt="" width="34" height="34" loading="lazy" decoding="async"></a>
             @endforeach
         </nav>
     @else
@@ -14,7 +14,7 @@
             <div class="rounded-[22px] bg-[#FFFFFF] border border-[#E4DDCF] px-4 divide-y divide-[#EEE8DC]">
                 @foreach ($akun as $a)
                     <a href="{{ $a['url'] }}" target="_blank" rel="noopener me" class="at-ms-baris group">
-                        <span aria-hidden="true" class="at-ms-ikon" style="--ms: {{ $a['warna'] }}">{{ $a['singkat'] }}</span>
+                        <span aria-hidden="true" class="at-ms-ikon at-ms-logo"><img src="{{ $a['logo'] }}" alt="" width="36" height="36" loading="lazy" decoding="async"></span>
                         <span class="flex-1 min-w-0">
                             <span class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[#646B66] block">{{ $a['nama'] }}</span>
                             <span class="text-[14px] font-medium text-[#242926] block truncate group-hover:text-[#2D4F3E]">{{ $a['username'] ?: ($a['label'] ?: preg_replace('#^https?://(www\.)?#', '', $a['url'])) }}</span>

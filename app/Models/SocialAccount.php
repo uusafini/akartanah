@@ -72,22 +72,33 @@ class SocialAccount extends Model
     }
 
     /** Ikon kotak berwarna dengan singkatan platform (SVG data URI), dipakai di tabel dan kartu. */
+    /** Alamat logo platform (public/img/medsos/{platform}.svg); platform tanpa logo memakai ikon tautan. */
+    public static function logo(?string $platform): string
+    {
+        $nama = $platform && is_file(public_path('img/medsos/'.$platform.'.svg')) ? $platform : 'lainnya';
+
+        return asset('img/medsos/'.$nama.'.svg').'?v=2';
+    }
+
     public function ikon(): string
     {
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="'.$this->warna().'"/>'
-            .'<text x="32" y="33" dy=".35em" text-anchor="middle" font-family="Plus Jakarta Sans,system-ui,sans-serif" font-size="'.(mb_strlen($this->info(2)) > 1 ? 24 : 30).'" font-weight="800" fill="#fff">'
-            .htmlspecialchars($this->info(2), ENT_XML1).'</text></svg>';
+        return self::logo($this->platform);
+    }
 
-        return 'data:image/svg+xml;base64,'.base64_encode($svg);
+    /** Pilihan platform dengan logonya, untuk Select ->allowHtml(). @return array<string,string> */
+    public static function pilihanBerlogo(): array
+    {
+        return collect(self::PLATFORM)->map(fn ($p, $k) => '<span style="display:inline-flex;align-items:center;gap:10px">'
+            .'<img src="'.e(self::logo($k)).'" alt="" width="22" height="22" style="width:22px;height:22px;flex-shrink:0">'.e($p[0]).'</span>')->all();
     }
 
     /** Akun aktif untuk ditampilkan di website (di-cache, dihapus saat data berubah). */
     public static function untukSitus(): array
     {
-        return Cache::remember('medsos:situs:v2', 600, fn () => self::query()->where('is_active', true)->where('show_on_site', true)
+        return Cache::remember('medsos:situs:v3', 600, fn () => self::query()->where('is_active', true)->where('show_on_site', true)
             ->whereNotNull('url')->where('url', '!=', '')->orderBy('sort')->orderBy('id')->get()
             ->map(fn ($a) => ['platform' => $a->platform, 'nama' => $a->namaPlatform(), 'username' => $a->tampilUsername(), 'url' => $a->url,
-                'label' => $a->name, 'warna' => $a->warna(), 'singkat' => $a->info(2)])->all());
+                'label' => $a->name, 'warna' => $a->warna(), 'singkat' => $a->info(2), 'logo' => self::logo($a->platform)])->all());
     }
 
     protected static function booted(): void
@@ -98,7 +109,7 @@ class SocialAccount extends Model
                 $a->url = self::tautanDari($a->platform, $a->username) ?? '';
             }
         });
-        static::saved(fn () => Cache::forget('medsos:situs:v2'));
-        static::deleted(fn () => Cache::forget('medsos:situs:v2'));
+        static::saved(fn () => Cache::forget('medsos:situs:v3'));
+        static::deleted(fn () => Cache::forget('medsos:situs:v3'));
     }
 }
