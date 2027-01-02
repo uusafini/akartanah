@@ -40,7 +40,7 @@ class FixedAssetResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
-    protected static ?string $cluster = \App\Filament\Clusters\Keuangan::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
 
     protected static ?int $navigationSort = 4;

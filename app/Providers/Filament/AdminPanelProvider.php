@@ -54,10 +54,11 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications(false)
             ->navigationGroups([
                 // Grup berikon: sub menu tampil sebagai pohon; saat menu diciutkan, ikon grup membuka daftar sub menu
-                // 6 kelompok mengikuti alur bisnis; modul besar berupa Cluster dengan sub-menu tab di atas halaman
+                // Kelompok mengikuti alur bisnis; modul besar berupa Cluster dengan sub-menu tab di atas halaman
                 \Filament\Navigation\NavigationGroup::make('Penjualan')->icon(\Filament\Support\Icons\Heroicon::OutlinedShoppingCart),
                 \Filament\Navigation\NavigationGroup::make('Operasional')->icon(\Filament\Support\Icons\Heroicon::OutlinedCube),
-                \Filament\Navigation\NavigationGroup::make('Keuangan & SDM')->icon(\Filament\Support\Icons\Heroicon::OutlinedBanknotes),
+                \Filament\Navigation\NavigationGroup::make('Keuangan')->icon(\Filament\Support\Icons\Heroicon::OutlinedBanknotes),
+                \Filament\Navigation\NavigationGroup::make('SDM')->icon(\Filament\Support\Icons\Heroicon::OutlinedUserGroup),
                 \Filament\Navigation\NavigationGroup::make('Konten & layanan')->icon(\Filament\Support\Icons\Heroicon::OutlinedChatBubbleBottomCenterText),
                 \Filament\Navigation\NavigationGroup::make('Laporan')->icon(\Filament\Support\Icons\Heroicon::OutlinedChartBar),
                 \Filament\Navigation\NavigationGroup::make('Pengaturan')->icon(\Filament\Support\Icons\Heroicon::OutlinedCog6Tooth),

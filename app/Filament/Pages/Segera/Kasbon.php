@@ -6,7 +6,7 @@ use Filament\Support\Icons\Heroicon;
 
 class Kasbon extends HalamanSegera
 {
-    protected static ?string $cluster = \App\Filament\Clusters\Sdm::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
     protected static ?int $navigationSort = 4;
 
@@ -16,7 +16,7 @@ class Kasbon extends HalamanSegera
 
     protected static ?string $title = 'Kasbon';
 
-    protected static ?string $slug = 'kasbon';
+    protected static ?string $slug = 'sdm/kasbon';
 
     protected static string $izinLihat = 'keuangan.lihat';
 

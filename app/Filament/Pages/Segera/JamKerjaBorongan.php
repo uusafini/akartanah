@@ -6,7 +6,7 @@ use Filament\Support\Icons\Heroicon;
 
 class JamKerjaBorongan extends HalamanSegera
 {
-    protected static ?string $cluster = \App\Filament\Clusters\Sdm::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
     protected static ?int $navigationSort = 3;
 
@@ -16,7 +16,7 @@ class JamKerjaBorongan extends HalamanSegera
 
     protected static ?string $title = 'Jam kerja & borongan';
 
-    protected static ?string $slug = 'jam-kerja';
+    protected static ?string $slug = 'sdm/jam-kerja';
 
     protected static string $izinLihat = 'keuangan.lihat';
 

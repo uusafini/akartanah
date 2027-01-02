@@ -16,12 +16,12 @@ class RingkasanKeuangan extends Page
     protected static ?string $navigationLabel = 'Kas & bank';
 
     protected static ?string $title = 'Kas & bank';
-    protected static ?string $cluster = \App\Filament\Clusters\Keuangan::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $slug = 'kas-bank';
+    protected static ?string $slug = 'keuangan';
 
     protected string $view = 'filament.keuangan.ringkasan';
 

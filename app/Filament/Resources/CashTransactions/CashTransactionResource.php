@@ -38,7 +38,7 @@ class CashTransactionResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
-    protected static ?string $cluster = \App\Filament\Clusters\Keuangan::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
 
     protected static ?int $navigationSort = 2;

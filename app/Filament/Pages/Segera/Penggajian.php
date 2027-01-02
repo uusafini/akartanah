@@ -11,12 +11,12 @@ class Penggajian extends HalamanSegera
     protected static ?string $navigationLabel = 'Penggajian';
 
     protected static ?string $title = 'Penggajian';
-    protected static ?string $cluster = \App\Filament\Clusters\Sdm::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
 
     protected static ?int $navigationSort = 5;
 
-    protected static ?string $slug = 'penggajian';
+    protected static ?string $slug = 'sdm/penggajian';
 
     protected static string $izinLihat = 'keuangan.lihat';
 

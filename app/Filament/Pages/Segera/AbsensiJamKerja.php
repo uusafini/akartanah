@@ -11,12 +11,12 @@ class AbsensiJamKerja extends HalamanSegera
     protected static ?string $navigationLabel = 'Absensi';
 
     protected static ?string $title = 'Absensi';
-    protected static ?string $cluster = \App\Filament\Clusters\Sdm::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $slug = 'absensi';
+    protected static ?string $slug = 'sdm/absensi';
 
     protected static string $izinLihat = 'keuangan.lihat';
 

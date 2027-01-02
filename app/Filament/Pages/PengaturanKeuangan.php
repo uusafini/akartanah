@@ -27,15 +27,15 @@ class PengaturanKeuangan extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
-    protected static ?string $navigationLabel = 'Pengaturan';
+    protected static ?string $navigationLabel = 'Pengaturan keuangan';
 
     protected static ?string $title = 'Pengaturan keuangan';
-    protected static ?string $cluster = \App\Filament\Clusters\Keuangan::class;
+    protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
 
     protected static ?int $navigationSort = 6;
 
-    protected static ?string $slug = 'pengaturan';
+    protected static ?string $slug = 'pengaturan-keuangan';
 
     public ?array $data = [];
 
