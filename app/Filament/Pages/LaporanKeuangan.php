@@ -79,6 +79,7 @@ class LaporanKeuangan extends Page
                 ->requiresConfirmation()->modalDescription('Saldo akun Persediaan disamakan dengan nilai stok di Gudang per hari ini. Selisihnya dicatat sebagai selisih persediaan.')
                 ->action(function () {
                     $n = Pembukuan::cocokkanPersediaan(today()->toDateString());
+                    \App\Support\Aktivitas::aksi('Keuangan', 'Samakan persediaan dengan gudang', null, ['Selisih' => $n]);
                     Notification::make()->title($n ? 'Disesuaikan '.Pembukuan::rp($n) : 'Sudah sama')->success()->send();
                 }),
         ];

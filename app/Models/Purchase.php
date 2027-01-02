@@ -116,6 +116,7 @@ class Purchase extends Model
                 $n++;
             }
             $this->segarkanStatusTerima();
+            \App\Support\Aktivitas::aksi('Pembelian', 'Terima barang nota '.$this->number, $this, ['Status terima' => $this->receive_status]);
 
             return $n;
         });
@@ -129,6 +130,7 @@ class Purchase extends Model
         $this->forceFill(['receive_status' => $diterima <= 0 ? 'Belum diterima' : ($semua ? 'Diterima' : 'Sebagian')])->saveQuietly();
         \App\Support\Pembukuan::aman(fn () => \App\Support\Pembukuan::penyesuaianBeli($this));
     }
+
 
     public function segarkanStatusBayar(): void
     {

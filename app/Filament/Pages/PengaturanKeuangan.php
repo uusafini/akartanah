@@ -156,6 +156,7 @@ class PengaturanKeuangan extends Page
                             ->requiresConfirmation()->modalDescription('Semua penjualan, mutasi stok, pembelian, pembayaran, uang masuk/keluar, dan aset sejak tanggal mulai dijurnal ulang.')
                             ->action(function () {
                                 $h = Pembukuan::sinkronSemua();
+                                \App\Support\Aktivitas::aksi('Keuangan', 'Sinkron jurnal otomatis', null, $h);
                                 Notification::make()->title('Sinkron selesai')->body(array_sum($h).' sumber diperiksa.')->success()->send();
                             }),
                     ]),
@@ -194,6 +195,7 @@ class PengaturanKeuangan extends Page
         }
         $pertama = ! \App\Models\Journal::query()->where('source_key', 'saldo-awal')->exists();
         Pembukuan::simpanSaldoAwal($isi);
+        \App\Support\Aktivitas::aksi('Keuangan', 'Saldo awal disimpan', null, ['Jumlah akun diisi' => count($isi)]);
         if ($pertama) {
             Pembukuan::sinkronSemua(); // jurnal transaksi sejak tanggal mulai yang terjadi sebelum menu ini dipasang
         }
@@ -227,6 +229,7 @@ class PengaturanKeuangan extends Page
         // penyusutan bulan-bulan yang ikut ditutup diposting lebih dulu
         Pembukuan::susutkan(Carbon::parse($t)->isLastOfMonth() ? $t : Carbon::parse($t)->startOfMonth()->subDay()->toDateString());
         Pembukuan::simpanCfg(['tutup_sampai' => $t]);
+        \App\Support\Aktivitas::aksi('Keuangan', 'Tutup buku sampai '.Carbon::parse($t)->translatedFormat('j F Y'));
         Notification::make()->title('Buku ditutup sampai '.Carbon::parse($t)->translatedFormat('j F Y'))->success()->send();
     }
 
@@ -234,6 +237,7 @@ class PengaturanKeuangan extends Page
     {
         abort_unless(auth()->user()?->hasRole('Superadmin'), 403);
         Pembukuan::simpanCfg(['tutup_sampai' => null]);
+        \App\Support\Aktivitas::aksi('Keuangan', 'Tutup buku dibatalkan (dibuka kembali)');
         Notification::make()->title('Tutup buku dibatalkan')->success()->send();
     }
 }

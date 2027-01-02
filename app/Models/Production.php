@@ -116,6 +116,7 @@ class Production extends Model
      */
     public function selesaikan(float $hasil, array $pakai = [], ?int $biayaTambahan = null, ?string $tanggal = null): void
     {
+        \App\Support\Aktivitas::aksi('Produksi', 'Produksi selesai: '.$this->code, $this, ['Hasil' => $hasil]);
         if ($this->status !== 'Berjalan') {
             throw new RuntimeException('Produksi harus berstatus Berjalan untuk diselesaikan.');
         }
@@ -160,6 +161,7 @@ class Production extends Model
 
     public function batalkan(): void
     {
+        \App\Support\Aktivitas::aksi('Produksi', 'Produksi dibatalkan: '.$this->code, $this);
         if (! in_array($this->status, ['Rencana', 'Berjalan'], true)) {
             throw new RuntimeException('Produksi yang sudah selesai tidak bisa dibatalkan.');
         }

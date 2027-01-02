@@ -66,6 +66,7 @@ class RingkasanWidget extends Widget
         $belumDiterima = $user->can('stok.lihat') || $user->can('pembelian.lihat') ? \App\Models\Purchase::query()->where('is_cancelled', false)->where('receive_status', '!=', 'Diterima')->count() : 0;
 
         $batchUji = \App\Models\Batch::query()->where('status', 'Menunggu uji')->count();
+        $loginGagal = $user->can('log.lihat') ? \App\Models\ActivityLog::query()->where('event', 'login_gagal')->where('created_at', '>=', now()->subDay())->count() : 0;
         $jadwalBibit = $user->can('pembibitan.lihat') ? collect(\App\Models\NurseryBatch::jadwalJatuhTempo()) : collect();
         $bibitTelat = $jadwalBibit->where('terlambat', true)->count();
 
@@ -78,6 +79,7 @@ class RingkasanWidget extends Widget
             $tinjauArtikel ? ['teks' => "$tinjauArtikel tulisan menunggu ditinjau sebelum terbit", 'url' => $user->can('artikel.lihat') ? ArticleResource::getUrl() : null] : null,
             $stokMenipis ? ['teks' => "$stokMenipis barang stoknya di bawah batas minimum", 'url' => $user->can('stok.lihat') ? \App\Filament\Resources\StockLevels\StockLevelResource::getUrl() : null] : null,
             $kbKedaluwarsa ? ['teks' => "$kbKedaluwarsa item basis pengetahuan sudah lewat masa berlaku", 'url' => $user->can('chat.lihat') ? KbItemResource::getUrl() : null] : null,
+            $loginGagal >= 3 ? ['teks' => $loginGagal.' percobaan login gagal dalam 24 jam terakhir', 'url' => \App\Filament\Resources\ActivityLogs\ActivityLogResource::getUrl('index', ['tab' => 'gagal'])] : null,
             $jadwalBibit->isNotEmpty() ? ['teks' => $jadwalBibit->count().' jadwal perawatan bibit hari ini'.($bibitTelat ? " ($bibitTelat terlambat)" : ''), 'url' => \App\Filament\Pages\JadwalPerawatan::getUrl()] : null,
             $batchUji ? ['teks' => "$batchUji batch produksi menunggu uji mutu", 'url' => $user->can('batch.lihat') ? \App\Filament\Resources\Batches\BatchResource::getUrl() : null] : null,
             $testiTanpaIzin ? ['teks' => "$testiTanpaIzin testimoni belum punya izin tayang", 'url' => $user->can('website.lihat') ? TestimonialResource::getUrl() : null] : null,

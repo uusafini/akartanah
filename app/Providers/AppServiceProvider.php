@@ -23,6 +23,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Log aktivitas: perubahan data utama, login/logout/gagal
+        \App\Support\Aktivitas::daftarkan();
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Support\Aktivitas::login('login', $e->user));
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class, fn ($e) => $e->user ? \App\Support\Aktivitas::login('logout', $e->user) : null);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Failed::class, fn ($e) => \App\Support\Aktivitas::login('login_gagal', null, (string) ($e->credentials['email'] ?? '')));
+
         // Keuangan: jurnal otomatis dari transaksi operasional (galat dicatat di log, tidak menggagalkan transaksi)
         $P = \App\Support\Pembukuan::class;
         \App\Models\StockMovement::created(fn ($m) => $P::aman(fn () => $P::mutasiStok($m)));

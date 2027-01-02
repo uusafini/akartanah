@@ -256,6 +256,7 @@ class NurseryBatch extends Model
                 'harvested_on' => $tanggal, 'item_id' => $item, 'warehouse_id' => $gudang, 'grade' => $grade,
                 'qty' => $qty, 'unit_cost' => $hpp, 'total_cost' => round($hpp * $qty, 2), 'notes' => $catatan, 'created_by' => auth()->id(),
             ]);
+            \App\Support\Aktivitas::aksi('Pembibitan', 'Panen '.$qty.' bibit grade '.$grade.' dari '.$this->code, $this, ['Jumlah' => $qty, 'HPP per bibit' => $hpp]);
             Stok::catat($item, $gudang, $qty, 'Hasil pembibitan', hargaPokok: $hpp, sumber: $this,
                 catatan: $this->code.' · grade '.$grade, tanggal: $tanggal);
             $this->forceFill(['harvested_cost' => round((float) $this->harvested_cost + $hpp * $qty, 2)])->save();
@@ -270,6 +271,7 @@ class NurseryBatch extends Model
 
     public function tutup(string $status, ?string $tanggal = null, ?string $catatan = null): void
     {
+        \App\Support\Aktivitas::aksi('Pembibitan', 'Batch '.$this->code.' ditutup: '.$status, $this, ['Sisa bibit hidup' => $this->hidup(), 'Catatan' => $catatan]);
         $this->forceFill([
             'status' => $status, 'closed_on' => $tanggal ?? today()->toDateString(),
             'notes' => trim(($this->notes ? $this->notes."\n" : '').($catatan ? 'Ditutup: '.$catatan : '')) ?: null,
