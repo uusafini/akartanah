@@ -23,6 +23,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Pesan konfirmasi hapus yang jelas: bisa dipulihkan (arsip) atau hilang permanen.
+        $bisaPulih = fn ($action) => ($m = $action->getModel()) && in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($m), true);
+        \Filament\Actions\DeleteAction::configureUsing(fn (\Filament\Actions\DeleteAction $a) => $a->modalDescription(fn () => $bisaPulih($a)
+            ? 'Data dipindahkan ke arsip dan masih bisa dipulihkan bila diperlukan.'
+            : 'Data akan dihapus permanen dan tidak bisa dikembalikan.'));
+        \Filament\Actions\DeleteBulkAction::configureUsing(fn (\Filament\Actions\DeleteBulkAction $a) => $a->modalDescription(fn () => $bisaPulih($a)
+            ? 'Data yang dipilih dipindahkan ke arsip dan masih bisa dipulihkan bila diperlukan.'
+            : 'Data yang dipilih akan dihapus permanen dan tidak bisa dikembalikan.'));
+        \Filament\Actions\ForceDeleteAction::configureUsing(fn (\Filament\Actions\ForceDeleteAction $a) => $a->modalDescription('Data akan dihapus permanen dari arsip dan tidak bisa dikembalikan.'));
+        \Filament\Actions\ForceDeleteBulkAction::configureUsing(fn (\Filament\Actions\ForceDeleteBulkAction $a) => $a->modalDescription('Data yang dipilih akan dihapus permanen dari arsip dan tidak bisa dikembalikan.'));
+
         // Log aktivitas: perubahan data utama, login/logout/gagal
         \App\Support\Aktivitas::daftarkan();
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Support\Aktivitas::login('login', $e->user));

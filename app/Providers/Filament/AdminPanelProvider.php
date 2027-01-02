@@ -78,6 +78,8 @@ class AdminPanelProvider extends PanelProvider
             ->maxContentWidth('full')
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => new \Illuminate\Support\HtmlString('<script>try{document.cookie="at_layar="+(innerWidth<640?"hp":"lebar")+";path=/;max-age=31536000;samesite=lax"}catch(e){}</script>'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new \Illuminate\Support\HtmlString('<script src="'.asset('js/admin-menu.js').'?v='.@filemtime(public_path('js/admin-menu.js')).'" defer></script>'))
+            // dialog konfirmasi bergaya AkarTanah (menggantikan confirm() bawaan browser); dimuat setelah skrip Filament
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new \Illuminate\Support\HtmlString('<script src="'.asset('js/admin-dialog.js').'?v='.@filemtime(public_path('js/admin-dialog.js')).'" defer></script>'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="'.asset('css/akartanah.css').'?v='.@filemtime(public_path('css/akartanah.css')).'">')
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.hooks.ikon-submenu'))
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.hooks.logo'))
