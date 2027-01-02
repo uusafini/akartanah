@@ -52,9 +52,9 @@ class QuickReplyResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Chat & AI';
+    protected static string|UnitEnum|null $navigationGroup = 'Layanan pelanggan';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     protected static ?string $modelLabel = 'balasan cepat';
 

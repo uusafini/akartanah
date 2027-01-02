@@ -52,9 +52,9 @@ class KbItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Chat & AI';
+    protected static string|UnitEnum|null $navigationGroup = 'Layanan pelanggan';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'item pengetahuan';
 

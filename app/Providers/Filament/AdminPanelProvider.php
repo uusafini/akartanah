@@ -54,23 +54,34 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications(false)
             ->navigationGroups([
                 // Grup berikon: sub menu tampil sebagai pohon; saat menu diciutkan, ikon grup membuka daftar sub menu
+                // Urutan mengikuti alur bisnis: jual → pasarkan → katalog → beli → simpan → produksi → keuangan → SDM → konten → layanan → laporan
                 \Filament\Navigation\NavigationGroup::make('Penjualan')->icon(\Filament\Support\Icons\Heroicon::OutlinedShoppingCart),
+                \Filament\Navigation\NavigationGroup::make('Pemasaran')->icon(\Filament\Support\Icons\Heroicon::OutlinedMegaphone),
                 \Filament\Navigation\NavigationGroup::make('Katalog')->icon(\Filament\Support\Icons\Heroicon::OutlinedSquares2x2),
+                \Filament\Navigation\NavigationGroup::make('Pembelian')->icon(\Filament\Support\Icons\Heroicon::OutlinedTruck),
                 \Filament\Navigation\NavigationGroup::make('Gudang')->icon(\Filament\Support\Icons\Heroicon::OutlinedArchiveBox),
                 \Filament\Navigation\NavigationGroup::make('Produksi')->icon(\Filament\Support\Icons\Heroicon::OutlinedWrenchScrewdriver),
                 \Filament\Navigation\NavigationGroup::make('Pembibitan')->icon('at-bibit'),
                 \Filament\Navigation\NavigationGroup::make('Keuangan')->icon(\Filament\Support\Icons\Heroicon::OutlinedBanknotes),
+                \Filament\Navigation\NavigationGroup::make('SDM')->icon(\Filament\Support\Icons\Heroicon::OutlinedUserGroup),
                 \Filament\Navigation\NavigationGroup::make('Konten')->icon(\Filament\Support\Icons\Heroicon::OutlinedNewspaper),
-                \Filament\Navigation\NavigationGroup::make('Chat & AI')->icon(\Filament\Support\Icons\Heroicon::OutlinedChatBubbleLeftRight),
+                \Filament\Navigation\NavigationGroup::make('Layanan pelanggan')->icon(\Filament\Support\Icons\Heroicon::OutlinedLifebuoy),
+                \Filament\Navigation\NavigationGroup::make('Laporan')->icon(\Filament\Support\Icons\Heroicon::OutlinedChartBar),
                 \Filament\Navigation\NavigationGroup::make('Pengaturan')->icon(\Filament\Support\Icons\Heroicon::OutlinedCog6Tooth),
             ])
             ->navigationItems([
                 \Filament\Navigation\NavigationItem::make('Hutang')
-                    ->group('Gudang')->sort(8)
+                    ->group('Pembelian')->sort(3)
                     ->badge(fn () => \App\Filament\Support\Lencana::hutang(), color: 'danger')->icon(\Filament\Support\Icons\Heroicon::OutlinedReceiptPercent)
                     ->url(fn (): string => \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'hutang']))
                     ->isActiveWhen(fn (): bool => request()->routeIs('filament.admin.resources.purchases.index') && request()->query('tab') === 'hutang')
                     ->visible(fn (): bool => \App\Support\Stok::bolehLihatHarga()),
+                // Pintasan ke laporan keuangan (halamannya tetap di menu Keuangan)
+                \Filament\Navigation\NavigationItem::make('Keuangan (laba rugi & neraca)')
+                    ->group('Laporan')->sort(5)->icon(\Filament\Support\Icons\Heroicon::OutlinedPresentationChartLine)
+                    ->url(fn (): string => \App\Filament\Pages\LaporanKeuangan::getUrl())
+                    ->isActiveWhen(fn (): bool => false)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('keuangan.lihat')),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

@@ -27,11 +27,11 @@ class LaporanPersediaan extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
+    protected static string|UnitEnum|null $navigationGroup = 'Laporan';
 
-    protected static ?int $navigationSort = 12;
+    protected static ?int $navigationSort = 3;
 
-    protected static ?string $navigationLabel = 'Laporan';
+    protected static ?string $navigationLabel = 'Stok & nilai persediaan';
 
     protected static ?string $title = 'Laporan persediaan';
 

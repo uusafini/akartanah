@@ -703,7 +703,11 @@ a.at-perhatian-item:focus-visible {
 .fi-sidebar-group[data-group-label="Pembibitan"] { --at-grup: #4E9A2F; }
 .fi-sidebar-group[data-group-label="Keuangan"] { --at-grup: #A67C12; }
 .fi-sidebar-group[data-group-label="Konten"] { --at-grup: #7A4FC0; }
-.fi-sidebar-group[data-group-label="Chat & AI"] { --at-grup: #0F8C7E; }
+.fi-sidebar-group[data-group-label="Layanan pelanggan"] { --at-grup: #0F8C7E; }
+.fi-sidebar-group[data-group-label="Pemasaran"] { --at-grup: #C2417A; }
+.fi-sidebar-group[data-group-label="Pembelian"] { --at-grup: #3B6E8F; }
+.fi-sidebar-group[data-group-label="SDM"] { --at-grup: #6B5B95; }
+.fi-sidebar-group[data-group-label="Laporan"] { --at-grup: #2E7D6B; }
 .fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #5A6675; }
 .dark .fi-sidebar-group[data-group-label=""] { --at-grup: #8FC27A; }
 .dark .fi-sidebar-group[data-group-label="Penjualan"] { --at-grup: #F0A860; }
@@ -713,7 +717,11 @@ a.at-perhatian-item:focus-visible {
 .dark .fi-sidebar-group[data-group-label="Pembibitan"] { --at-grup: #9DD67A; }
 .dark .fi-sidebar-group[data-group-label="Keuangan"] { --at-grup: #E8C25A; }
 .dark .fi-sidebar-group[data-group-label="Konten"] { --at-grup: #B79BEA; }
-.dark .fi-sidebar-group[data-group-label="Chat & AI"] { --at-grup: #5CCFC0; }
+.dark .fi-sidebar-group[data-group-label="Layanan pelanggan"] { --at-grup: #5CCFC0; }
+.dark .fi-sidebar-group[data-group-label="Pemasaran"] { --at-grup: #F08BB6; }
+.dark .fi-sidebar-group[data-group-label="Pembelian"] { --at-grup: #8CC0E0; }
+.dark .fi-sidebar-group[data-group-label="SDM"] { --at-grup: #B8A9E0; }
+.dark .fi-sidebar-group[data-group-label="Laporan"] { --at-grup: #7FD1BC; }
 .dark .fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #A9B4C2; }
 
 .fi-sidebar-nav-groups { gap: .25rem !important; }
@@ -990,3 +998,24 @@ a.atb-tombol { text-decoration: none; }
   .fi-sidebar, .fi-topbar, .fi-header-actions, .atk-lap-alat, .atk-tab, .atk-cetak-sembunyi { display: none !important; }
   .fi-main { padding: 0 !important; } .atr-kotak { border: 0 !important; }
 }
+
+/* Halaman "dalam pengembangan" */
+.ats { max-width: 640px; margin: 24px auto; padding: 32px 28px; border-radius: 20px; background: var(--at-kartu, #fff); border: 1px solid var(--at-garis); text-align: center; }
+.ats-ikon { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 18px; display: grid; place-items: center; background: var(--at-kartu-2); color: #2D4F3E; }
+.ats-ikon svg { width: 30px; height: 30px; }
+.dark .ats-ikon { color: #B5DC7C; }
+.ats-label { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #FDF0CD; color: #7A5410; font-size: 12px; font-weight: 700; }
+.dark .ats-label { background: rgba(232,194,90,.15); color: #E8C25A; }
+.ats h2 { margin-top: 10px; font-size: 22px; font-weight: 800; color: var(--at-teks); }
+.ats-guna { margin-top: 6px; font-size: 14.5px; color: var(--at-redup); line-height: 1.55; }
+.ats-rencana { margin-top: 20px; padding: 16px 18px; border-radius: 14px; background: var(--at-kartu-2); text-align: left; }
+.ats-rencana h3 { font-size: 13.5px; font-weight: 700; color: var(--at-teks); margin-bottom: 8px; }
+.ats-rencana ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.ats-rencana li { position: relative; padding-left: 22px; font-size: 13.5px; color: var(--at-teks); line-height: 1.45; }
+.ats-rencana li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #8FB87A; }
+.ats-ket { margin-top: 16px; font-size: 12.5px; color: var(--at-redup); }
+.ats-tombol { display: inline-block; margin-top: 14px; padding: 9px 18px; border-radius: 12px; background: #2D4F3E; color: #fff; font-size: 13.5px; font-weight: 600; }
+.ats-tombol:hover { background: #22402F; }
+/* Lencana "Segera" di sidebar: kecil, tidak memotong nama menu */
+.fi-sidebar-item .fi-badge.fi-color-gray { font-size: 10px; line-height: 1; padding: 3px 6px; min-height: 0; font-weight: 600; opacity: .85; }
+.fi-sidebar-item .fi-sidebar-item-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
