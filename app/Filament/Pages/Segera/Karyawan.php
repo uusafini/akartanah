@@ -11,12 +11,12 @@ class Karyawan extends HalamanSegera
     protected static ?string $navigationLabel = 'Karyawan';
 
     protected static ?string $title = 'Karyawan';
+    protected static ?string $cluster = \App\Filament\Clusters\Sdm::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $slug = 'segera/karyawan';
+    protected static ?string $slug = 'karyawan';
 
     protected static string $izinLihat = 'keuangan.lihat';
 

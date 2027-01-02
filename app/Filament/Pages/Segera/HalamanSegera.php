@@ -43,6 +43,6 @@ abstract class HalamanSegera extends Page
 
     protected function getViewData(): array
     {
-        return ['guna' => static::$guna, 'rencana' => static::$rencana, 'ikon' => static::$navigationIcon, 'grup' => static::$navigationGroup];
+        return ['guna' => static::$guna, 'rencana' => static::$rencana, 'ikon' => static::$navigationIcon, 'grup' => static::$cluster ? static::$cluster::getNavigationLabel() : static::$navigationGroup];
     }
 }

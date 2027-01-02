@@ -40,6 +40,8 @@ use UnitEnum;
 
 class PurchaseResource extends Resource
 {
+    protected static ?string $navigationLabel = 'Nota pembelian';
+
     use Berizin;
 
     protected static string $izin = 'pembelian';
@@ -49,8 +51,8 @@ class PurchaseResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
+    protected static ?string $cluster = \App\Filament\Clusters\Pembelian::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pembelian';
 
     protected static ?int $navigationSort = 2;
 

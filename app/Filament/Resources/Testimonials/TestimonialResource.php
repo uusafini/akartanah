@@ -51,8 +51,8 @@ class TestimonialResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleBottomCenterText;
+    protected static ?string $cluster = \App\Filament\Clusters\LayananPelanggan::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Layanan pelanggan';
 
     protected static ?int $navigationSort = 2;
 

@@ -59,8 +59,8 @@ class CustomerResource extends Resource
     }
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+    protected static string|\UnitEnum|null $navigationGroup = 'Penjualan';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Penjualan';
 
     protected static ?int $navigationSort = 2;
 

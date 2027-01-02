@@ -11,12 +11,12 @@ class PenawaranHarga extends HalamanSegera
     protected static ?string $navigationLabel = 'Penawaran harga';
 
     protected static ?string $title = 'Penawaran harga';
-
     protected static string|\UnitEnum|null $navigationGroup = 'Penjualan';
+
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $slug = 'segera/penawaran-harga';
+    protected static ?string $slug = 'penawaran-harga';
 
     protected static string $izinLihat = 'pesanan.lihat';
 

@@ -18,11 +18,11 @@ class LaporanKeuangan extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
 
-    protected static ?string $navigationLabel = 'Laporan keuangan';
+    protected static ?string $navigationLabel = 'Keuangan';
 
     protected static ?string $title = 'Laporan keuangan';
+    protected static string|\UnitEnum|null $navigationGroup = 'Laporan';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
     protected static ?int $navigationSort = 4;
 

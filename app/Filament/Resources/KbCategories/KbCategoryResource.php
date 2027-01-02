@@ -51,10 +51,10 @@ class KbCategoryResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
+    protected static ?string $cluster = \App\Filament\Clusters\ChatAi::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Layanan pelanggan';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'kategori pengetahuan';
 

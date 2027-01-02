@@ -39,8 +39,8 @@ class ProjectResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
+    protected static ?string $cluster = \App\Filament\Clusters\Konten::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Konten';
 
     protected static ?int $navigationSort = 4;
 

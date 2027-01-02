@@ -51,10 +51,10 @@ class KbItemResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
+    protected static ?string $cluster = \App\Filament\Clusters\ChatAi::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Layanan pelanggan';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'item pengetahuan';
 

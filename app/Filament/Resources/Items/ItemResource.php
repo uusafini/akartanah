@@ -56,8 +56,8 @@ class ItemResource extends Resource
     }
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
+    protected static ?string $cluster = \App\Filament\Clusters\Gudang::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
     protected static ?int $navigationSort = 1;
 

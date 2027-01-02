@@ -42,6 +42,8 @@ use UnitEnum;
 
 class PopupResource extends Resource
 {
+    protected static ?string $navigationLabel = 'Popup promo';
+
     use Berizin;
 
     protected static string $izin = 'website';
@@ -51,8 +53,8 @@ class PopupResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
+    protected static ?string $cluster = \App\Filament\Clusters\Pemasaran::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pemasaran';
 
     protected static ?int $navigationSort = 2;
 

@@ -14,8 +14,8 @@ class JadwalPerawatan extends Page
     protected static ?string $navigationLabel = 'Jadwal perawatan';
 
     protected static ?string $title = 'Jadwal perawatan';
+    protected static ?string $cluster = \App\Filament\Clusters\Pembibitan::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Pembibitan';
 
     protected static ?int $navigationSort = 2;
 

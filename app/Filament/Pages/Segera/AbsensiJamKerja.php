@@ -8,24 +8,25 @@ class AbsensiJamKerja extends HalamanSegera
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
-    protected static ?string $navigationLabel = 'Absensi & jam kerja';
+    protected static ?string $navigationLabel = 'Absensi';
 
-    protected static ?string $title = 'Absensi & jam kerja';
+    protected static ?string $title = 'Absensi';
+    protected static ?string $cluster = \App\Filament\Clusters\Sdm::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $slug = 'segera/absensi';
+    protected static ?string $slug = 'absensi';
 
     protected static string $izinLihat = 'keuangan.lihat';
 
-    protected static string $guna = 'Catat kehadiran dan jam kerja harian, termasuk jam kerja di produksi dan pembibitan.';
+    protected static string $guna = 'Admin mencatat kehadiran harian semua karyawan dalam satu layar, termasuk izin, sakit, cuti, dan lembur.';
 
     protected static array $rencana = [
-        'Absen masuk/pulang per hari',
-        'Lembur, izin, sakit, cuti',
-        'Jam kerja per produksi dan batch bibit (untuk biaya tenaga aktual)',
+        'Isi kehadiran harian semua karyawan sekaligus',
+        'Status: hadir, izin, sakit, cuti, libur, alpa',
+        'Jam lembur yang masuk ke penggajian',
+        'Saldo dan riwayat cuti tahunan',
         'Rekap bulanan per karyawan',
     ];
 }

@@ -47,8 +47,8 @@ class NurseryBatchResource extends Resource
     protected static ?string $model = NurseryBatch::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleGroup;
+    protected static ?string $cluster = \App\Filament\Clusters\Pembibitan::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pembibitan';
 
     protected static ?int $navigationSort = 1;
 
@@ -60,7 +60,7 @@ class NurseryBatchResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'code';
 
-    protected static ?string $slug = 'pembibitan';
+    protected static ?string $slug = 'batch';
 
     public static function canDelete(Model $record): bool
     {

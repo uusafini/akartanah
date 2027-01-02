@@ -11,12 +11,12 @@ class PiutangReseller extends HalamanSegera
     protected static ?string $navigationLabel = 'Piutang reseller';
 
     protected static ?string $title = 'Piutang reseller';
-
     protected static string|\UnitEnum|null $navigationGroup = 'Penjualan';
+
 
     protected static ?int $navigationSort = 5;
 
-    protected static ?string $slug = 'segera/piutang-reseller';
+    protected static ?string $slug = 'piutang-reseller';
 
     protected static string $izinLihat = 'pesanan.lihat';
 

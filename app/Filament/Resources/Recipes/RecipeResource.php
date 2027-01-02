@@ -41,8 +41,8 @@ class RecipeResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+    protected static ?string $cluster = \App\Filament\Clusters\Produksi::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Produksi';
 
     protected static ?int $navigationSort = 1;
 

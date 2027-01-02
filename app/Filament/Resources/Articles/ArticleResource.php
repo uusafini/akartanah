@@ -59,8 +59,8 @@ class ArticleResource extends Resource
     }
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+    protected static ?string $cluster = \App\Filament\Clusters\Konten::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Konten';
 
     protected static ?int $navigationSort = 1;
 

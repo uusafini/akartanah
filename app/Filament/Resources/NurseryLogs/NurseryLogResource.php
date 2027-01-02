@@ -30,8 +30,8 @@ class NurseryLogResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPencilSquare;
+    protected static ?string $cluster = \App\Filament\Clusters\Pembibitan::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pembibitan';
 
     protected static ?int $navigationSort = 4;
 

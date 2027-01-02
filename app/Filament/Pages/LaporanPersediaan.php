@@ -26,8 +26,8 @@ class LaporanPersediaan extends Page
     protected string $view = 'filament.pages.laporan-persediaan';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+    protected static string|\UnitEnum|null $navigationGroup = 'Laporan';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Laporan';
 
     protected static ?int $navigationSort = 2;
 

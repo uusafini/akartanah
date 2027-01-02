@@ -11,12 +11,12 @@ class KlaimGaransi extends HalamanSegera
     protected static ?string $navigationLabel = 'Klaim garansi';
 
     protected static ?string $title = 'Klaim garansi';
+    protected static ?string $cluster = \App\Filament\Clusters\LayananPelanggan::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Layanan pelanggan';
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $slug = 'segera/klaim-garansi';
+    protected static ?string $slug = 'klaim-garansi';
 
     protected static string $izinLihat = 'pesanan.lihat';
 

@@ -11,12 +11,12 @@ class LaporanProduksi extends HalamanSegera
     protected static ?string $navigationLabel = 'Produksi & HPP';
 
     protected static ?string $title = 'Produksi & HPP';
-
     protected static string|\UnitEnum|null $navigationGroup = 'Laporan';
+
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $slug = 'segera/laporan-produksi';
+    protected static ?string $slug = 'laporan-produksi';
 
     protected static string $izinLihat = 'produksi.lihat';
 

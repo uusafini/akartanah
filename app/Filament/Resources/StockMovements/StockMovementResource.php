@@ -32,8 +32,8 @@ class StockMovementResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsUpDown;
+    protected static ?string $cluster = \App\Filament\Clusters\Gudang::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Gudang';
 
     protected static ?int $navigationSort = 3;
 

@@ -11,12 +11,12 @@ class ReturPenjualan extends HalamanSegera
     protected static ?string $navigationLabel = 'Retur penjualan';
 
     protected static ?string $title = 'Retur penjualan';
-
     protected static string|\UnitEnum|null $navigationGroup = 'Penjualan';
+
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $slug = 'segera/retur-penjualan';
+    protected static ?string $slug = 'retur-penjualan';
 
     protected static string $izinLihat = 'pesanan.lihat';
 

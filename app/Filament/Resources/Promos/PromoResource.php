@@ -32,6 +32,8 @@ use UnitEnum;
 /** Promo khusus di beranda: pilih produk/varian (boleh paket), tentukan harga promo, jadwal, dan kuota. */
 class PromoResource extends Resource
 {
+    protected static ?string $navigationLabel = 'Promo khusus';
+
     use Berizin;
 
     protected static string $izin = 'promo';
@@ -41,8 +43,8 @@ class PromoResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
+    protected static ?string $cluster = \App\Filament\Clusters\Pemasaran::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pemasaran';
 
     protected static ?int $navigationSort = 1;
 

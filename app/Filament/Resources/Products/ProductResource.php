@@ -64,8 +64,8 @@ class ProductResource extends Resource
     }
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
+    protected static ?string $cluster = \App\Filament\Clusters\Katalog::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Katalog';
 
     protected static ?int $navigationSort = 1;
 

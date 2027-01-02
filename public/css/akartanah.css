@@ -708,6 +708,9 @@ a.at-perhatian-item:focus-visible {
 .fi-sidebar-group[data-group-label="Pembelian"] { --at-grup: #3B6E8F; }
 .fi-sidebar-group[data-group-label="SDM"] { --at-grup: #6B5B95; }
 .fi-sidebar-group[data-group-label="Laporan"] { --at-grup: #2E7D6B; }
+.fi-sidebar-group[data-group-label="Operasional"] { --at-grup: #8A5A2B; }
+.fi-sidebar-group[data-group-label="Keuangan & SDM"] { --at-grup: #A67C12; }
+.fi-sidebar-group[data-group-label="Konten & layanan"] { --at-grup: #7A4FC0; }
 .fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #5A6675; }
 .dark .fi-sidebar-group[data-group-label=""] { --at-grup: #8FC27A; }
 .dark .fi-sidebar-group[data-group-label="Penjualan"] { --at-grup: #F0A860; }
@@ -722,6 +725,9 @@ a.at-perhatian-item:focus-visible {
 .dark .fi-sidebar-group[data-group-label="Pembelian"] { --at-grup: #8CC0E0; }
 .dark .fi-sidebar-group[data-group-label="SDM"] { --at-grup: #B8A9E0; }
 .dark .fi-sidebar-group[data-group-label="Laporan"] { --at-grup: #7FD1BC; }
+.dark .fi-sidebar-group[data-group-label="Operasional"] { --at-grup: #D9A66E; }
+.dark .fi-sidebar-group[data-group-label="Keuangan & SDM"] { --at-grup: #E8C25A; }
+.dark .fi-sidebar-group[data-group-label="Konten & layanan"] { --at-grup: #B99AF0; }
 .dark .fi-sidebar-group[data-group-label="Pengaturan"] { --at-grup: #A9B4C2; }
 
 .fi-sidebar-nav-groups { gap: .25rem !important; }
@@ -1019,3 +1025,11 @@ a.atb-tombol { text-decoration: none; }
 /* Lencana "Segera" di sidebar: kecil, tidak memotong nama menu */
 .fi-sidebar-item .fi-badge.fi-color-gray { font-size: 10px; line-height: 1; padding: 3px 6px; min-height: 0; font-weight: 600; opacity: .85; }
 .fi-sidebar-item .fi-sidebar-item-label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+
+/* Sub-menu modul (Cluster) di HP: tampil sebagai baris tab yang bisa digeser, bukan daftar tarik-turun */
+@media (max-width: 47.99rem) {
+  .fi-page-sub-navigation-dropdown { display: none !important; }
+  .fi-page-sub-navigation-tabs { display: flex !important; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .fi-page-sub-navigation-tabs::-webkit-scrollbar { display: none; }
+  .fi-page-sub-navigation-tabs .fi-tabs-item { flex-shrink: 0; white-space: nowrap; }
+}

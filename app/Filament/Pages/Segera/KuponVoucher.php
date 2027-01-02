@@ -11,12 +11,12 @@ class KuponVoucher extends HalamanSegera
     protected static ?string $navigationLabel = 'Kupon & voucher';
 
     protected static ?string $title = 'Kupon & voucher';
+    protected static ?string $cluster = \App\Filament\Clusters\Pemasaran::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Pemasaran';
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $slug = 'segera/kupon';
+    protected static ?string $slug = 'kupon';
 
     protected static string $izinLihat = 'promo.lihat';
 

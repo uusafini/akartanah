@@ -11,12 +11,12 @@ class LaporanPenjualan extends HalamanSegera
     protected static ?string $navigationLabel = 'Penjualan';
 
     protected static ?string $title = 'Penjualan';
-
     protected static string|\UnitEnum|null $navigationGroup = 'Laporan';
+
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $slug = 'segera/laporan-penjualan';
+    protected static ?string $slug = 'laporan-penjualan';
 
     protected static string $izinLihat = 'pesanan.lihat';
 

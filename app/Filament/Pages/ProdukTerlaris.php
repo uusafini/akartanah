@@ -37,8 +37,8 @@ class ProdukTerlaris extends Page
     {
         return 'Urutan produk terlaris pilihan perusahaan yang tampil di halaman pengunjung. Produk teratas tampil paling depan.';
     }
+    protected static ?string $cluster = \App\Filament\Clusters\Konten::class;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Konten';
 
     protected static ?int $navigationSort = 5;
 

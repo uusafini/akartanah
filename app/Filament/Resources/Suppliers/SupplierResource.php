@@ -33,8 +33,8 @@ class SupplierResource extends Resource
     protected static bool $isGloballySearchable = false;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
+    protected static ?string $cluster = \App\Filament\Clusters\Pembelian::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pembelian';
 
     protected static ?int $navigationSort = 1;
 
