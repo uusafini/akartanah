@@ -1249,3 +1249,17 @@ a.ats-orang:hover span { text-decoration: underline; }
     .ats-pohon ul > .ats-node::before { left: -12px; width: 10px; }
     .ats-kartu { min-width: 0; width: 100%; max-width: none; }
 }
+
+/* Simulasi loyalitas di Standar tunjangan */
+.at-loy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.at-loy { border: 1px solid var(--at-garis, #E4E0D6); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.at-loy span { font-size: 12px; opacity: .7; }
+.at-loy b { font-variant-numeric: tabular-nums; }
+/* Rincian upah karyawan */
+.at-upah { width: 100%; border-collapse: collapse; font-size: 14px; }
+.at-upah td { padding: 9px 4px; border-bottom: 1px solid var(--at-garis, #E4E0D6); vertical-align: top; }
+.at-upah td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.at-upah td small { display: block; opacity: .65; font-size: 12px; margin-top: 2px; }
+.at-upah tr.total td { border-bottom: 0; font-weight: 700; font-size: 15px; padding-top: 12px; }
+.at-upah-cat { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #FFF6E0; color: #7A5400; font-size: 13px; }
+.dark .at-upah-cat { background: rgba(255, 196, 0, .12); color: #F3D58A; }

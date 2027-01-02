@@ -34,6 +34,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\HtmlString;
 
 /**
  * Karyawan: data diri, jabatan utama + rangkap, cabang penempatan, pajak & BPJS.
@@ -190,15 +191,21 @@ class EmployeeResource extends Resource
                     ]),
                 ]),
                 Tab::make('Rekening & upah')->icon(Heroicon::OutlinedBanknotes)->visible($gaji)->schema([
-                    Section::make()->columns(3)->description('Hanya terlihat oleh Owner dan Superadmin.')->schema([
+                    Section::make('Rekening')->columns(3)->description('Hanya terlihat oleh Owner dan Superadmin.')->schema([
                         ...\App\Support\Bank::isian('bank_name'),
                         TextInput::make('bank_account')->label('Nomor rekening')->maxLength(30)->helperText('Disimpan terenkripsi.'),
                         TextInput::make('bank_holder')->label('Atas nama')->maxLength(120),
-                        Rupiah::make('base_salary')->label('Gaji pokok / bulan')->prefix('Rp')->minValue(0),
-                        Rupiah::make('allowance')->label('Tunjangan tetap / bulan')->prefix('Rp')->minValue(0),
-                        Rupiah::make('daily_wage')->label('Upah per hari')->prefix('Rp')->minValue(0)->helperText('Untuk karyawan harian.'),
+                    ]),
+                    Section::make('Struktur upah')->columns(3)->schema([
+                        Rupiah::make('base_salary')->label('Gaji pokok / bulan')->prefix('Rp')->minValue(0)->live(onBlur: true),
+                        Rupiah::make('daily_wage')->label('Upah per hari')->prefix('Rp')->minValue(0)->helperText('Untuk karyawan harian.')->live(onBlur: true),
+                        \Filament\Schemas\Components\Grid::make(3)->columnSpanFull()->schema([
+                            Rupiah::make('allowance')->label('Tunjangan khusus / bulan')->prefix('Rp')->minValue(0)->live(onBlur: true),
+                            TextInput::make('allowance_note')->label('Keterangan tunjangan khusus')->maxLength(160)->columnSpan(2)->placeholder('mis. tugas tambahan mengelola gudang Cisaga'),
+                        ]),
+                        Placeholder::make('rincian_upah')->label('Rincian per bulan')->columnSpanFull()->content(fn (Get $get, ?Employee $record) => static::rincianUpah($get, $record)),
                         Placeholder::make('umk')->hiddenLabel()->columnSpanFull()
-                            ->content('Acuan upah minimum Kabupaten Ciamis 2027: Rp 3.000.000 per bulan (mengikuti UMP Jawa Barat). Tarif borongan diatur di menu Jam kerja & borongan.'),
+                            ->content('Acuan upah minimum Kabupaten Ciamis 2027: Rp 3.000.000 per bulan (mengikuti UMP Jawa Barat). Tunjangan makan, transportasi, komunikasi, jabatan, operasional, dan loyalitas diambil dari SDM › Standar tunjangan.'),
                     ]),
                 ]),
                 Tab::make('Dokumen')->icon(Heroicon::OutlinedPaperClip)->visible($ubah)->schema([
@@ -210,6 +217,30 @@ class EmployeeResource extends Resource
                 ]),
             ]),
         ]);
+    }
+
+    /** Tabel rincian upah dari isian saat ini (belum disimpan pun ikut terhitung). */
+    public static function rincianUpah(Get $get, ?Employee $record): HtmlString
+    {
+        $e = ($record ?? new Employee)->replicate();
+        $e->forceFill([
+            'base_salary' => \App\Support\Rupiah::angka($get('base_salary')), 'allowance' => \App\Support\Rupiah::angka($get('allowance')),
+            'daily_wage' => \App\Support\Rupiah::angka($get('daily_wage')), 'allowance_note' => $get('allowance_note'),
+            'work_type' => $get('work_type') ?: 'Bulanan', 'join_date' => $get('join_date') ?: null, 'position_id' => $get('position_id') ?: null,
+        ]);
+        $e->setRelation('position', $e->position_id ? Position::find($e->position_id) : null);
+        $r = \App\Support\Upah::rincian($e);
+        $rp = fn ($n) => $n ? 'Rp '.number_format($n, 0, ',', '.') : '–';
+        $html = '<table class="at-upah">';
+        foreach ($r['baris'] as $b) {
+            $html .= '<tr><td>'.e($b['nama']).($b['ket'] ? '<small>'.e($b['ket']).'</small>' : '').'</td><td class="n">'.$rp($b['nilai']).'</td></tr>';
+        }
+        $html .= '<tr class="total"><td>Total per bulan'.($r['standar'] ? '<small>Standar tunjangan '.$r['standar']->year.' · sebelum BPJS, PPh 21, dan potongan</small>' : '').'</td><td class="n">'.$rp($r['total']).'</td></tr></table>';
+        if ($r['catatan']) {
+            $html .= '<div class="at-upah-cat">'.e($r['catatan']).'</div>';
+        }
+
+        return new HtmlString($html);
     }
 
     /** Jabatan dikelompokkan per divisi. @return array<string, array<int,string>> */
