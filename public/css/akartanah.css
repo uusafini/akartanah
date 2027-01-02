@@ -1073,3 +1073,38 @@ a.atb-tombol { text-decoration: none; }
     background: color-mix(in srgb, var(--at-grup, var(--at-lime)) 24%, transparent);
 }
 .fi-sidebar-item-btn:focus-visible, .fi-sidebar-group-btn:focus-visible { outline: 2px solid var(--at-daun); outline-offset: 1px; }
+
+/* ---------- Garis pemisah "|" di antara tab + ikon tab ---------- */
+.fi-tabs:not(.fi-vertical) .fi-tabs-item { position: relative; }
+.fi-sc-tabs-tablist { gap: 4px; }
+.fi-tabs:not(.fi-vertical) .fi-tabs-item + .fi-tabs-item::before {
+    content: ""; position: absolute; left: -3px; top: 25%; bottom: 25%; width: 1px;
+    background: var(--at-garis); pointer-events: none;
+}
+.dark .fi-tabs:not(.fi-vertical) .fi-tabs-item + .fi-tabs-item::before { background: rgba(255, 255, 255, .14); }
+/* di sebelah tab aktif garis disembunyikan, karena latar tab aktif sudah menjadi pemisah */
+.fi-tabs .fi-tabs-item.fi-active::before,
+.fi-tabs .fi-tabs-item.fi-active + .fi-tabs-item::before { opacity: 0; }
+.fi-tabs-item > .fi-icon { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+
+/* Tab laporan keuangan: gaya sama dengan tab lain (satu bingkai, ikon, garis pemisah) */
+.atk-tab {
+    display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 14px;
+    background: var(--at-kartu); border: 1px solid var(--at-garis); box-shadow: var(--at-bayang);
+}
+.atk-tab button {
+    position: relative; display: inline-flex; align-items: center; gap: 7px;
+    border: 0 !important; background: transparent; border-radius: 10px; padding: 7px 13px; color: var(--at-redup); font-weight: 500;
+}
+.atk-tab button + button::before {
+    content: ""; position: absolute; left: -3.5px; top: 25%; bottom: 25%; width: 1px; background: var(--at-garis);
+}
+.atk-tab button.aktif::before, .atk-tab button.aktif + button::before { opacity: 0; }
+.atk-tab button.aktif { background: var(--at-hijau); color: #fff; font-weight: 700; box-shadow: 0 4px 10px rgba(30, 61, 34, .18); }
+.dark .atk-tab button + button::before { background: rgba(255, 255, 255, .14); }
+.dark .atk-tab button.aktif { background: var(--at-lime); color: #10190F; box-shadow: none; }
+.atk-tab-ikon { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
+@media (max-width: 47.99rem) {
+    .atk-tab { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .atk-tab button { flex-shrink: 0; white-space: nowrap; }
+}

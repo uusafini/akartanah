@@ -150,7 +150,7 @@ class PurchaseResource extends Resource
 
         return $schema->columns(1)->components([
             \Filament\Schemas\Components\Tabs::make('pembelian')->persistTabInQueryString()->columnSpan(['default' => 'full', 'xl' => 'full'])->tabs([
-                \Filament\Schemas\Components\Tabs\Tab::make('Nota & barang')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Nota & barang')->icon('heroicon-o-document-text')->schema([
                     Section::make('Nota')->columns(3)->disabled($kunci)
                         ->description(fn (?Purchase $record) => $record && ! $record->bisaDiubah()
                             ? ($record->is_cancelled ? 'Nota ini dibatalkan.' : 'Barang sudah diterima, jadi isi dan biaya nota terkunci agar harga pokok tidak berubah.')
@@ -217,7 +217,7 @@ class PurchaseResource extends Resource
                                     .($record->paid ? ' · dibayar '.static::rupiah($record->paid).', sisa '.static::rupiah($record->sisaBayar()) : '') : '-'),
                         ]),
                 ]),
-                \Filament\Schemas\Components\Tabs\Tab::make('Lampiran & catatan')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Lampiran & catatan')->icon('heroicon-o-paper-clip')->schema([
                     Section::make('Lampiran dan catatan')->columns(2)->schema([
                         FileUpload::make('invoice_file')->label('Foto nota')->image()->disk('local')->directory('nota-pembelian')->visibility('private')
                             ->maxSize(5120)->imageResizeMode('contain')->imageResizeTargetWidth('1600')->imageResizeUpscale(false)->openable()->downloadable(),

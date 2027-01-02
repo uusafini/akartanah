@@ -68,7 +68,7 @@ class NewsResource extends Resource
     {
         return $schema->columns(static::$kolomForm)->components([
             \Filament\Schemas\Components\Tabs::make('kabar')->persistTabInQueryString()->columnSpan(['default' => 'full', 'xl' => 'full'])->tabs([
-                \Filament\Schemas\Components\Tabs\Tab::make('Isi kabar')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Isi kabar')->icon('heroicon-o-newspaper')->schema([
                     Section::make('Isi kabar')->columns(2)->schema([
                         TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
                             ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
@@ -84,7 +84,7 @@ class NewsResource extends Resource
                         TextInput::make('cta_label')->label('Teks tombol'),
                     ]),
                 ]),
-                \Filament\Schemas\Components\Tabs\Tab::make('Tampilan & terbit')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Tampilan & terbit')->icon('heroicon-o-eye')->schema([
                     Section::make('Tampilan dan terbit')->columns(2)->schema([
                         Toggle::make('featured')->label('Tampil di slide halaman depan'),
                         DatePicker::make('featured_until')->label('Di slide sampai'),

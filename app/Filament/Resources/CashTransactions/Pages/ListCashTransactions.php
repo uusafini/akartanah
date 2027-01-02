@@ -23,10 +23,10 @@ class ListCashTransactions extends ListRecords
     public function getTabs(): array
     {
         return [
-            'semua' => Tab::make('Semua'),
-            'masuk' => Tab::make('Uang masuk')->modifyQueryUsing(fn (Builder $query) => $query->where('type', 'Masuk')),
-            'keluar' => Tab::make('Uang keluar')->modifyQueryUsing(fn (Builder $query) => $query->where('type', 'Keluar')),
-            'pindah' => Tab::make('Pindah dana')->modifyQueryUsing(fn (Builder $query) => $query->where('type', 'Pindah')),
+            'semua' => Tab::make('Semua')->icon('heroicon-o-squares-2x2'),
+            'masuk' => Tab::make('Uang masuk')->icon('heroicon-o-arrow-down-circle')->modifyQueryUsing(fn (Builder $query) => $query->where('type', 'Masuk')),
+            'keluar' => Tab::make('Uang keluar')->icon('heroicon-o-arrow-up-circle')->modifyQueryUsing(fn (Builder $query) => $query->where('type', 'Keluar')),
+            'pindah' => Tab::make('Pindah dana')->icon('heroicon-o-arrows-right-left')->modifyQueryUsing(fn (Builder $query) => $query->where('type', 'Pindah')),
         ];
     }
 }

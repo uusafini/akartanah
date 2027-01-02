@@ -81,7 +81,7 @@ class ProductResource extends Resource
     {
         return $schema->columns(['default' => 1, 'xl' => 3])->components([
             \Filament\Schemas\Components\Tabs::make('produk')->persistTabInQueryString()->columnSpan(fn (string $operation) => $operation === 'edit' ? ['default' => 'full', 'xl' => 2] : 'full')->tabs([
-                \Filament\Schemas\Components\Tabs\Tab::make('Informasi')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Informasi')->icon('heroicon-o-information-circle')->schema([
                     Section::make('Informasi dasar')->columns(2)->schema([
                         TextInput::make('name')->label('Nama produk')->required()->maxLength(255)
                             ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
@@ -107,7 +107,7 @@ class ProductResource extends Resource
                         ])->columns(2)->defaultItems(0)->collapsible()->addActionLabel('Tambah spesifikasi'),
                     ]),
                 ]),
-                \Filament\Schemas\Components\Tabs\Tab::make('Varian & harga')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Varian & harga')->icon('heroicon-o-swatch')->schema([
                     Section::make('Varian dan harga')->description('Harga ditulis sebagai angka rupiah tanpa titik, mis. 39000.')->schema([
                         Repeater::make('variants')->label('Varian')->addActionLabel('Tambah varian')->relationship()->orderColumn('sort')->schema([
                             TextInput::make('name')->label('Nama varian')->required(),
@@ -143,7 +143,7 @@ class ProductResource extends Resource
                                 ->content(fn (?Product $record) => $record ? static::tabelMargin($record) : null),
                         ]),
                 ]),
-                \Filament\Schemas\Components\Tabs\Tab::make('Foto & SEO')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Foto & SEO')->icon('heroicon-o-photo')->schema([
                     Section::make('Foto dan SEO')->columns(2)->schema([
                         FileUpload::make('image')->label('Foto utama')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/produk')->imageEditor(),
                         FileUpload::make('gallery')->label('Galeri')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->multiple()->reorderable()->disk('public')->directory('media/produk'),

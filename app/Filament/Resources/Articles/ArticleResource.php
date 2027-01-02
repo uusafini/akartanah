@@ -76,7 +76,7 @@ class ArticleResource extends Resource
     {
         return $schema->columns(['default' => 1, 'xl' => 3])->components([
             \Filament\Schemas\Components\Tabs::make('artikel')->persistTabInQueryString()->columnSpan(fn (string $operation) => $operation === 'edit' ? ['default' => 'full', 'xl' => 2] : 'full')->tabs([
-                \Filament\Schemas\Components\Tabs\Tab::make('Isi')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Isi')->icon('heroicon-o-document-text')->schema([
                     Section::make('Isi')->columns(2)->schema([
                         TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
                             ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
@@ -101,14 +101,14 @@ class ArticleResource extends Resource
                         FileUpload::make('image')->label('Gambar')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/artikel')->columnSpanFull(),
                     ]),
                 ]),
-                \Filament\Schemas\Components\Tabs\Tab::make('Tata letak khusus')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('Tata letak khusus')->icon('heroicon-o-rectangle-group')->schema([
                     Section::make('Isi HTML (artikel tata letak khusus)')
                         ->description('Artikel dari prototipe yang tata letaknya khusus. Ubah teks di antara tag dengan hati-hati; jangan menghapus tag atau atribut class.')
                         ->visible(fn ($record) => filled($record?->body))->collapsed()->schema([
                             Textarea::make('body')->label('HTML')->rows(24)->extraInputAttributes(['style' => 'font-family:ui-monospace,Menlo,monospace;font-size:12px']),
                         ]),
                 ]),
-                \Filament\Schemas\Components\Tabs\Tab::make('SEO & terbit')->schema([
+                \Filament\Schemas\Components\Tabs\Tab::make('SEO & terbit')->icon('heroicon-o-globe-alt')->schema([
                     Section::make('SEO dan terbit')->columns(2)->schema([
                         TextInput::make('seo_title')->label('Judul SEO')->maxLength(60),
                         TextInput::make('focus_keyword')->label('Kata kunci utama'),

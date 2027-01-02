@@ -53,11 +53,11 @@ class ListActivityLogs extends ListRecords
         $gagal = ActivityLog::query()->where('event', 'login_gagal')->where('created_at', '>=', now()->subDays(7))->count();
 
         return [
-            'semua' => Tab::make('Semua'),
-            'data' => Tab::make('Perubahan data')->modifyQueryUsing(fn (Builder $query) => $query->whereIn('event', ['buat', 'ubah', 'hapus'])),
-            'aksi' => Tab::make('Aksi penting')->modifyQueryUsing(fn (Builder $query) => $query->where('event', 'aksi')),
-            'login' => Tab::make('Login')->modifyQueryUsing(fn (Builder $query) => $query->whereIn('event', ['login', 'logout'])),
-            'gagal' => Tab::make('Login gagal')->modifyQueryUsing(fn (Builder $query) => $query->where('event', 'login_gagal'))
+            'semua' => Tab::make('Semua')->icon('heroicon-o-squares-2x2'),
+            'data' => Tab::make('Perubahan data')->icon('heroicon-o-pencil-square')->modifyQueryUsing(fn (Builder $query) => $query->whereIn('event', ['buat', 'ubah', 'hapus'])),
+            'aksi' => Tab::make('Aksi penting')->icon('heroicon-o-bolt')->modifyQueryUsing(fn (Builder $query) => $query->where('event', 'aksi')),
+            'login' => Tab::make('Login')->icon('heroicon-o-arrow-right-end-on-rectangle')->modifyQueryUsing(fn (Builder $query) => $query->whereIn('event', ['login', 'logout'])),
+            'gagal' => Tab::make('Login gagal')->icon('heroicon-o-shield-exclamation')->modifyQueryUsing(fn (Builder $query) => $query->where('event', 'login_gagal'))
                 ->badge($gagal ?: null)->badgeColor('danger'),
         ];
     }

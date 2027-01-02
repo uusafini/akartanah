@@ -7,8 +7,8 @@
     @endphp
     <div class="atr atk">
         <div class="atk-tab">
-            @foreach (['laba-rugi' => 'Laba rugi', 'neraca' => 'Neraca', 'buku-besar' => 'Buku besar', 'catatan' => 'Catatan laporan'] as $k => $l)
-                <button type="button" wire:click="pilihLap('{{ $k }}')" @class(['aktif' => $lap === $k])>{{ $l }}</button>
+            @foreach (['laba-rugi' => ['Laba rugi', 'heroicon-o-chart-bar'], 'neraca' => ['Neraca', 'heroicon-o-scale'], 'buku-besar' => ['Buku besar', 'heroicon-o-book-open'], 'catatan' => ['Catatan laporan', 'heroicon-o-clipboard-document-list']] as $k => [$l, $ik])
+                <button type="button" wire:click="pilihLap('{{ $k }}')" @class(['aktif' => $lap === $k])>@svg($ik, 'atk-tab-ikon') {{ $l }}</button>
             @endforeach
         </div>
 
@@ -24,9 +24,9 @@
             @endif
             @if ($lap !== 'neraca' && $lap !== 'catatan')
                 <div class="atk-tab">
-                    <button type="button" wire:click="periode('bulan-ini')">Bulan ini</button>
-                    <button type="button" wire:click="periode('bulan-lalu')">Bulan lalu</button>
-                    <button type="button" wire:click="periode('tahun-ini')">Tahun ini</button>
+                    <button type="button" wire:click="periode('bulan-ini')">@svg('heroicon-o-calendar', 'atk-tab-ikon') Bulan ini</button>
+                    <button type="button" wire:click="periode('bulan-lalu')">@svg('heroicon-o-calendar-days', 'atk-tab-ikon') Bulan lalu</button>
+                    <button type="button" wire:click="periode('tahun-ini')">@svg('heroicon-o-calendar-date-range', 'atk-tab-ikon') Tahun ini</button>
                 </div>
             @endif
         </div>
