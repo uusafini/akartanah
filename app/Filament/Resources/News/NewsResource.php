@@ -71,13 +71,14 @@ class NewsResource extends Resource
                 \Filament\Schemas\Components\Tabs\Tab::make('Isi kabar')->icon('heroicon-o-newspaper')->schema([
                     Section::make('Isi kabar')->columns(2)->schema([
                         TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
-                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
+                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $old, $set, $get, string $operation) => \App\Filament\Support\BagianSeo::ikutiJudul($get, $set, $state, $old, $operation)),
                         TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
                         Select::make('category')->label('Kategori')->options(News::KATEGORI)->default('Pengumuman')->required(),
                         DatePicker::make('date')->label('Tanggal terbit')->default(now())->required(),
                         FileUpload::make('image')->label('Gambar 16:9')->image()->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')->imageResizeUpscale(false)->maxSize(5120)->disk('public')->directory('media/kabar'),
                         TextInput::make('image_caption')->label('Keterangan gambar'),
-                        Textarea::make('excerpt')->label('Ringkasan')->rows(2)->maxLength(400)->required()->columnSpanFull(),
+                        Textarea::make('excerpt')->label('Ringkasan')->rows(2)->maxLength(400)->required()->columnSpanFull()
+                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $old, $set, $get) => \App\Filament\Support\BagianSeo::ikutiIsi($get, $set, ['excerpt'], 'excerpt', $old)),
                         Repeater::make('body')->label('Paragraf')->simple(Textarea::make('p')->rows(3)->required())->minItems(1)->columnSpanFull(),
                         TagsInput::make('highlights')->label('Poin penting (maks. 5)')->columnSpanFull(),
                         Select::make('cta_target')->label('Tombol di akhir')->options(['whatsapp' => 'Chat WhatsApp', 'catalog' => 'Buka katalog', 'community' => 'Halaman komunitas', 'profile' => 'Profil / standar mutu']),
@@ -92,8 +93,10 @@ class NewsResource extends Resource
                         DatePicker::make('pinned_until')->label('Sematkan sampai')->helperText('Cocok untuk info sementara seperti jadwal libur.'),
                             Select::make('status')->label('Status')->options(['Draf' => 'Draf', 'Perlu ditinjau' => 'Perlu ditinjau', 'Terbit' => 'Terbit', 'Diarsipkan' => 'Diarsipkan'])->default('Draf')->required()
                                 ->disableOptionWhen(fn (string $value): bool => in_array($value, ['Terbit', 'Diarsipkan']) && ! static::bolehTerbit())
-                                ->helperText('Tim Konten menyimpan draf atau mengirim untuk ditinjau; Admin dan Superadmin menerbitkan.'),
+                                ->helperText('Tim Konten menyimpan draf atau mengirim untuk ditinjau; Admin dan Superadmin menerbitkan.')
+                                ->live()->afterStateUpdated(fn ($state, $set, $get) => \App\Filament\Support\BagianSeo::ikutiStatus($get, $set, $state, 'date')),
                     ]),
+                    Section::make('SEO')->columns(2)->schema(\App\Filament\Support\BagianSeo::kolom('kabar', ['excerpt'], null)),
                 ]),
             ]),
         ]);

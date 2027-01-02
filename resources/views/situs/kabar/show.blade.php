@@ -3,8 +3,8 @@
     use App\Support\Situs;
     use Illuminate\Support\Str;
     $k = $kabar;
-    $judul = $k->title;
-    $deskripsi = $k->excerpt ?: Str::limit(implode(' ', (array) $k->body), 155);
+    $judul = $k->seo_title ?: $k->title;
+    $deskripsi = $k->seo_description ?: ($k->excerpt ?: Str::limit(implode(' ', (array) $k->body), 155));
     $gambarOg = $k->image ? Situs::gambar($k->image) : null;
     $ogTipe = 'article';
     $tgl = fn ($d) => $d?->locale('id')->translatedFormat('j F Y');

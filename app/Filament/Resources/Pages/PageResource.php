@@ -68,15 +68,19 @@ class PageResource extends Resource
     {
         return $schema->columns(static::$kolomForm)->components([
             Section::make('Halaman')->columns(2)->schema([
-                TextInput::make('title')->label('Judul')->required(),
+                TextInput::make('title')->label('Judul')->required()
+                    ->live(onBlur: true)->afterStateUpdated(fn ($state, $old, $set, $get, string $operation) => \App\Filament\Support\BagianSeo::ikutiJudul($get, $set, $state, $old, $operation)),
                 TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
                 TextInput::make('eyebrow')->label('Label kecil di atas judul'),
-                Select::make('status')->options(['Terbit' => 'Terbit', 'Draf' => 'Draf'])->default('Draf'),
-                Textarea::make('intro')->label('Pembuka')->rows(3)->columnSpanFull(),
+                Select::make('status')->options(['Terbit' => 'Terbit', 'Draf' => 'Draf'])->default('Draf')
+                    ->live()->afterStateUpdated(fn ($state, $set, $get) => \App\Filament\Support\BagianSeo::ikutiStatus($get, $set, $state)),
+                Textarea::make('intro')->label('Pembuka')->rows(3)->columnSpanFull()
+                    ->live(onBlur: true)->afterStateUpdated(fn ($state, $old, $set, $get) => \App\Filament\Support\BagianSeo::ikutiIsi($get, $set, ['intro'], 'intro', $old)),
                 TagsInput::make('summary')->label('Ringkasan poin')->columnSpanFull(),
                 Toggle::make('show_in_footer')->label('Tampilkan di footer'),
                 Toggle::make('is_legal')->label('Halaman hukum')->helperText('Sebaiknya ditinjau konsultan hukum sebelum diterbitkan.'),
             ]),
+            Section::make('SEO & terbit')->columns(2)->collapsible()->schema(\App\Filament\Support\BagianSeo::kolom('halaman', ['intro'])),
             Section::make('Bagian isi')->schema([
                 Repeater::make('sections')->label('Bagian')->addActionLabel('Tambah bagian')->schema([
                     TextInput::make('h')->label('Judul bagian'),

@@ -79,13 +79,15 @@ class ArticleResource extends Resource
                 \Filament\Schemas\Components\Tabs\Tab::make('Isi')->icon('heroicon-o-document-text')->schema([
                     Section::make('Isi')->columns(2)->schema([
                         TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull()
-                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $set, $get) => $get('slug') ? null : $set('slug', Str::slug($state))),
+                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $old, $set, $get, string $operation) => \App\Filament\Support\BagianSeo::ikutiJudul($get, $set, $state, $old, $operation)),
                         TextInput::make('slug')->label('Alamat halaman')->required()->unique(ignoreRecord: true),
                         Select::make('pillar')->label('Pilar')->options(fn () => collect(array_keys(config('situs.warna_pilar')))->mapWithKeys(fn ($p) => [$p => $p])->all()),
                         TextInput::make('audience')->label('Untuk siapa'),
                         TextInput::make('author')->label('Penulis')->default('Tim Agronomi AkarTanah'),
-                        Textarea::make('excerpt')->label('Ringkasan kartu')->rows(2)->maxLength(400)->columnSpanFull(),
-                        Textarea::make('summary')->label('Ringkasan jawaban (paragraf pembuka)')->rows(3)->columnSpanFull(),
+                        Textarea::make('excerpt')->label('Ringkasan kartu')->rows(2)->maxLength(400)->columnSpanFull()
+                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $old, $set, $get) => \App\Filament\Support\BagianSeo::ikutiIsi($get, $set, ['excerpt', 'summary'], 'excerpt', $old)),
+                        Textarea::make('summary')->label('Ringkasan jawaban (paragraf pembuka)')->rows(3)->columnSpanFull()
+                            ->live(onBlur: true)->afterStateUpdated(fn ($state, $old, $set, $get) => \App\Filament\Support\BagianSeo::ikutiIsi($get, $set, ['excerpt', 'summary'], 'summary', $old)),
                         TagsInput::make('checklist')->label('Checklist cepat')->columnSpanFull(),
                         Repeater::make('steps')->label('Langkah teknis')->simple(Textarea::make('step')->rows(2))->defaultItems(0)->columnSpanFull(),
                         Textarea::make('note')->label('Catatan penting')->rows(2)->columnSpanFull(),
@@ -110,13 +112,11 @@ class ArticleResource extends Resource
                 ]),
                 \Filament\Schemas\Components\Tabs\Tab::make('SEO & terbit')->icon('heroicon-o-globe-alt')->schema([
                     Section::make('SEO dan terbit')->columns(2)->schema([
-                        TextInput::make('seo_title')->label('Judul SEO')->maxLength(60),
-                        TextInput::make('focus_keyword')->label('Kata kunci utama'),
-                        Textarea::make('seo_description')->label('Deskripsi SEO')->maxLength(160)->rows(2)->columnSpanFull(),
                             Select::make('status')->label('Status')->options(['Draf' => 'Draf', 'Perlu ditinjau' => 'Perlu ditinjau', 'Terbit' => 'Terbit', 'Diarsipkan' => 'Diarsipkan'])->default('Draf')->required()
                                 ->disableOptionWhen(fn (string $value): bool => in_array($value, ['Terbit', 'Diarsipkan']) && ! static::bolehTerbit())
-                                ->helperText('Tim Konten menyimpan draf atau mengirim untuk ditinjau; Admin dan Superadmin menerbitkan.'),
-                        DatePicker::make('published_at')->label('Tanggal terbit')->default(now()),
+                                ->helperText('Tim Konten menyimpan draf atau mengirim untuk ditinjau; Admin dan Superadmin menerbitkan.')
+                                ->live()->afterStateUpdated(fn ($state, $set, $get) => \App\Filament\Support\BagianSeo::ikutiStatus($get, $set, $state)),
+                        ...\App\Filament\Support\BagianSeo::kolom('panduan', ['excerpt', 'summary']),
                     ]),
                 ]),
             ]),

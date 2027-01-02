@@ -2,8 +2,8 @@
 @php
     use App\Support\Situs;
     $h = $halaman;
-    $judul = $h->title;
-    $deskripsi = \Illuminate\Support\Str::limit((string) $h->intro, 155);
+    $judul = $h->seo_title ?: $h->title;
+    $deskripsi = $h->seo_description ?: \Illuminate\Support\Str::limit((string) $h->intro, 155);
     $hukum = \App\Models\Page::query()->where('status', 'Terbit')->where('is_legal', true)->orderBy('id')->get(['slug', 'title']);
     $pendek = ['privasi' => 'Privasi', 'disclaimer' => 'Disclaimer', 'garansi' => 'Garansi'];
 @endphp
