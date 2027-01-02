@@ -141,6 +141,7 @@ class ArticleResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->emptyStateHeading('Belum ada artikel')->emptyStateDescription('Klik "Buat artikel" untuk menulis panduan pertama.')->emptyStateIcon(Heroicon::OutlinedBookOpen)
             ->columns([
                 ImageColumn::make('image')->label('')->state(fn ($record) => \App\Support\Gambar::kecil($record->image, 160))->imageHeight(40),
@@ -170,6 +171,7 @@ class ArticleResource extends Resource
         return [
             'create' => CreateArticle::route('/create'),
             'edit' => EditArticle::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\Articles\Pages\ViewArticle::route('/{record}'),
             'index' => ListArticles::route('/'),
         ];
     }

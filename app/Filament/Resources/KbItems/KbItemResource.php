@@ -92,9 +92,21 @@ class KbItemResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'atas' => trim($record->code.' · '.$record->category?->name, ' ·'),
+            'judul' => $record->title,
+            'kutipan' => \Illuminate\Support\Str::limit(strip_tags((string) $record->answer), 120) ?: null,
+            'lencana' => [[$record->status ?: 'Draf', \App\Filament\Support\Warna::status($record->status)], $record->important ? ['Penting', 'warning'] : null],
+            'meta' => [$record->type],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('code')->label('Kode')->sortable()->searchable(),
                 TextColumn::make('title')->label('Topik')->searchable()->wrap()->description(fn (KbItem $r) => Str::limit($r->answer, 100)),
@@ -125,6 +137,7 @@ class KbItemResource extends Resource
         return [
             'create' => CreateKbItem::route('/create'),
             'edit' => EditKbItem::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\KbItems\Pages\ViewKbItem::route('/{record}'),
             'index' => ListKbItems::route('/'),
         ];
     }

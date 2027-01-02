@@ -114,6 +114,7 @@ class NewsResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->columns([
                 ImageColumn::make('image')->label('')->state(fn ($record) => \App\Support\Gambar::kecil($record->image, 160))->imageHeight(40),
                 TextColumn::make('title')->label('Judul')->searchable()->wrap()->limit(80),
@@ -144,6 +145,7 @@ class NewsResource extends Resource
         return [
             'create' => CreateNews::route('/create'),
             'edit' => EditNews::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\News\Pages\ViewNews::route('/{record}'),
             'index' => ListNews::route('/'),
         ];
     }

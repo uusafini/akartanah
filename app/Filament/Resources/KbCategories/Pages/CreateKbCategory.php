@@ -8,4 +8,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateKbCategory extends CreateRecord
 {
     protected static string $resource = KbCategoryResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('view', ['record' => $this->record]);
+    }
 }

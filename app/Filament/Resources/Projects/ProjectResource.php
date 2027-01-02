@@ -104,6 +104,7 @@ class ProjectResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->reorderable('sort')
             ->defaultSort('sort')
             ->columns([
@@ -132,6 +133,7 @@ class ProjectResource extends Resource
             'index' => ListProjects::route('/'),
             'create' => CreateProject::route('/create'),
             'edit' => EditProject::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\Projects\Pages\ViewProject::route('/{record}'),
         ];
     }
 }

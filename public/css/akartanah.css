@@ -1181,3 +1181,28 @@ html.at-dlg-kunci { overflow: hidden; }
 .dark .atr-alur-ol { background: #3A2718; color: #F0B27A; }
 .dark .atr-alur-mr { background: #1E3327; color: #A9D8B7; }
 .atr-alur-ket { margin: -4px 0 14px; font-size: 13.5px; color: var(--at-redup); }
+
+/* ---------- Halaman lihat data (Konten & layanan, dll.): formulir tampil sebagai isi yang rapi, bukan kotak isian ---------- */
+.at-lihat-data .fi-input-wrp { background: var(--at-kartu-2); box-shadow: none; --tw-ring-color: transparent; border-color: transparent; }
+.at-lihat-data .fi-input:disabled, .at-lihat-data textarea:disabled, .at-lihat-data select:disabled {
+    color: var(--at-teks); -webkit-text-fill-color: var(--at-teks); opacity: 1; cursor: default;
+}
+.at-lihat-data .fi-input-wrp-suffix, .at-lihat-data .fi-input-wrp-prefix { opacity: .8; }
+.at-lihat-data .fi-fo-field-label-required-mark,
+.at-lihat-data .fi-fo-field-wrp-helper-text,
+.at-lihat-data .fi-fo-repeater-add, .at-lihat-data .fi-fo-builder-add,
+.at-lihat-data .fi-fo-repeater-item-header-end-actions, .at-lihat-data .fi-fo-builder-item-header-end-actions,
+.at-lihat-data .fi-fo-repeater-item-header-start-actions, .at-lihat-data .fi-fo-builder-item-header-start-actions,
+.at-lihat-data .fi-fo-key-value-add-action-ctn, .at-lihat-data .fi-fo-tags-input-input { display: none !important; }
+.at-lihat-data .fi-fo-repeater-item, .at-lihat-data .fi-fo-builder-item { box-shadow: none; }
+.at-lihat-data .fi-fo-rich-editor, .at-lihat-data .fi-fo-markdown-editor { background: var(--at-kartu-2); border-color: transparent; }
+.at-lihat-data .fi-fo-rich-editor-toolbar, .at-lihat-data .fi-fo-markdown-editor .editor-toolbar { display: none; }
+.at-lihat-data .fi-fo-rich-editor-content, .at-lihat-data .fi-fo-rich-editor .tiptap { color: var(--at-teks); }
+.at-lihat-data .fi-fo-file-upload .filepond--drop-label, .at-lihat-data .filepond--action-remove-item { display: none; }
+.at-lihat-data .fi-select-input-btn:disabled, .at-lihat-data .fi-select-input-value-ctn { color: var(--at-teks); opacity: 1; }
+.at-lihat-data .fi-fo-toggle:disabled, .at-lihat-data .fi-checkbox-input:disabled { opacity: 1; }
+.at-lihat-data .fi-fo-field .fi-sc-text { display: none; }
+.at-lihat-data select.fi-select-input:disabled { background-image: none; appearance: none; -webkit-appearance: none; }
+.at-lihat-data .fi-select-input-btn:disabled svg { display: none; }
+.at-lihat-data textarea:disabled { resize: none; field-sizing: content; min-height: 0; }
+.at-lihat-data .fi-select-input-btn svg { display: none; }

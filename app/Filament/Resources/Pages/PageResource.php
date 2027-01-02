@@ -87,9 +87,21 @@ class PageResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'atas' => $record->eyebrow ?: ($record->is_legal ? 'Halaman hukum' : 'Halaman'),
+            'judul' => $record->title,
+            'sub' => '/'.$record->slug,
+            'kutipan' => \Illuminate\Support\Str::limit(strip_tags((string) ($record->summary ?: $record->intro)), 120) ?: null,
+            'lencana' => [[$record->status ?: 'Draf', \App\Filament\Support\Warna::status($record->status)], $record->show_in_footer ? ['Di footer', 'gray'] : null],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('title')->label('Halaman')->searchable(),
                 TextColumn::make('slug')->label('Alamat'),
@@ -115,6 +127,7 @@ class PageResource extends Resource
         return [
             'create' => CreatePage::route('/create'),
             'edit' => EditPage::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\Pages\Pages\ViewPage::route('/{record}'),
             'index' => ListPages::route('/'),
         ];
     }

@@ -74,9 +74,20 @@ class KbCategoryResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'atas' => 'Urutan '.$record->sort,
+            'judul' => $record->name,
+            'sub' => \Illuminate\Support\Str::limit((string) $record->description, 110) ?: null,
+            'meta' => [$record->items()->count().' item'],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('sort')->label('Urutan')->sortable(),
                 TextColumn::make('name')->label('Kategori')->searchable(),
@@ -101,6 +112,7 @@ class KbCategoryResource extends Resource
         return [
             'create' => CreateKbCategory::route('/create'),
             'edit' => EditKbCategory::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\KbCategories\Pages\ViewKbCategory::route('/{record}'),
             'index' => ListKbCategories::route('/'),
         ];
     }

@@ -82,9 +82,22 @@ class PersonaResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'avatar' => $record->photo ? \Illuminate\Support\Facades\Storage::disk('public')->url($record->photo) : \App\Filament\Support\AvatarInisial::svg($record->name),
+            'judul' => $record->name,
+            'sub' => trim($record->role.' · '.$record->nickname, ' ·') ?: null,
+            'kutipan' => \Illuminate\Support\Str::limit(strip_tags((string) $record->intro), 110) ?: null,
+            'lencana' => [$record->is_active ? ['Aktif', 'success'] : ['Nonaktif', 'gray']],
+            'meta' => [$record->whatsapp ? 'WA '.$record->whatsapp : null],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->columns([
                 ImageColumn::make('photo')->label('')->disk('public')->circular(),
                 TextColumn::make('name')->label('Persona')->searchable()->description(fn (Persona $r) => $r->role),
@@ -111,6 +124,7 @@ class PersonaResource extends Resource
         return [
             'create' => CreatePersona::route('/create'),
             'edit' => EditPersona::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\Personas\Pages\ViewPersona::route('/{record}'),
             'index' => ListPersonas::route('/'),
         ];
     }

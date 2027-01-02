@@ -117,6 +117,7 @@ class TestimonialResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->columns([
                 ImageColumn::make('photo')->label('')->state(fn ($record) => $record->photo ? \App\Support\Gambar::kecil($record->photo, 96) : \App\Filament\Support\AvatarInisial::svg($record->name))->circular()->imageSize(36),
                 TextColumn::make('name')->label('Pelanggan')->searchable()->description(fn (Testimonial $r) => trim($r->role.' · '.$r->city, ' ·')),
@@ -143,6 +144,7 @@ class TestimonialResource extends Resource
         return [
             'create' => CreateTestimonial::route('/create'),
             'edit' => EditTestimonial::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\Testimonials\Pages\ViewTestimonial::route('/{record}'),
             'index' => ListTestimonials::route('/'),
         ];
     }

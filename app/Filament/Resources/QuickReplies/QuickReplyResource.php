@@ -73,9 +73,19 @@ class QuickReplyResource extends Resource
         ]);
     }
 
+    public static function kartu($record): array
+    {
+        return [
+            'judul' => $record->title,
+            'kutipan' => \Illuminate\Support\Str::limit(strip_tags((string) $record->body), 140) ?: null,
+            'meta' => ['Urutan '.$record->sort],
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('title')->label('Judul')->searchable(),
                 TextColumn::make('body')->label('Isi')->limit(80),
@@ -98,6 +108,7 @@ class QuickReplyResource extends Resource
         return [
             'create' => CreateQuickReply::route('/create'),
             'edit' => EditQuickReply::route('/{record}/edit'),
+            'view' => \App\Filament\Resources\QuickReplies\Pages\ViewQuickReply::route('/{record}'),
             'index' => ListQuickReplies::route('/'),
         ];
     }

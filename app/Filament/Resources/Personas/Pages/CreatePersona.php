@@ -8,4 +8,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreatePersona extends CreateRecord
 {
     protected static string $resource = PersonaResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('view', ['record' => $this->record]);
+    }
 }
