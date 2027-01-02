@@ -77,7 +77,7 @@ class PengaturanKeuangan extends Page
         $saran = Pembukuan::saranSaldoAwal();
         $kas = fn () => Account::query()->kas()->pluck('name', 'id');
         $akun = self::akunSaldoAwal();
-        $field = fn (Account $a) => TextInput::make('sa_'.$a->id)->label($a->name)->numeric()->integer()->prefix('Rp')->live(onBlur: true)
+        $field = fn (Account $a) => \App\Filament\Forms\Components\Rupiah::make('sa_'.$a->id)->label($a->name)->numeric()->integer()->prefix('Rp')->live(onBlur: true)
             ->helperText(match ($a->key) {
                 'persediaan' => 'Nilai stok per '.Carbon::parse($mulai)->translatedFormat('j M Y').' menurut Gudang: '.Pembukuan::rp($saran['persediaan']).'.',
                 'hutang_usaha' => 'Sisa hutang nota sebelum tanggal mulai: '.Pembukuan::rp($saran['hutang_usaha']).'.',

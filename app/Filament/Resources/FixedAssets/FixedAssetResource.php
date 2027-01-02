@@ -72,10 +72,10 @@ class FixedAssetResource extends Resource
                 ->afterStateUpdated(fn ($state, Set $set) => $set('life_months', FixedAsset::KATEGORI[$state][1] ?? 48)),
             DatePicker::make('acquired_on')->label('Tanggal perolehan')->required()->default(today())->native(false)->maxDate(today())->live()
                 ->afterStateUpdated(fn ($state, Set $set) => $state && $state < Pembukuan::mulai() ? $set('funding', 'Saldo awal') : null),
-            TextInput::make('cost')->label('Harga perolehan')->required()->numeric()->integer()->minValue(1)->prefix('Rp')->live(onBlur: true)
+            \App\Filament\Forms\Components\Rupiah::make('cost')->label('Harga perolehan')->required()->numeric()->integer()->minValue(1)->prefix('Rp')->live(onBlur: true)
                 ->helperText('Harga beli + ongkos kirim/pasang.'),
             TextInput::make('life_months')->label('Umur manfaat')->required()->numeric()->integer()->minValue(1)->default(48)->suffix('bulan')->live(onBlur: true),
-            TextInput::make('residual')->label('Nilai sisa di akhir umur')->numeric()->integer()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true),
+            \App\Filament\Forms\Components\Rupiah::make('residual')->label('Nilai sisa di akhir umur')->numeric()->integer()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true),
             Select::make('funding')->label('Cara perolehan')->required()->native(false)->live()
                 ->options(fn (Get $get) => $get('acquired_on') && $get('acquired_on') < Pembukuan::mulai() ? ['Saldo awal' => FixedAsset::SUMBER['Saldo awal']] : collect(FixedAsset::SUMBER)->except('Saldo awal')->all())
                 ->default('Kas'),
@@ -127,7 +127,7 @@ class FixedAssetResource extends Resource
             ->modalDescription(fn (FixedAsset $record) => 'Nilai buku saat ini '.Pembukuan::rp($record->nilaiBuku()).'. Selisih dengan harga jual dicatat sebagai laba/rugi pelepasan aset.')
             ->schema([
                 DatePicker::make('disposed_on')->label('Tanggal')->required()->default(today())->native(false)->maxDate(today()),
-                TextInput::make('disposal_amount')->label('Harga jual (0 bila dibuang / rusak)')->numeric()->integer()->minValue(0)->default(0)->prefix('Rp'),
+                \App\Filament\Forms\Components\Rupiah::make('disposal_amount')->label('Harga jual (0 bila dibuang / rusak)')->numeric()->integer()->minValue(0)->default(0)->prefix('Rp'),
                 Select::make('disposal_account_id')->label('Uang masuk ke')->native(false)->options(fn () => Account::query()->kas()->pluck('name', 'id'))->default(fn () => Pembukuan::akunTunai()),
             ])
             ->action(function (array $data, FixedAsset $record) {

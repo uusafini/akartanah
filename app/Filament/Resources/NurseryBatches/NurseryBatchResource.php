@@ -129,7 +129,7 @@ class NurseryBatchResource extends Resource
                 Select::make('supplier_id')->label('Pemasok benih')->searchable()->visible(fn (Get $get) => $get('source') === 'Beli')
                     ->options(fn () => Supplier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')),
                 TextInput::make('seed_lot')->label('Nomor lot / asal indukan')->maxLength(80),
-                TextInput::make('overhead_rate')->label('Overhead per bibit per hari')->numeric()->minValue(0)->prefix('Rp')->visible($harga)
+                \App\Filament\Forms\Components\Rupiah::make('overhead_rate')->desimal()->label('Overhead per bibit per hari')->numeric()->minValue(0)->prefix('Rp')->visible($harga)
                     ->default(fn () => Warehouse::query()->where('is_active', true)->first()?->tarifBibitHarian() ?? 0)
                     ->helperText('Otomatis dari pengaturan lokasi (Gudang › Lokasi). Boleh diubah.'),
                 Toggle::make('ambil_bahan')->label('Catat bahan semai dari stok sekarang')->default(true)->visibleOn('create')->dehydrated(false)->live()->columnSpanFull(),

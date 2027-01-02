@@ -90,7 +90,7 @@ class PengaturanSitus extends Page
                         ])->columns(3)->defaultItems(0)->addActionLabel('Tambah rekening'),
                     ]),
                     Section::make('Aturan belanja')->columns(2)->schema([
-                        TextInput::make('min_belanja')->label('Minimal belanja (Rp)')->numeric()->minValue(0)->default(0)->helperText('Isi 0 bila tidak ada minimal.'),
+                        \App\Filament\Forms\Components\Rupiah::make('min_belanja')->label('Minimal belanja (Rp)')->numeric()->minValue(0)->default(0)->helperText('Isi 0 bila tidak ada minimal.'),
                         Textarea::make('catatan_pesanan')->label('Catatan di halaman checkout')->rows(2)->helperText('Opsional, mis. jadwal pengiriman.'),
                     ]),
                 ]),
@@ -109,7 +109,7 @@ class PengaturanSitus extends Page
                                 TextInput::make('nama')->required()->maxLength(60),
                                 \Filament\Forms\Components\Select::make('jenis')->options(['langsung' => 'Langsung', 'marketplace' => 'Marketplace', 'reseller' => 'Reseller'])->default('langsung')->required()->selectablePlaceholder(false),
                                 TextInput::make('potongan')->numeric()->minValue(0)->maxValue(90)->default(0)->suffix('%'),
-                                TextInput::make('biaya')->numeric()->minValue(0)->default(0)->prefix('Rp'),
+                                \App\Filament\Forms\Components\Rupiah::make('biaya')->numeric()->minValue(0)->default(0)->prefix('Rp'),
                                 TextInput::make('margin')->numeric()->minValue(0)->maxValue(90)->default(40)->suffix('%'),
                             ]),
                         \Filament\Forms\Components\Placeholder::make('ket_saluran')->hiddenLabel()->content(new \Illuminate\Support\HtmlString(

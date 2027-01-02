@@ -114,7 +114,7 @@ class ProductResource extends Resource
                         Repeater::make('variants')->label('Varian')->addActionLabel('Tambah varian')->relationship()->orderColumn('sort')->schema([
                             TextInput::make('name')->label('Nama varian')->required(),
                             TextInput::make('sku')->label('SKU')->required()->distinct(),
-                            TextInput::make('price')->label('Harga (Rp)')->numeric()->minValue(0)
+                            \App\Filament\Forms\Components\Rupiah::make('price')->label('Harga (Rp)')->numeric()->minValue(0)
                                 ->required(fn () => \App\Support\Harga::bolehUbah())->disabled(fn () => ! \App\Support\Harga::bolehUbah())
                                 ->placeholder(fn () => \App\Support\Harga::bolehUbah() ? null : 'Diisi Owner')
                                 ->helperText(fn (\Filament\Schemas\Components\Utilities\Get $get) => match (true) {
@@ -123,7 +123,7 @@ class ProductResource extends Resource
                                     default => null,
                                 }),
                             \Filament\Forms\Components\Hidden::make('price_pending')->dehydrated(false),
-                            TextInput::make('compare_price')->label('Harga coret (Rp)')->numeric()->minValue(0)
+                            \App\Filament\Forms\Components\Rupiah::make('compare_price')->label('Harga coret (Rp)')->numeric()->minValue(0)
                                 ->disabled(fn () => ! \App\Support\Harga::bolehUbah())
                                 ->helperText('Hanya bila harga ini benar pernah berlaku.')
                                 ->rule(fn ($get) => fn ($attr, $value, $fail) => $value && $value <= (int) $get('price') ? $fail('Harga coret harus lebih tinggi dari harga jual.') : null),

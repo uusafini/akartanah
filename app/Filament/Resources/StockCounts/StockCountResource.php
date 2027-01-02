@@ -104,7 +104,7 @@ class StockCountResource extends Resource
                                     return Item::angka($q ?? 0).' '.$item->unit;
                                 }),
                             TextInput::make('counted_qty')->label('Stok fisik')->numeric()->minValue(0)->columnSpan(2),
-                            TextInput::make('unit_cost')->label('HPP awal (Rp)')->numeric()->minValue(0)->columnSpan(3)
+                            \App\Filament\Forms\Components\Rupiah::make('unit_cost')->desimal()->label('HPP awal (Rp)')->numeric()->minValue(0)->columnSpan(3)
                                 ->visible($harga)
                                 ->helperText('Hanya dipakai bila barang belum punya HPP.'),
                             TextInput::make('note')->label('Catatan')->maxLength(255)->columnSpanFull(),

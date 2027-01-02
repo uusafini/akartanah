@@ -72,13 +72,13 @@ class JournalResource extends Resource
                 ->table([TableColumn::make('Akun')->width('44%')->markAsRequired(), TableColumn::make('Debit')->width('18%'), TableColumn::make('Kredit')->width('18%'), TableColumn::make('Catatan')->width('20%')])
                 ->schema([
                     Select::make('account_id')->hiddenLabel()->options($akun)->required()->searchable(),
-                    TextInput::make('debit')->hiddenLabel()->numeric()->integer()->minValue(0)->prefix('Rp')->live(onBlur: true),
-                    TextInput::make('credit')->hiddenLabel()->numeric()->integer()->minValue(0)->prefix('Rp')->live(onBlur: true),
+                    \App\Filament\Forms\Components\Rupiah::make('debit')->hiddenLabel()->numeric()->integer()->minValue(0)->prefix('Rp')->live(onBlur: true),
+                    \App\Filament\Forms\Components\Rupiah::make('credit')->hiddenLabel()->numeric()->integer()->minValue(0)->prefix('Rp')->live(onBlur: true),
                     TextInput::make('memo')->hiddenLabel()->maxLength(120),
                 ]),
             Placeholder::make('neraca')->hiddenLabel()->columnSpanFull()->content(function (Get $get) {
-                $d = collect($get('baris'))->sum(fn ($b) => (int) ($b['debit'] ?? 0));
-                $k = collect($get('baris'))->sum(fn ($b) => (int) ($b['credit'] ?? 0));
+                $d = collect($get('baris'))->sum(fn ($b) => (int) \App\Support\Rupiah::angka($b['debit'] ?? 0));
+                $k = collect($get('baris'))->sum(fn ($b) => (int) \App\Support\Rupiah::angka($b['credit'] ?? 0));
                 $ok = $d === $k && $d > 0;
 
                 return new HtmlString('<div class="at-resep-ringkas"><span>Debit <b>'.e(Pembukuan::rp($d)).'</b></span><span>Kredit <b>'.e(Pembukuan::rp($k)).'</b></span><span class="'.($ok ? 'ok' : 'kurang').'">'.($ok ? 'Seimbang' : 'Belum seimbang: selisih '.e(Pembukuan::rp(abs($d - $k)))).'</span></div>');

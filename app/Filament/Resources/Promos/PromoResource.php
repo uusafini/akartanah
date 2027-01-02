@@ -83,7 +83,7 @@ class PromoResource extends Resource
                     ])->columns(4)->minItems(1)->defaultItems(1)->addActionLabel('Tambah produk ke paket')->live(),
                 Placeholder::make('normal')->label('Harga normal paket')
                     ->content(fn (Get $get) => Situs::rupiah(static::hargaNormal($get))),
-                TextInput::make('promo_price')->label('Harga promo (Rp)')->numeric()->minValue(1)->required()->live(onBlur: true)
+                \App\Filament\Forms\Components\Rupiah::make('promo_price')->label('Harga promo (Rp)')->numeric()->minValue(1)->required()->live(onBlur: true)
                     ->rule(fn (Get $get) => function ($attr, $value, $fail) use ($get) {
                         $normal = static::hargaNormal($get);
                         if ($normal > 0 && (int) $value >= $normal) {

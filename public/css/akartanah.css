@@ -1108,3 +1108,6 @@ a.atb-tombol { text-decoration: none; }
     .atk-tab { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .atk-tab button { flex-shrink: 0; white-space: nowrap; }
 }
+
+/* Isian uang: angka rata kanan dan berjarak sama, agar ribuan mudah dibandingkan */
+input.at-rupiah { text-align: right; font-variant-numeric: tabular-nums; }

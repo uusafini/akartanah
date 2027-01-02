@@ -201,8 +201,8 @@ class RecipeResource extends Resource
                 // 3. Biaya dan HPP
                 $Tab::make('Biaya & HPP')->icon(Heroicon::OutlinedCalculator)->visible($harga)->columns(3)->schema([
                     TextInput::make('labor_people')->label('Jumlah orang')->numeric()->integer()->minValue(0)->default(0)->suffix('orang')->live(onBlur: true),
-                    TextInput::make('labor_rate')->label('Upah per orang, sekali produksi')->numeric()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true),
-                    TextInput::make('overhead_cost')->label('Overhead sekali produksi')->numeric()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true)
+                    \App\Filament\Forms\Components\Rupiah::make('labor_rate')->label('Upah per orang, sekali produksi')->numeric()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true),
+                    \App\Filament\Forms\Components\Rupiah::make('overhead_cost')->label('Overhead sekali produksi')->numeric()->minValue(0)->default(0)->prefix('Rp')->live(onBlur: true)
                         ->helperText('Listrik mesin, bahan bakar, penyusutan alat, bagian sewa tempat produksi.'),
                     Placeholder::make('rincian_hpp')->label('Rincian HPP')->columnSpanFull()
                         ->content(function (Get $get) {

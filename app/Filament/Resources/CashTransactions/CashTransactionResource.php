@@ -70,7 +70,7 @@ class CashTransactionResource extends Resource
         return [
             Grid::make(2)->schema([
                 DatePicker::make('date')->label('Tanggal')->required()->default(today())->native(false)->maxDate(today())->minDate($minTgl),
-                TextInput::make('amount')->label('Jumlah')->required()->numeric()->integer()->minValue(1)->prefix('Rp'),
+                \App\Filament\Forms\Components\Rupiah::make('amount')->label('Jumlah')->required()->numeric()->integer()->minValue(1)->prefix('Rp'),
                 Select::make('cash_account_id')->label(match ($jenis) { 'Masuk' => 'Masuk ke', 'Keluar' => 'Dibayar dari', default => 'Dari' })
                     ->options($kas)->required()->native(false)->default(fn () => Pembukuan::akunTunai()),
                 $jenis === 'Pindah'

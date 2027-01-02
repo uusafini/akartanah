@@ -92,7 +92,7 @@ class PopupResource extends Resource
                 TextInput::make('subtitle')->label('Subjudul'),
                 TextInput::make('title')->label('Judul promo')->required()->columnSpanFull(),
                 Textarea::make('description')->label('Keterangan')->rows(2)->columnSpanFull(),
-                TextInput::make('price_before')->label('Harga coret (Rp)')->numeric()->minValue(0)
+                \App\Filament\Forms\Components\Rupiah::make('price_before')->label('Harga coret (Rp)')->numeric()->minValue(0)
                     ->helperText('Harus harga normal yang benar-benar berlaku. Kosongkan bila tidak ada.')
                     ->rule(fn (Get $get) => function (string $attribute, $value, \Closure $fail) use ($get) {
                         $promo = (int) $get('price_after');
@@ -100,7 +100,7 @@ class PopupResource extends Resource
                             $fail('Harga coret harus lebih tinggi dari harga promo.');
                         }
                     }),
-                TextInput::make('price_after')->label('Harga promo (Rp)')->numeric()->minValue(0),
+                \App\Filament\Forms\Components\Rupiah::make('price_after')->label('Harga promo (Rp)')->numeric()->minValue(0),
                 TextInput::make('voucher_code')->label('Kode voucher'),
                 Toggle::make('countdown')->label('Hitung mundur ke tanggal selesai')->default(true)
                     ->helperText('Hanya tampil bila tanggal selesai diisi. Hitung mundur berakhir pukul 23.59 WIB.'),

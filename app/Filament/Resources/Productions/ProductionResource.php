@@ -106,7 +106,7 @@ class ProductionResource extends Resource
                                 $set('extra_cost', (int) round((int) $r->extra_cost * (float) $state / (float) $r->output_qty));
                             }
                         }),
-                    TextInput::make('extra_cost')->label('Biaya tambahan (Rp)')->numeric()->minValue(0)->default(0)->visible($harga)
+                    \App\Filament\Forms\Components\Rupiah::make('extra_cost')->label('Biaya tambahan (Rp)')->numeric()->minValue(0)->default(0)->visible($harga)
                         ->helperText('Dari tarif resep, disesuaikan dengan target. Bisa diubah.'),
                     Textarea::make('notes')->label('Catatan')->rows(2)->columnSpanFull(),
                 ]),
@@ -243,7 +243,7 @@ class ProductionResource extends Resource
                 ...$record->components()->with('item')->get()->map(fn ($k) => TextInput::make('b_'.$k->id)->label($k->item->name.' terpakai')
                     ->numeric()->minValue(0)->required()->default((float) $k->planned_qty)->suffix($k->item->unit)
                     ->helperText('Rencana '.Item::angka($k->planned_qty).' '.$k->item->unit))->values()->all(),
-                TextInput::make('biaya')->label('Biaya tambahan (Rp)')->numeric()->minValue(0)->default((int) $record->extra_cost)
+                \App\Filament\Forms\Components\Rupiah::make('biaya')->label('Biaya tambahan (Rp)')->numeric()->minValue(0)->default((int) $record->extra_cost)
                     ->visible(Stok::bolehLihatHarga()),
             ])
             ->action(function (Production $record, array $data, Action $action) {

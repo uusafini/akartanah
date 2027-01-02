@@ -91,13 +91,12 @@ class HargaJualResource extends Resource
         $rp = fn ($n) => $n === null ? '–' : 'Rp '.number_format((float) $n, 0, ',', '.');
 
         $kolomHarga = $boleh
-            ? TextInputColumn::make('price')->label('Harga jual (Rp)')->type('number')->rules(['required', 'integer', 'min:1'])->width('9rem')
+            ? static::kolomRupiah('price', 'Harga jual (Rp)', wajib: true)
                 ->afterStateUpdated(fn (ProductVariant $record) => static::setelahUbah($record))
             : TextColumn::make('price')->label('Harga jual')->alignEnd()->formatStateUsing(fn ($state, ProductVariant $record) => $record->price_pending ? 'Menunggu' : $rp($state));
 
         $kolomCoret = $boleh
-            ? TextInputColumn::make('compare_price')->label('Harga coret (Rp)')->type('number')->width('9rem')
-                ->rules(fn (ProductVariant $record) => ['nullable', 'integer', 'gt:'.max(0, (int) $record->price)])
+            ? static::kolomRupiah('compare_price', 'Harga coret (Rp)', wajib: false)
                 ->tooltip('Kosongkan bila tidak ada. Isi hanya bila harga ini benar pernah berlaku.')
             : TextColumn::make('compare_price')->label('Harga coret')->alignEnd()->formatStateUsing(fn ($state) => $state ? $rp($state) : '–');
 
@@ -143,6 +142,35 @@ class HargaJualResource extends Resource
             ->paginated([25, 50, 100])->defaultPaginationPageOption(50)
             ->emptyStateHeading('Tidak ada varian')
             ->emptyStateIcon(Heroicon::OutlinedCurrencyDollar);
+    }
+
+    /** Kolom harga yang bisa diketik langsung, tampil dengan titik ribuan ("39.000"), tersimpan sebagai angka. */
+    protected static function kolomRupiah(string $kolom, string $label, bool $wajib): TextInputColumn
+    {
+        return TextInputColumn::make($kolom)->label($label)->width('9rem')->type('text')
+            ->mask(\Filament\Support\RawJs::make('$money($input, \',\', \'.\', 0)'))
+            ->extraInputAttributes(['inputmode' => 'numeric', 'x-on:focus' => '$el.select()', 'class' => 'at-rupiah'])
+            ->getStateUsing(fn (ProductVariant $record) => $record->{$kolom} ? \App\Support\Rupiah::format($record->{$kolom}) : ($wajib ? '0' : null))
+            ->rules(fn (ProductVariant $record) => [function (string $attribute, mixed $value, \Closure $fail) use ($record, $kolom, $wajib) {
+                $n = \App\Support\Rupiah::parse($value, false);
+                if ($n === false) {
+                    $fail('Isi dengan angka, mis. 39.000.');
+                } elseif ($wajib && (! $n || $n < 1)) {
+                    $fail('Harga jual wajib diisi, minimal Rp 1.');
+                } elseif ($kolom === 'compare_price' && $n && $n <= (int) $record->price) {
+                    $fail('Harga coret harus lebih tinggi dari harga jual ('.\App\Support\Rupiah::format($record->price).').');
+                }
+            }])
+            ->updateStateUsing(function (ProductVariant $record, mixed $state) use ($kolom) {
+                $n = \App\Support\Rupiah::parse($state, false);
+                $record->{$kolom} = $n ?: null;
+                if ($kolom === 'price') {
+                    $record->price = (int) $n;
+                }
+                $record->save();
+
+                return $state;
+            });
     }
 
     protected static function setelahUbah(ProductVariant $record): void

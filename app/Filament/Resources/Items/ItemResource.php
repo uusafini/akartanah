@@ -192,7 +192,7 @@ class ItemResource extends Resource
                     ->default('Penyesuaian')->required()->native(false)->live(),
                 TextInput::make('jumlah')->label('Jumlah')->numeric()->required()->suffix($record->unit)
                     ->helperText(fn (Get $get) => $get('jenis') === 'Rusak' ? 'Isi angka positif; stok akan dikurangi.' : 'Positif = tambah, negatif = kurang.'),
-                TextInput::make('harga')->label('Harga pokok per '.$record->unit.' (Rp)')->numeric()->minValue(0)
+                \App\Filament\Forms\Components\Rupiah::make('harga')->desimal()->label('Harga pokok per '.$record->unit.' (Rp)')->numeric()->minValue(0)
                     ->visible(fn (Get $get) => Stok::bolehLihatHarga() && $get('jenis') === 'Penyesuaian' && (float) $get('jumlah') > 0)
                     ->helperText('Kosongkan untuk memakai HPP saat ini.'),
                 DatePicker::make('tanggal')->label('Tanggal')->default(today())->required()->native(false)->maxDate(today()),

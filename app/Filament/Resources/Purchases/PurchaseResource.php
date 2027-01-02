@@ -141,7 +141,7 @@ class PurchaseResource extends Resource
 
     private static function subtotalForm(Get $get, string $awal = ''): float
     {
-        return collect($get($awal.'items') ?? [])->sum(fn ($b) => (float) ($b['qty'] ?? 0) * (float) ($b['price'] ?? 0));
+        return collect($get($awal.'items') ?? [])->sum(fn ($b) => (float) ($b['qty'] ?? 0) * \App\Support\Rupiah::angka($b['price'] ?? 0));
     }
 
     public static function form(Schema $schema): Schema
@@ -192,7 +192,7 @@ class PurchaseResource extends Resource
                                     ->afterStateUpdated(fn ($state, Get $get, Set $set) => $set('unit_factor', static::faktor($get('item_id'), $state))),
                                 Hidden::make('unit_factor')->default(1),
                                 TextInput::make('qty')->label('Jumlah')->numeric()->required()->gt(0)->columnSpan(3)->live(onBlur: true),
-                                TextInput::make('price')->label('Harga per satuan (Rp)')->numeric()->required()->minValue(0)->columnSpan(3)->live(onBlur: true),
+                                \App\Filament\Forms\Components\Rupiah::make('price')->desimal()->label('Harga per satuan (Rp)')->numeric()->required()->minValue(0)->columnSpan(3)->live(onBlur: true),
                                 Placeholder::make('jumlah_baris')->label('Nilai baris')->columnSpan(3)
                                     ->content(fn (Get $get) => static::rupiah((float) $get('qty') * (float) $get('price'))),
                                 Hidden::make('received_qty')->dehydrated(false),
@@ -204,10 +204,10 @@ class PurchaseResource extends Resource
                     Section::make('Biaya dan total')->columns(4)->disabled($kunci)
                         ->description('Ongkir, biaya lain, dan diskon dibagi ke tiap barang sesuai nilainya dan masuk harga pokok. PPN dicatat terpisah, tidak masuk harga pokok.')
                         ->schema([
-                            TextInput::make('shipping')->label('Ongkir (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
-                            TextInput::make('other_cost')->label('Biaya lain (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
-                            TextInput::make('discount')->label('Diskon (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
-                            TextInput::make('tax')->label('PPN (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            \App\Filament\Forms\Components\Rupiah::make('shipping')->label('Ongkir (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            \App\Filament\Forms\Components\Rupiah::make('other_cost')->label('Biaya lain (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            \App\Filament\Forms\Components\Rupiah::make('discount')->label('Diskon (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
+                            \App\Filament\Forms\Components\Rupiah::make('tax')->label('PPN (Rp)')->numeric()->minValue(0)->default(0)->live(onBlur: true),
                             Placeholder::make('subtotal_tampil')->label('Subtotal barang')
                                 ->content(fn (Get $get) => static::rupiah(static::subtotalForm($get))),
                             Placeholder::make('total_tampil')->label('Total nota')
@@ -309,7 +309,7 @@ class PurchaseResource extends Resource
             ->modalDescription(fn (Purchase $record) => 'Total '.static::rupiah($record->total).', sudah dibayar '.static::rupiah($record->paid).'.')
             ->schema(fn (Purchase $record) => [
                 DatePicker::make('paid_on')->label('Tanggal bayar')->default(today())->required()->native(false)->maxDate(today()),
-                TextInput::make('amount')->label('Jumlah (Rp)')->numeric()->required()->gt(0)->maxValue($record->sisaBayar())->default($record->sisaBayar()),
+                \App\Filament\Forms\Components\Rupiah::make('amount')->label('Jumlah (Rp)')->numeric()->required()->gt(0)->maxValue($record->sisaBayar())->default($record->sisaBayar()),
                 Select::make('method')->label('Cara bayar')->options(Purchase::CARA_BAYAR)->default('Transfer')->required()->native(false)->live()
                     ->afterStateUpdated(fn ($state, \Filament\Schemas\Components\Utilities\Set $set) => $set('cash_account_id', $state === 'Tunai' ? \App\Support\Pembukuan::akunTunai() : \App\Support\Pembukuan::akunTransfer())),
                 Select::make('cash_account_id')->label('Dibayar dari')->required()->native(false)
