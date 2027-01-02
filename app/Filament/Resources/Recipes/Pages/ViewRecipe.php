@@ -39,6 +39,7 @@ class ViewRecipe extends ViewRecord
             View::make('filament.resep.lihat')->viewData([
                 'r' => $r,
                 'hpp' => $hpp,
+                'mentah' => $r->bertingkat() ? $r->kebutuhanMentah() : [],
                 'tabelHarga' => $hpp ? \App\Support\Harga::tabel($hpp['per_unit'], $hargaJual ? (int) $hargaJual : null, $r->item?->unit ?: 'unit') : null,
             ])->columnSpanFull(),
         ]);

@@ -56,7 +56,7 @@ class ProductVariant extends Model
                 'code' => $v->sku,
                 'name' => trim($v->product->name.' · '.$v->name),
                 'type' => 'Produk',
-                'procurement' => $galuh ? 'Produksi' : 'Beli',
+                'flow' => $galuh ? 'RC' : 'DG',
                 'unit' => 'pcs',
             ]);
             $v->forceFill(['item_id' => $item->id])->saveQuietly();

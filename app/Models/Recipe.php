@@ -55,11 +55,12 @@ class Recipe extends Model
      * Rincian HPP satu resep dari HPP bahan saat ini.
      * @return array{bahan: float, komponen: float, tenaga: int, overhead: int, lain: int, total: float, per_unit: float}
      */
-    public function rincianHpp(): array
+    public function rincianHpp(int $dalam = 0): array
     {
         $this->loadMissing('components.item');
-        $bahan = $this->components->where('role', 'bahan')->sum(fn (RecipeItem $k) => (float) $k->qty * (float) $k->item?->avg_cost);
-        $komponen = $this->components->where('role', '!=', 'bahan')->sum(fn (RecipeItem $k) => (float) $k->qty * (float) $k->item?->avg_cost);
+        // bahan setengah jadi yang belum punya HPP stok memakai perkiraan dari resepnya sendiri (resep bertingkat)
+        $bahan = $this->components->where('role', 'bahan')->sum(fn (RecipeItem $k) => (float) $k->qty * ($k->item?->hppAcuan($dalam) ?? 0));
+        $komponen = $this->components->where('role', '!=', 'bahan')->sum(fn (RecipeItem $k) => (float) $k->qty * ($k->item?->hppAcuan($dalam) ?? 0));
         $tenaga = (int) $this->labor_people * (int) $this->labor_rate;
         $overhead = (int) $this->overhead_cost;
         $lain = max(0, (int) $this->extra_cost - $tenaga - $overhead);
@@ -72,9 +73,57 @@ class Recipe extends Model
     /** Perkiraan HPP per unit hasil dari HPP komponen saat ini. */
     public function perkiraanHpp(): float
     {
-        $this->loadMissing('components.item');
-        $bahan = $this->components->sum(fn (RecipeItem $k) => (float) $k->qty * (float) $k->item?->avg_cost);
+        return $this->rincianHpp()['per_unit'];
+    }
 
-        return (float) $this->output_qty > 0 ? round(($bahan + (int) $this->extra_cost) / (float) $this->output_qty, 2) : 0;
+    /** Alur barang hasil (KM/RC/OL/MR). */
+    public function alur(): ?string
+    {
+        return $this->item?->flow;
+    }
+
+    /**
+     * Kebutuhan sampai bahan mentah untuk $hasil unit barang hasil: bahan yang dibuat sendiri (punya resep utama)
+     * diurai ke bahan penyusunnya. @return list<array{item: Item, qty: float, lewat: string}>
+     */
+    public function kebutuhanMentah(?float $hasil = null, int $dalam = 0, array $jalur = []): array
+    {
+        $this->loadMissing('components.item');
+        $hasil ??= (float) $this->output_qty;
+        $skala = (float) $this->output_qty > 0 ? $hasil / (float) $this->output_qty : 0;
+        $jalur[] = $this->item_id;
+        $out = [];
+        foreach ($this->components as $k) {
+            $item = $k->item;
+            if (! $item) {
+                continue;
+            }
+            $qty = (float) $k->qty * $skala;
+            $sub = ($dalam < 5 && $item->bisaDiproduksi() && ! in_array($item->id, $jalur, true))
+                ? static::query()->where('item_id', $item->id)->where('is_active', true)->orderByDesc('is_default')->first()
+                : null;
+            if ($sub) {
+                foreach ($sub->kebutuhanMentah($qty, $dalam + 1, $jalur) as $b) {
+                    $b['lewat'] = trim($item->name.' › '.$b['lewat'], ' ›');
+                    $out[] = $b;
+                }
+            } else {
+                $out[] = ['item' => $item, 'qty' => $qty, 'lewat' => ''];
+            }
+        }
+
+        // gabungkan barang yang sama
+        return collect($out)->groupBy(fn ($b) => $b['item']->id)->map(fn ($g) => [
+            'item' => $g->first()['item'], 'qty' => round($g->sum('qty'), 3),
+            'lewat' => $g->pluck('lewat')->filter()->unique()->implode('; '),
+        ])->values()->all();
+    }
+
+    /** Apakah resep ini memakai bahan yang dibuat sendiri (resep bertingkat)? */
+    public function bertingkat(): bool
+    {
+        $this->loadMissing('components.item');
+
+        return $this->components->contains(fn (RecipeItem $k) => $k->item?->bisaDiproduksi());
     }
 }

@@ -20,12 +20,18 @@
             <div class="utama"><span>HPP per {{ $satuan }}</span><b>{{ $hpp['per_unit'] > 0 ? 'Rp '.Item::angka($hpp['per_unit'], 0) : 'Belum ada' }}</b></div>
         @endif
         <div><span>Status</span><b>{{ $r->is_active ? 'Aktif' : 'Nonaktif' }}{{ $r->is_default ? ' · utama' : '' }}</b></div>
+        @if ($r->item?->flow)
+            <div><span>Alur</span><b><span class="atr-alur atr-alur-{{ strtolower($r->item->flow) }}">{{ $r->item->alurLabel() }}</span></b></div>
+        @endif
     </div>
+    @if ($r->item?->flow && isset(Item::ALUR[$r->item->flow]))
+        <p class="atr-alur-ket">{{ Item::ALUR[$r->item->flow][1] }}</p>
+    @endif
 
     <section class="atr-kotak">
-        <h3>Bahan baku</h3>
+        <h3>{{ $r->item?->flow === 'KM' ? 'Isi yang dikemas' : 'Bahan' }}</h3>
         @if ($bahan->isEmpty())
-            <p class="atr-kosong">Belum ada bahan baku.</p>
+            <p class="atr-kosong">Belum ada bahan.</p>
         @else
             <table class="atr-tabel">
                 <thead><tr><th>Bahan</th><th class="k">Komposisi</th><th class="k">Susut</th><th class="k">Kebutuhan per produksi</th></tr></thead>
@@ -64,12 +70,31 @@
         @endif
     </section>
 
+    @if (! empty($mentah))
+        <section class="atr-kotak">
+            <h3>Kebutuhan sampai bahan mentah</h3>
+            <p class="atr-kosong" style="margin-bottom:10px">Resep ini memakai bahan yang dibuat sendiri. Untuk {{ Item::angka($r->output_qty) }} {{ $satuan }}, bahan mentah yang perlu disiapkan:</p>
+            <table class="atr-tabel">
+                <thead><tr><th>Bahan mentah</th><th>Lewat</th><th class="k">Jumlah</th></tr></thead>
+                <tbody>
+                @foreach ($mentah as $m)
+                    <tr>
+                        <td><b>{{ $m['item']->name }}</b><small>{{ $m['item']->code }}</small></td>
+                        <td data-l="Lewat"><small>{{ $m['lewat'] ?: 'langsung' }}</small></td>
+                        <td class="k" data-l="Jumlah"><b>{{ Item::angka($m['qty'], 2) }} {{ $m['item']->unit }}</b></td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </section>
+    @endif
+
     @if ($hpp)
         <section class="atr-kotak atr-dua">
             <div>
                 <h3>Biaya &amp; HPP</h3>
                 <table class="at-hpp"><tbody>
-                    @foreach ([['Bahan baku (termasuk susut)', $hpp['bahan']], ['Bahan tambahan & komponen', $hpp['komponen']], ['Tenaga kerja ('.(int) $r->labor_people.' orang)', $hpp['tenaga']], ['Overhead', $hpp['overhead']]] as [$l, $n])
+                    @foreach ([['Bahan (termasuk susut)', $hpp['bahan']], ['Bahan tambahan & komponen', $hpp['komponen']], ['Tenaga kerja ('.(int) $r->labor_people.' orang)', $hpp['tenaga']], ['Overhead', $hpp['overhead']]] as [$l, $n])
                         <tr><td>{{ $l }}</td><td>{{ $rp($n) }}</td><td>{{ $hpp['total'] > 0 ? Item::angka($n / $hpp['total'] * 100, 1).'%' : '' }}</td></tr>
                     @endforeach
                     @if ($hpp['lain'] > 0)<tr><td>Biaya lain</td><td>{{ $rp($hpp['lain']) }}</td><td></td></tr>@endif

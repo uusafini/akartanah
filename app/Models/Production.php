@@ -25,7 +25,7 @@ class Production extends Model
     {
         return [
             'produced_on' => 'date', 'target_qty' => 'decimal:3', 'actual_qty' => 'decimal:3', 'unit_cost' => 'decimal:2',
-            'is_held' => 'boolean', 'started_at' => 'datetime', 'finished_at' => 'datetime',
+            'is_held' => 'boolean', 'started_at' => 'datetime', 'finished_at' => 'datetime', 'packed_qty' => 'decimal:3',
         ];
     }
 
@@ -53,6 +53,75 @@ class Production extends Model
     public function warehouse(): BelongsTo { return $this->belongsTo(Warehouse::class); }
     public function batch(): BelongsTo { return $this->belongsTo(Batch::class); }
     public function components(): HasMany { return $this->hasMany(ProductionItem::class)->orderBy('sort')->orderBy('id'); }
+    /** Produksi curah asal (untuk produksi Kemas dari curah). */
+    public function parent(): BelongsTo { return $this->belongsTo(Production::class, 'parent_id'); }
+    /** Hasil kemas dari produksi curah ini. */
+    public function children(): HasMany { return $this->hasMany(Production::class, 'parent_id')->orderBy('id'); }
+    public function sourceBatch(): BelongsTo { return $this->belongsTo(Batch::class, 'source_batch_id'); }
+
+    /** Sisa hasil curah yang belum dikemas. */
+    public function sisaCurah(): float
+    {
+        return max(0, round((float) $this->actual_qty - (float) $this->packed_qty, 3));
+    }
+
+    /**
+     * Resep Kemas yang isinya barang hasil produksi ini (mis. Arang sekam curah → pouch 5 L dan 20 L).
+     * @return \Illuminate\Support\Collection<int, Recipe>
+     */
+    public function resepKemas(): \Illuminate\Support\Collection
+    {
+        return Recipe::query()->where('is_active', true)
+            ->whereHas('item', fn ($q) => $q->where('flow', 'KM'))
+            ->whereHas('components', fn ($q) => $q->where('role', 'bahan')->where('item_id', $this->item_id))
+            ->with(['item', 'components'])->get()->sortBy('item.name')->values();
+    }
+
+    /**
+     * Kemas hasil curah ke beberapa ukuran sekaligus. $baris = [recipe_id => jumlah unit].
+     * Tiap ukuran jadi satu produksi Kemas (langsung selesai) dengan batch yang sama dengan curahnya.
+     * @return list<Production>
+     */
+    public function kemas(array $baris, ?string $tanggal = null): array
+    {
+        if ($this->status !== 'Selesai') {
+            throw new RuntimeException('Curah harus selesai diproduksi sebelum dikemas.');
+        }
+        $baris = array_filter(array_map('floatval', $baris), fn ($n) => $n > 0);
+        if (! $baris) {
+            throw new RuntimeException('Isi jumlah minimal satu ukuran.');
+        }
+        $tanggal ??= today()->toDateString();
+        $butuh = 0.0;
+        foreach ($baris as $resepId => $jumlah) {
+            $r = Recipe::query()->with('components')->findOrFail($resepId);
+            $butuh += (float) $r->output_qty > 0 ? $jumlah * (float) $r->components->where('role', 'bahan')->where('item_id', $this->item_id)->sum('qty') / (float) $r->output_qty : 0;
+        }
+        if ($butuh > $this->sisaCurah() + 0.0005) {
+            throw new RuntimeException('Curah tidak cukup: butuh '.Item::angka($butuh).', sisa '.Item::angka($this->sisaCurah()).' '.$this->item?->unit.'.');
+        }
+
+        return DB::transaction(function () use ($baris, $tanggal) {
+            $hasil = [];
+            foreach ($baris as $resepId => $jumlah) {
+                $resep = Recipe::query()->with('item')->findOrFail($resepId);
+                $p = static::query()->create([
+                    'recipe_id' => $resep->id, 'item_id' => $resep->item_id, 'warehouse_id' => $this->warehouse_id,
+                    'produced_on' => $tanggal, 'target_qty' => $jumlah,
+                    'extra_cost' => (float) $resep->output_qty > 0 ? (int) round((int) $resep->extra_cost * $jumlah / (float) $resep->output_qty) : 0,
+                    'parent_id' => $this->id, 'source_batch_id' => $this->batch_id,
+                    'notes' => 'Dikemas dari '.$this->number.' ('.$this->item?->name.')',
+                ]);
+                $p->susunKebutuhan();
+                $p->refresh()->mulai($tanggal);
+                $p->refresh()->selesaikan($jumlah, [], null, $tanggal);
+                $hasil[] = $p->refresh();
+            }
+            \App\Support\Aktivitas::aksi('Produksi', 'Kemas dari curah '.$this->number.': '.collect($hasil)->map(fn ($p) => Item::angka($p->actual_qty).' × '.$p->item?->name)->implode(', '), $this);
+
+            return $hasil;
+        });
+    }
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
 
     public function bisaDiubah(): bool
@@ -95,7 +164,15 @@ class Production extends Model
             $tanggal ??= today()->toDateString();
             $batch = null;
             $item = $this->item;
-            if ($item?->batch_line && $item?->batch_code) {
+            if ($this->source_batch_id && ($asal = Batch::query()->find($this->source_batch_id))) {
+                // Kemas dari curah: batch sama dengan curahnya, tidak perlu uji ulang
+                $jalan = $asal->timeline ?? [];
+                $jalan[] = ['tanggal' => static::tglPendek($tanggal), 'kegiatan' => 'Dikemas: '.Item::angka($this->target_qty).' × '.$item?->name.' ('.$this->number.')'];
+                $varian = $item?->variant;
+                $ukuran = collect(array_filter(array_map('trim', explode(',', (string) $asal->size))))->push($varian?->name)->filter()->unique()->implode(', ');
+                $asal->forceFill(['timeline' => $jalan, 'product_id' => $asal->product_id ?? $varian?->product_id, 'size' => $ukuran ?: $asal->size])->save();
+                $batch = $asal;
+            } elseif ($item?->batch_line && $item?->batch_code) {
                 $varian = $item->variant;
                 $batch = Batch::query()->create([
                     'code' => static::kodeBatch($item, $tanggal),
@@ -116,7 +193,7 @@ class Production extends Model
      */
     public function selesaikan(float $hasil, array $pakai = [], ?int $biayaTambahan = null, ?string $tanggal = null): void
     {
-        \App\Support\Aktivitas::aksi('Produksi', 'Produksi selesai: '.$this->code, $this, ['Hasil' => $hasil]);
+        \App\Support\Aktivitas::aksi('Produksi', 'Produksi selesai: '.$this->number, $this, ['Hasil' => $hasil]);
         if ($this->status !== 'Berjalan') {
             throw new RuntimeException('Produksi harus berstatus Berjalan untuk diselesaikan.');
         }
@@ -132,6 +209,14 @@ class Production extends Model
                 if ($jumlah > 0) {
                     Stok::catat($k->item, $this->warehouse_id, -$jumlah, 'Pakai produksi', sumber: $this,
                         catatan: $this->number.' · '.$this->item?->name, tanggal: $tanggal);
+                    // Kemas dari curah: curah yang dipakai tercatat sudah dikemas; bila masih tertahan, tahanannya pindah ke hasil kemas
+                    if ($this->parent_id && ($induk = static::query()->lockForUpdate()->find($this->parent_id)) && $induk->item_id === $k->item_id) {
+                        $dikemas = min($jumlah, $induk->sisaCurah());
+                        if ($induk->is_held && $dikemas > 0) {
+                            static::ubahTertahan($induk->item_id, $induk->warehouse_id, -$dikemas);
+                        }
+                        $induk->forceFill(['packed_qty' => round((float) $induk->packed_qty + $dikemas, 3)])->save();
+                    }
                 }
                 $k->forceFill(['actual_qty' => $jumlah, 'unit_cost' => $hpp])->save();
                 $total += $jumlah * $hpp;
@@ -161,7 +246,7 @@ class Production extends Model
 
     public function batalkan(): void
     {
-        \App\Support\Aktivitas::aksi('Produksi', 'Produksi dibatalkan: '.$this->code, $this);
+        \App\Support\Aktivitas::aksi('Produksi', 'Produksi dibatalkan: '.$this->number, $this);
         if (! in_array($this->status, ['Rencana', 'Berjalan'], true)) {
             throw new RuntimeException('Produksi yang sudah selesai tidak bisa dibatalkan.');
         }
@@ -179,7 +264,8 @@ class Production extends Model
         foreach (static::query()->where('batch_id', $batch->id)->where('status', 'Selesai')->get() as $p) {
             $harusTahan = $batch->status !== 'Lolos';
             if ($harusTahan !== $p->is_held) {
-                static::ubahTertahan($p->item_id, $p->warehouse_id, $harusTahan ? (float) $p->actual_qty : -(float) $p->actual_qty);
+                $sisa = $p->sisaCurah();
+                static::ubahTertahan($p->item_id, $p->warehouse_id, $harusTahan ? $sisa : -$sisa);
                 $p->forceFill(['is_held' => $harusTahan])->save();
             }
         }

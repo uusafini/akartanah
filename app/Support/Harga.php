@@ -91,14 +91,15 @@ class Harga
         if (! $item) {
             return null;
         }
-        if ($item->procurement !== 'Beli') {
+        if ($item->bisaDiproduksi()) {
             $resep = Recipe::query()->where('item_id', $item->id)->where('is_active', true)->orderByDesc('is_default')->first();
             if ($resep && ($h = $resep->rincianHpp()['per_unit']) > 0) {
                 return $h;
             }
         }
+        $h = $item->hppAcuan();
 
-        return (float) $item->avg_cost > 0 ? (float) $item->avg_cost : null;
+        return $h > 0 ? $h : null;
     }
 
     /** Pembulatan harga: ke atas ke ratusan, lalu berakhiran 900 bila diatur. */

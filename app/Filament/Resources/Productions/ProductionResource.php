@@ -85,6 +85,7 @@ class ProductionResource extends Resource
                 ->description(fn (?Production $record) => $record && ! $record->bisaDiubah() ? 'Produksi sudah '.strtolower($record->status).'; rencana tidak bisa diubah.' : null)
                 ->schema([
                     Select::make('recipe_id')->label('Resep')->required()->searchable()->live()->columnSpan(2)
+                        ->default(fn () => request()->integer('resep') ?: null)
                         ->options(fn () => Recipe::query()->where('is_active', true)->with('item')->get()->sortBy('item.name')
                             ->mapWithKeys(fn (Recipe $r) => [$r->id => $r->item?->name.' · '.$r->name]))
                         ->afterStateUpdated(function ($state, Get $get, Set $set) {
@@ -99,6 +100,7 @@ class ProductionResource extends Resource
                         ->default(fn () => Warehouse::query()->where('is_active', true)->value('id')),
                     DatePicker::make('produced_on')->label('Tanggal')->default(today())->required()->native(false),
                     TextInput::make('target_qty')->label('Target hasil')->numeric()->required()->gt(0)->live(onBlur: true)
+                        ->default(fn () => request('target') ? (float) request('target') : (static::resep(request()->integer('resep') ?: null)?->output_qty ?? null))
                         ->suffix(fn (Get $get) => static::resep($get('recipe_id'))?->item?->unit)
                         ->afterStateUpdated(function ($state, Get $get, Set $set) {
                             $r = static::resep($get('recipe_id'));
@@ -130,6 +132,12 @@ class ProductionResource extends Resource
                         ->content(fn (?Production $record) => $record?->actual_qty !== null ? Item::angka($record->actual_qty).' '.$record->item?->unit.($record->is_held ? ' · tertahan menunggu uji' : '') : '-'),
                     Placeholder::make('hpp_tampil')->label('HPP per unit')->visible($harga)
                         ->content(fn (?Production $record) => $record?->unit_cost !== null ? 'Rp '.Item::angka($record->unit_cost, 2) : '-'),
+                    Placeholder::make('asal_curah')->label('Dikemas dari')->columnSpanFull()
+                        ->visible(fn (?Production $record) => (bool) $record?->parent_id)
+                        ->content(fn (?Production $record) => $record?->parent ? new HtmlString('<a class="underline" href="'.e(static::getUrl('edit', ['record' => $record->parent])).'">'.e($record->parent->number).'</a> · '.e($record->parent->item?->name)) : '-'),
+                    Placeholder::make('hasil_kemas')->label('Hasil kemas')->columnSpanFull()
+                        ->visible(fn (?Production $record) => $record && $record->children()->exists())
+                        ->content(fn (?Production $record) => $record ? static::daftarKemas($record) : null),
                 ]),
         ]);
     }
@@ -172,7 +180,9 @@ class ProductionResource extends Resource
                 .'<td style="padding:8px 6px;text-align:right">'.e(Item::angka($comp?->planned_qty)).' '.e($k['item']->unit).'</td>'
                 .'<td style="padding:8px 6px;text-align:right">'.($comp?->actual_qty !== null ? e(Item::angka($comp->actual_qty)).' '.e($k['item']->unit) : '-').'</td>'
                 .($selesai ? '' : '<td style="padding:8px 6px;text-align:right'.($kurang ? ';color:#b42318;font-weight:600' : '').'">'.e(Item::angka($k['ada'])).' '.e($k['item']->unit)
-                    .($kurang ? ' (kurang '.e(Item::angka($k['kurang'])).')' : '').'</td>')
+                    .($kurang ? ' (kurang '.e(Item::angka($k['kurang'])).')' : '')
+                    .($kurang && ($sub = static::resepUtama($k['item'])) ? '<br><a class="underline" style="font-weight:500" href="'.e(static::getUrl('create', ['resep' => $sub->id, 'target' => static::targetUntuk($sub, $k['kurang'])])).'">Buat '.e($k['item']->name).' dulu</a>' : '')
+                    .'</td>')
                 .'</tr>';
         }
 
@@ -181,17 +191,88 @@ class ProductionResource extends Resource
             .($selesai ? '' : '<th style="padding:6px;text-align:right">Stok di gudang</th>').'</tr></thead><tbody>'.$baris.'</tbody></table>');
     }
 
+    /** Resep utama untuk barang buatan sendiri (resep bertingkat). */
+    public static function resepUtama(Item $item): ?Recipe
+    {
+        return $item->bisaDiproduksi()
+            ? Recipe::query()->where('item_id', $item->id)->where('is_active', true)->orderByDesc('is_default')->first()
+            : null;
+    }
+
+    /** Target produksi yang cukup untuk menutup kekurangan (dibulatkan ke atas ke kelipatan hasil resep). */
+    public static function targetUntuk(Recipe $r, float $kurang): float
+    {
+        $sekali = max(0.001, (float) $r->output_qty);
+
+        return round(ceil($kurang / $sekali) * $sekali, 3);
+    }
+
+    public static function daftarKemas(Production $p): HtmlString
+    {
+        $baris = $p->children()->with('item')->get()->map(fn (Production $c) => '<li><a class="underline" href="'.e(static::getUrl('edit', ['record' => $c])).'">'.e($c->number).'</a> · '
+            .e(Item::angka($c->actual_qty ?? $c->target_qty)).' × '.e($c->item?->name).' · '.e($c->status).'</li>')->implode('');
+
+        return new HtmlString('<ul style="font-size:14px;line-height:1.8">'.$baris.'</ul><p style="font-size:13px;opacity:.75">Sisa curah belum dikemas: '
+            .e(Item::angka($p->sisaCurah())).' '.e($p->item?->unit).'</p>');
+    }
+
+    public static function aksiKemas(): Action
+    {
+        return Action::make('kemas')->label('Kemas ke ukuran jual')->icon(Heroicon::OutlinedArchiveBox)->color('primary')
+            ->visible(fn (Production $record) => static::bolehUbah() && $record->status === 'Selesai' && $record->sisaCurah() > 0 && $record->resepKemas()->isNotEmpty())
+            ->modalHeading(fn (Production $record) => 'Kemas '.$record->item?->name)->modalSubmitActionLabel('Kemas sekarang')
+            ->modalDescription(fn (Production $record) => 'Sisa curah '.Item::angka($record->sisaCurah()).' '.$record->item?->unit
+                .($record->batch ? ' · batch '.$record->batch->code.' dipakai juga untuk semua kemasan, tanpa uji ulang.' : '.')
+                .' Isi jumlah per ukuran; kemasan dan curah langsung keluar dari stok dan hasilnya masuk stok.')
+            ->schema(fn (Production $record) => [
+                DatePicker::make('tanggal')->label('Tanggal kemas')->default(today())->required()->native(false)->maxDate(today()),
+                ...$record->resepKemas()->map(function (Recipe $r) use ($record) {
+                    $isi = (float) $r->output_qty > 0 ? (float) $r->components->where('role', 'bahan')->where('item_id', $record->item_id)->sum('qty') / (float) $r->output_qty : 0;
+
+                    return TextInput::make('r_'.$r->id)->label($r->item?->name)->numeric()->integer()->minValue(0)->default(0)
+                        ->suffix($r->item?->unit)
+                        ->helperText('Tiap unit memakai '.Item::angka($isi, 2).' '.$record->item?->unit.' curah · resep '.$r->name);
+                })->values()->all(),
+            ])
+            ->action(function (Production $record, array $data, Action $action) {
+                $baris = [];
+                $butuh = 0.0;
+                foreach ($record->resepKemas() as $r) {
+                    $n = (float) ($data['r_'.$r->id] ?? 0);
+                    if ($n > 0) {
+                        $baris[$r->id] = $n;
+                        $butuh += (float) $r->output_qty > 0 ? $n * (float) $r->components->where('role', 'bahan')->where('item_id', $record->item_id)->sum('qty') / (float) $r->output_qty : 0;
+                    }
+                }
+                if ($butuh > $record->sisaCurah() + 0.0005) {
+                    Notification::make()->danger()->title('Curah tidak cukup')
+                        ->body('Butuh '.Item::angka($butuh).' '.$record->item?->unit.', sisa curah '.Item::angka($record->sisaCurah()).' '.$record->item?->unit.'.')->send();
+                    $action->halt();
+                }
+                try {
+                    $hasil = $record->kemas($baris, $data['tanggal']);
+                } catch (\Throwable $e) {
+                    Notification::make()->danger()->title('Belum bisa dikemas')->body($e->getMessage())->send();
+                    $action->halt();
+                }
+                Notification::make()->success()->title('Selesai dikemas')
+                    ->body(collect($hasil)->map(fn ($p) => Item::angka($p->actual_qty).' × '.$p->item?->name)->implode(', ')
+                        .($record->batch ? ' · batch '.$record->batch->code.($record->batch->status !== 'Lolos' ? ' (tertahan sampai Lolos uji)' : '') : ''))->send();
+            });
+    }
+
     public static function table(Table $table): Table
     {
         $harga = Stok::bolehLihatHarga();
 
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['item', 'batch', 'recipe']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['item', 'batch', 'recipe', 'parent']))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('number')->label('Nomor')->searchable()->weight('bold'),
                 TextColumn::make('produced_on')->label('Tanggal')->date('d M Y')->sortable(),
-                TextColumn::make('item.name')->label('Hasil')->wrap()->description(fn (Production $r) => $r->recipe?->name),
+                TextColumn::make('item.name')->label('Hasil')->wrap()
+                    ->description(fn (Production $r) => $r->parent_id ? 'Kemas dari '.$r->parent?->number : $r->recipe?->name),
                 TextColumn::make('target_qty')->label('Target / hasil')->alignEnd()
                     ->formatStateUsing(fn ($state, Production $r) => Item::angka($state).($r->actual_qty !== null ? ' / '.Item::angka($r->actual_qty) : '').' '.$r->item?->unit),
                 TextColumn::make('batch.code')->label('Batch')->placeholder('-')
@@ -204,7 +285,7 @@ class ProductionResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')->options(Production::STATUS),
-                SelectFilter::make('item_id')->label('Hasil')->relationship('item', 'name', fn ($query) => $query->whereIn('procurement', ['Produksi', 'Beli & produksi'])),
+                SelectFilter::make('item_id')->label('Hasil')->relationship('item', 'name', fn ($query) => $query->whereIn('flow', Item::ALUR_RESEP)),
             ])
             ->recordActions([EditAction::make()->label(fn (Production $r) => $r->bisaDiubah() ? 'Ubah' : 'Lihat')]);
     }
@@ -216,9 +297,11 @@ class ProductionResource extends Resource
             ->requiresConfirmation()
             ->modalDescription(function (Production $record) {
                 $kurang = collect($record->kecukupan())->filter(fn ($k) => $k['kurang'] > 0);
-                $batch = $record->item?->batch_line && $record->item?->batch_code
+                $batch = $record->source_batch_id
+                    ? 'Memakai batch curah '.$record->sourceBatch?->code.' (tanpa uji ulang).'
+                    : ($record->item?->batch_line && $record->item?->batch_code
                     ? 'Nomor batch Kartu Mutu dibuat otomatis dan hasilnya tertahan sampai batch Lolos uji.'
-                    : 'Barang hasil belum punya kode lini dan kode produk, jadi tidak dibuatkan batch Kartu Mutu.';
+                    : 'Barang hasil belum punya kode lini dan kode produk, jadi tidak dibuatkan batch Kartu Mutu.');
 
                 return ($kurang->isNotEmpty() ? 'Perhatian: stok '.$kurang->map(fn ($k) => $k['item']->name)->implode(', ').' belum cukup. ' : '').$batch;
             })

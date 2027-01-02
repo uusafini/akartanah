@@ -33,6 +33,7 @@ class EditProduction extends EditRecord
                 ->url(fn () => route('admin.produksi.lembar-kerja', $this->record), shouldOpenInNewTab: true),
             ProductionResource::aksiMulai()->after(fn () => $this->segarkan()),
             ProductionResource::aksiSelesai()->after(fn () => $this->segarkan()),
+            ProductionResource::aksiKemas()->after(fn () => $this->segarkan()),
             Action::make('batal')->label('Batalkan')->color('gray')->requiresConfirmation()
                 ->visible(fn () => ProductionResource::canEdit($this->record) && in_array($this->record->status, ['Rencana', 'Berjalan'], true))
                 ->modalDescription('Stok belum bergerak sampai produksi selesai, jadi membatalkan tidak mengubah stok. Batch yang belum diuji ikut dihapus.')
