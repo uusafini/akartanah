@@ -54,10 +54,10 @@ class ListActivityLogs extends ListRecords
 
         return [
             'semua' => Tab::make('Semua'),
-            'data' => Tab::make('Perubahan data')->modifyQueryUsing(fn (Builder $q) => $q->whereIn('event', ['buat', 'ubah', 'hapus'])),
-            'aksi' => Tab::make('Aksi penting')->modifyQueryUsing(fn (Builder $q) => $q->where('event', 'aksi')),
-            'login' => Tab::make('Login')->modifyQueryUsing(fn (Builder $q) => $q->whereIn('event', ['login', 'logout'])),
-            'gagal' => Tab::make('Login gagal')->modifyQueryUsing(fn (Builder $q) => $q->where('event', 'login_gagal'))
+            'data' => Tab::make('Perubahan data')->modifyQueryUsing(fn (Builder $query) => $query->whereIn('event', ['buat', 'ubah', 'hapus'])),
+            'aksi' => Tab::make('Aksi penting')->modifyQueryUsing(fn (Builder $query) => $query->where('event', 'aksi')),
+            'login' => Tab::make('Login')->modifyQueryUsing(fn (Builder $query) => $query->whereIn('event', ['login', 'logout'])),
+            'gagal' => Tab::make('Login gagal')->modifyQueryUsing(fn (Builder $query) => $query->where('event', 'login_gagal'))
                 ->badge($gagal ?: null)->badgeColor('danger'),
         ];
     }
