@@ -52,9 +52,9 @@ class PopupResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Penjualan';
+    protected static string|UnitEnum|null $navigationGroup = 'Konten';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $modelLabel = 'popup promo';
 
