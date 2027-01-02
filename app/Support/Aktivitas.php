@@ -30,7 +30,7 @@ class Aktivitas
             $M.'Promo' => 'Promo', $M.'Popup' => 'Popup promo',
             $M.'Supplier' => 'Pemasok', $M.'Purchase' => 'Pembelian', $M.'PurchasePayment' => 'Pembayaran pembelian',
             $M.'Item' => 'Barang', $M.'Warehouse' => 'Lokasi', $M.'StockCount' => 'Opname',
-            $M.'Employee' => 'SDM', $M.'Position' => 'SDM', $M.'Branch' => 'SDM', $M.'Division' => 'SDM',
+            $M.'Employee' => 'SDM', $M.'Position' => 'SDM', $M.'Branch' => 'SDM', $M.'Division' => 'SDM', $M.'Skill' => 'SDM', $M.'EmployeeSkill' => 'SDM',
             $M.'Recipe' => 'Resep', $M.'Production' => 'Produksi', $M.'Batch' => 'Batch & Kartu Mutu',
             $M.'PlantProtocol' => 'Protokol tanaman', $M.'NurseryBatch' => 'Pembibitan',
             $M.'CashTransaction' => 'Uang masuk & keluar', $M.'FixedAsset' => 'Aset tetap', $M.'Account' => 'Daftar akun', $M.'Journal' => 'Jurnal',

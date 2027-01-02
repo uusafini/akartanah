@@ -8,11 +8,14 @@ use App\Filament\Resources\Employees\Pages;
 use App\Models\Branch;
 use App\Models\Employee;
 use App\Models\Position;
+use App\Models\Skill;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -110,6 +113,69 @@ class EmployeeResource extends Resource
                             ->helperText('Bila karyawan ini juga memakai dashboard.'),
                     ]),
                 ]),
+                Tab::make('Keahlian')->icon(Heroicon::OutlinedSparkles)->schema([
+                    Section::make('Keahlian')->description('Ketik keahliannya. Keahlian yang pernah diisi untuk karyawan lain langsung muncul sebagai pilihan, jadi penulisannya seragam.')->schema([
+                        Repeater::make('employeeSkills')->hiddenLabel()->relationship()->orderColumn('sort')->defaultItems(0)->addActionLabel('Tambah keahlian')
+                            ->table([
+                                TableColumn::make('Keahlian')->width('38%')->markAsRequired(),
+                                TableColumn::make('Tingkat')->width('24%'),
+                                TableColumn::make('Keterangan')->width('38%'),
+                            ])
+                            ->schema([
+                                Select::make('skill_id')->hiddenLabel()->required()->searchable()->native(false)
+                                    ->options(fn () => Skill::query()->orderBy('name')->pluck('name', 'id')->all())
+                                    ->disableOptionsWhenSelectedInSiblingRepeaterItems()
+                                    ->placeholder('Pilih atau ketik')
+                                    ->createOptionForm([TextInput::make('name')->label('Nama keahlian')->required()->maxLength(80)->placeholder('mis. Perawatan taman')])
+                                    ->createOptionUsing(fn (array $data) => Skill::ambilAtauBuat($data['name'])->getKey())
+                                    ->createOptionModalHeading('Keahlian baru'),
+                                Select::make('level')->hiddenLabel()->options(Skill::LEVEL)->default('Bisa')->required()->native(false),
+                                TextInput::make('note')->hiddenLabel()->maxLength(160)->placeholder('mis. 5 tahun, punya sertifikat'),
+                            ]),
+                    ]),
+                    Section::make('Surat izin mengemudi (SIM)')->schema([
+                        Repeater::make('licenses')->hiddenLabel()->defaultItems(0)->addActionLabel('Tambah SIM')
+                            ->table([
+                                TableColumn::make('Jenis SIM')->width('50%')->markAsRequired(),
+                                TableColumn::make('Berlaku sampai')->width('50%'),
+                            ])
+                            ->schema([
+                                Select::make('jenis')->hiddenLabel()->options(Employee::SIM)->required()->native(false)->disableOptionsWhenSelectedInSiblingRepeaterItems(),
+                                DatePicker::make('berlaku')->hiddenLabel()->native(false)->displayFormat('j M Y'),
+                            ]),
+                    ]),
+                ]),
+                Tab::make('Pendidikan & pengalaman')->icon(Heroicon::OutlinedAcademicCap)->schema([
+                    Section::make('Pendidikan')->description('Termasuk kursus dan pelatihan. Nama sekolah dan jurusan yang pernah diisi akan muncul sebagai saran.')->schema([
+                        Repeater::make('educations')->hiddenLabel()->defaultItems(0)->addActionLabel('Tambah pendidikan')->reorderable()
+                            ->table([
+                                TableColumn::make('Jenjang')->width('20%')->markAsRequired(),
+                                TableColumn::make('Sekolah / lembaga')->width('36%')->markAsRequired(),
+                                TableColumn::make('Jurusan / bidang')->width('28%'),
+                                TableColumn::make('Lulus')->width('16%'),
+                            ])
+                            ->schema([
+                                Select::make('jenjang')->hiddenLabel()->options(Employee::JENJANG)->required()->native(false),
+                                TextInput::make('institusi')->hiddenLabel()->required()->maxLength(120)->datalist(fn () => Employee::saran('educations', 'institusi')),
+                                TextInput::make('jurusan')->hiddenLabel()->maxLength(100)->datalist(fn () => Employee::saran('educations', 'jurusan')),
+                                TextInput::make('lulus')->hiddenLabel()->numeric()->minValue(1960)->maxValue((int) date('Y') + 6)->placeholder(date('Y')),
+                            ]),
+                    ]),
+                    Section::make('Pengalaman kerja')->description('Pekerjaan sebelum bergabung di AkarTanah.')->schema([
+                        Repeater::make('experiences')->hiddenLabel()->defaultItems(0)->addActionLabel('Tambah pengalaman')->reorderable()->collapsible()
+                            ->itemLabel(fn (array $state) => trim(($state['jabatan'] ?? '').(! empty($state['perusahaan']) ? ' · '.$state['perusahaan'] : ''), ' ·') ?: 'Pengalaman')
+                            ->columns(4)
+                            ->schema([
+                                TextInput::make('perusahaan')->label('Perusahaan / tempat kerja')->required()->maxLength(120)->columnSpan(2)
+                                    ->datalist(fn () => Employee::saran('experiences', 'perusahaan')),
+                                TextInput::make('jabatan')->label('Jabatan / posisi')->required()->maxLength(100)->columnSpan(2)->live(onBlur: true)
+                                    ->datalist(fn () => Employee::saran('experiences', 'jabatan')),
+                                TextInput::make('mulai')->label('Tahun mulai')->numeric()->minValue(1960)->maxValue((int) date('Y'))->placeholder('2020'),
+                                TextInput::make('selesai')->label('Tahun selesai')->numeric()->minValue(1960)->maxValue((int) date('Y'))->placeholder('Kosongkan bila masih'),
+                                Textarea::make('uraian')->label('Tugas / pencapaian')->rows(2)->columnSpan(2),
+                            ]),
+                    ]),
+                ]),
                 Tab::make('Pajak & BPJS')->icon(Heroicon::OutlinedShieldCheck)->schema([
                     Section::make()->columns(3)->schema([
                         Select::make('ptkp')->label('Status PTKP')->options(Employee::PTKP)->native(false)
@@ -135,7 +201,7 @@ class EmployeeResource extends Resource
                             ->content('Acuan upah minimum Kabupaten Ciamis 2027: Rp 3.000.000 per bulan (mengikuti UMP Jawa Barat). Tarif borongan diatur di menu Jam kerja & borongan.'),
                     ]),
                 ]),
-                Tab::make('Dokumen & catatan')->icon(Heroicon::OutlinedPaperClip)->visible($ubah)->schema([
+                Tab::make('Dokumen')->icon(Heroicon::OutlinedPaperClip)->visible($ubah)->schema([
                     Section::make()->schema([
                         FileUpload::make('documents')->label('Dokumen (KTP, kontrak, dll.)')->multiple()->disk('local')->directory('karyawan-dokumen')
                             ->visibility('private')->downloadable()->openable()->maxSize(5120)->helperText('Disimpan privat, tidak bisa dibuka publik.'),
@@ -178,8 +244,10 @@ class EmployeeResource extends Resource
                 [$record->status, $record->status === 'Aktif' ? 'success' : 'gray'],
                 [$record->work_type, 'gray'],
                 $record->rangkap->count() ? ['+'.$record->rangkap->count().' rangkap', 'info'] : null,
+                ...collect($record->simHampirHabis())->map(fn ($s) => [$s.' habis', 'danger'])->all(),
             ],
-            'meta' => [$record->code, $record->masaKerja() ? 'Masa kerja '.$record->masaKerja() : null],
+            'meta' => [$record->code, $record->masaKerja() ? 'Masa kerja '.$record->masaKerja() : null, $record->pendidikanTerakhir(),
+                $record->skills->count() ? $record->skills->pluck('name')->take(3)->implode(', ').($record->skills->count() > 3 ? ' +'.($record->skills->count() - 3) : '') : null],
         ];
     }
 
@@ -187,13 +255,16 @@ class EmployeeResource extends Resource
     {
         return $table
             ->recordUrl(fn ($record) => static::getUrl('view', ['record' => $record]))
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['position', 'branch', 'rangkap']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['position', 'branch', 'rangkap', 'skills']))
             ->columns([
                 ImageColumn::make('photo')->label('')->disk('public')->circular()->imageSize(36)
                     ->defaultImageUrl(fn ($record) => \App\Filament\Support\AvatarInisial::svg($record->name)),
                 TextColumn::make('name')->label('Nama')->searchable(['name', 'nickname', 'code'])->weight('bold')->description(fn ($record) => $record->code),
                 TextColumn::make('position.name')->label('Jabatan')->wrap()
                     ->description(fn ($record) => $record->rangkap->count() ? 'Rangkap: '.$record->rangkap->pluck('name')->implode(', ') : null),
+                TextColumn::make('skills.name')->label('Keahlian')->badge()->color('success')->limitList(3)->expandableLimitedList()->toggleable(),
+                TextColumn::make('licenses')->label('SIM')->toggleable()
+                    ->state(fn ($record) => collect($record->licenses ?? [])->pluck('jenis')->implode(', ') ?: null)->placeholder('-'),
                 TextColumn::make('branch.name')->label('Cabang'),
                 TextColumn::make('work_type')->label('Jenis')->badge()->color('gray'),
                 TextColumn::make('join_date')->label('Masuk')->date('j M Y')->sortable()->toggleable(),
@@ -203,6 +274,11 @@ class EmployeeResource extends Resource
                 SelectFilter::make('branch_id')->label('Cabang')->options(fn () => Branch::pilihan()),
                 SelectFilter::make('status')->options(['Aktif' => 'Aktif', 'Keluar' => 'Keluar'])->default('Aktif'),
                 SelectFilter::make('work_type')->label('Jenis kerja')->options(Employee::JENIS_KERJA),
+                SelectFilter::make('keahlian')->label('Keahlian')->multiple()->options(fn () => Skill::query()->orderBy('name')->pluck('name', 'id')->all())
+                    ->query(fn (Builder $query, array $data) => filled($data['values'] ?? null) ? $query->whereHas('skills', fn (Builder $query) => $query->whereIn('skills.id', $data['values'])) : $query),
+                SelectFilter::make('sim')->label('Punya SIM')->options(Employee::SIM)
+                    ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null) ? $query->whereIn('employees.id', Employee::query()->whereNotNull('licenses')->get(['id', 'licenses'])
+                        ->filter(fn (Employee $e) => collect($e->licenses)->contains('jenis', $data['value']))->modelKeys()) : $query),
                 TrashedFilter::make(),
             ])
             ->recordActions([EditAction::make()])
