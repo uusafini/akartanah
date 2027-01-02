@@ -17,6 +17,12 @@
                 <label>Dari<input type="date" wire:model.live="dari" min="{{ Pembukuan::mulai() }}"></label>
             @endif
             <label>{{ in_array($lap, ['neraca', 'catatan']) ? 'Per tanggal' : 'Sampai' }}<input type="date" wire:model.live="sampai"></label>
+            @if (in_array($lap, ['laba-rugi', 'buku-besar']) && count($daftarCabang) > 1)
+                <label>Cabang<select wire:model.live="cabang">
+                    <option value="">Semua cabang (gabungan)</option>
+                    @foreach ($daftarCabang as $cid => $cnama)<option value="{{ $cid }}">{{ $cnama }}</option>@endforeach
+                </select></label>
+            @endif
             @if ($lap === 'buku-besar')
                 <label>Akun<select wire:model.live="akun">
                     @foreach ($daftarAkun as $a)<option value="{{ $a->id }}">{{ $a->code }} · {{ $a->name }}</option>@endforeach
@@ -35,6 +41,7 @@
             <div class="atk-kop">
                 <b>{{ $nama }}</b>
                 <b style="font-size:15px">{{ $judul }}</b>
+                @if (in_array($lap, ['laba-rugi', 'buku-besar']) && count($daftarCabang) > 1)<span>{{ $namaCabang ?? 'Gabungan semua cabang' }}</span>@endif
                 <span>{{ in_array($lap, ['neraca', 'catatan']) ? 'Per '.$tgl($sampai) : 'Periode '.$tgl($dari).' – '.$tgl($sampai) }}</span>
             </div>
 
@@ -70,9 +77,19 @@
                     @endif
                     <tr class="besar"><td>Laba (rugi) bersih</td><td class="n @if ($lr['bersih'] < 0) minus @endif">{{ $rp($lr['bersih']) }}</td>@if ($kol)<td class="n">{{ $rp($lalu['bersih']) }}</td>@endif</tr>
                 </table>
+                @if (! empty($perCabang))
+                    <h4 class="atk-sub" style="margin:18px 0 6px;font-weight:700">Per cabang</h4>
+                    <table class="atk-lap">
+                        <tr class="kel"><td>Cabang</td><td class="n">Pendapatan</td><td class="n">Laba kotor</td><td class="n">Laba bersih</td></tr>
+                        @foreach ($perCabang as $pc)
+                            <tr class="isi"><td>{{ $pc['nama'] }}</td><td class="n">{{ $rp($pc['lr']['pendapatan']) }}</td><td class="n">{{ $rp($pc['lr']['kotor']) }}</td><td class="n @if ($pc['lr']['bersih'] < 0) minus @endif">{{ $rp($pc['lr']['bersih']) }}</td></tr>
+                        @endforeach
+                    </table>
+                @endif
                 <p class="at-hpp-ket">"Biaya produksi & pembibitan ke persediaan" bernilai minus: biaya tenaga/overhead yang sudah masuk ke nilai stok hasil produksi dan pembibitan, agar tidak dihitung dua kali dengan gaji/beban yang dicatat di uang keluar.</p>
 
             @elseif ($lap === 'neraca')
+                @if (count($daftarCabang) > 1)<p class="at-hpp-ket" style="margin-top:0">Neraca disajikan gabungan semua cabang. Laba rugi dan buku besar bisa dilihat per cabang.</p>@endif
                 @php $seimbang = $nr['aset'] === $nr['kewajiban'] + $nr['ekuitas']; @endphp
                 <div class="atr-dua">
                     @foreach ([['Aset', ['Aset']], ['Kewajiban dan ekuitas', ['Kewajiban', 'Ekuitas']]] as [$judulSisi, $daftar])

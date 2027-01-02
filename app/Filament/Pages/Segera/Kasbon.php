@@ -8,7 +8,7 @@ class Kasbon extends HalamanSegera
 {
     protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 7;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHandRaised;
 
@@ -18,7 +18,7 @@ class Kasbon extends HalamanSegera
 
     protected static ?string $slug = 'sdm/kasbon';
 
-    protected static string $izinLihat = 'keuangan.lihat';
+    protected static string $izinLihat = 'sdm.gaji';
 
     protected static string $guna = 'Catat pinjaman karyawan dan cicilannya yang otomatis dipotong dari gaji.';
 

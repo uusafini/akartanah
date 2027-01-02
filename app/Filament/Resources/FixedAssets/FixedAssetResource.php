@@ -82,6 +82,8 @@ class FixedAssetResource extends Resource
             Select::make('cash_account_id')->label('Dibayar dari')->native(false)->visible(fn (Get $get) => $get('funding') === 'Kas')->required(fn (Get $get) => $get('funding') === 'Kas')
                 ->options(fn () => Account::query()->kas()->pluck('name', 'id'))->default(fn () => Pembukuan::akunTransfer()),
             TextInput::make('location')->label('Lokasi')->maxLength(120),
+            \Filament\Forms\Components\Select::make('branch_id')->label('Cabang')->options(fn () => \App\Models\Branch::pilihan())->required()->native(false)
+                ->default(fn () => \App\Models\Branch::pusatId())->helperText('Menentukan laba rugi cabang mana yang terkena transaksi ini.'),
             Placeholder::make('hitung')->label('Penyusutan')->columnSpanFull()
                 ->content(function (Get $get) {
                     $biaya = (int) $get('cost') - (int) $get('residual');

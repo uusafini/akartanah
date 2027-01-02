@@ -8,7 +8,7 @@ class PengaturanSdm extends HalamanSegera
 {
     protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 9;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
@@ -18,7 +18,7 @@ class PengaturanSdm extends HalamanSegera
 
     protected static ?string $slug = 'sdm/pengaturan';
 
-    protected static string $izinLihat = 'keuangan.lihat';
+    protected static string $izinLihat = 'sdm.gaji';
 
     protected static string $guna = 'Atur komponen gaji, tarif BPJS, tabel PPh 21 (TER), hari kerja, dan jatah cuti. Bisa diubah bila aturan berganti.';
 

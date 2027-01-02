@@ -14,11 +14,11 @@ class AbsensiJamKerja extends HalamanSegera
     protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $slug = 'sdm/absensi';
 
-    protected static string $izinLihat = 'keuangan.lihat';
+    protected static string $izinLihat = 'sdm.lihat';
 
     protected static string $guna = 'Admin mencatat kehadiran harian semua karyawan dalam satu layar, termasuk izin, sakit, cuti, dan lembur.';
 

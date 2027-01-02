@@ -146,6 +146,9 @@ class Pembukuan
             }
             $data = ['date' => $tanggal, 'kind' => $jenis, 'description' => mb_substr($uraian, 0, 250), 'amount' => $d,
                 'source_type' => $sumber?->getMorphClass(), 'source_id' => $sumber?->getKey()];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('journals', 'branch_id')) {
+                $data['branch_id'] = ($j && ! $sumber) ? ($j->branch_id ?? self::cabangDari(null)) : self::cabangDari($sumber);
+            }
             if ($j) {
                 if ($j->date->format('ym') !== CarbonImmutable::parse($tanggal)->format('ym')) {
                     $data['number'] = self::nomorBaru($tanggal);
@@ -161,6 +164,25 @@ class Pembukuan
 
             return $j;
         });
+    }
+
+    /**
+     * Cabang sebuah transaksi: dari kolom cabang sumbernya, atau dari cabang gudangnya (stok, pesanan, pembelian,
+     * produksi, bibit); pembayaran nota mengikuti notanya. Bila tidak diketahui: Kantor Pusat.
+     */
+    public static function cabangDari(?Model $sumber): ?int
+    {
+        if ($sumber) {
+            if (isset($sumber->branch_id) && $sumber->branch_id) {
+                return (int) $sumber->branch_id;
+            }
+            $gudang = $sumber->warehouse_id ?? ($sumber instanceof \App\Models\PurchasePayment ? $sumber->purchase?->warehouse_id : null);
+            if ($gudang && ($c = \App\Models\Warehouse::query()->whereKey($gudang)->value('branch_id'))) {
+                return (int) $c;
+            }
+        }
+
+        return \App\Models\Branch::pusatId();
     }
 
     public static function hapus(string $kunci): void
@@ -469,9 +491,10 @@ class Pembukuan
     /* ---------- Saldo & laporan ---------- */
 
     /** Saldo per akun (debit − kredit) dalam rentang tanggal. @return array<int,int> */
-    public static function saldoAkun(?string $dari, string $sampai): array
+    public static function saldoAkun(?string $dari, string $sampai, ?int $cabang = null): array
     {
         return DB::table('journal_lines')->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->when($cabang, fn ($q) => $q->where('journals.branch_id', $cabang))
             ->when($dari, fn ($q) => $q->whereDate('journals.date', '>=', $dari))
             ->whereDate('journals.date', '<=', $sampai)
             ->groupBy('journal_lines.account_id')
@@ -487,9 +510,9 @@ class Pembukuan
         return $normalDebit ? $debitMinusKredit : -$debitMinusKredit;
     }
 
-    public static function labaRugi(string $dari, string $sampai): array
+    public static function labaRugi(string $dari, string $sampai, ?int $cabang = null): array
     {
-        $saldo = self::saldoAkun($dari, $sampai);
+        $saldo = self::saldoAkun($dari, $sampai, $cabang);
         $akun = Account::query()->whereIn('type', ['Pendapatan', 'Beban'])->orderBy('code')->get();
         $kel = [];
         foreach ($akun as $a) {

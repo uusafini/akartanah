@@ -1215,3 +1215,37 @@ html.at-dlg-kunci { overflow: hidden; }
 .dark .at-serp { background: #1f1f1f; border-color: #3c4043; }
 .dark .at-serp-url, .dark .at-serp-desk { color: #bdc1c6; }
 .dark .at-serp-judul { color: #8ab4f8; }
+
+/* ---------- Bagan struktur organisasi ---------- */
+.ats-alat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.ats-ringkas { font-size: 14px; color: var(--at-redup); }
+.ats-bagan { overflow-x: auto; }
+.ats-pohon, .ats-pohon ul { list-style: none; margin: 0; padding: 0; }
+.ats-pohon ul { margin-left: 26px; padding-left: 18px; border-left: 2px solid var(--at-garis); }
+.ats-node { position: relative; padding: 8px 0; }
+.ats-pohon ul > .ats-node::before { content: ""; position: absolute; left: -18px; top: 30px; width: 16px; border-top: 2px solid var(--at-garis); }
+.ats-pohon ul > .ats-node:last-child::after { content: ""; position: absolute; left: -20px; top: 32px; bottom: 0; width: 4px; background: var(--at-kartu); }
+.ats-kartu { display: inline-block; min-width: 240px; max-width: 420px; background: var(--at-kartu); border: 1px solid var(--at-garis); border-left: 4px solid var(--at-hijau); border-radius: 14px; padding: 10px 14px; box-shadow: 0 1px 2px rgba(30, 61, 34, .06); }
+.ats-j1 { border-left-color: #1E3D22; }
+.ats-j2 { border-left-color: #2D4F3E; }
+.ats-j3 { border-left-color: #6E8B3D; }
+.ats-j4 { border-left-color: #A67C12; }
+.ats-j5 { border-left-color: #8A5A2B; }
+.ats-kosong { border-style: dashed; border-left-style: solid; background: var(--at-kartu-2); }
+.ats-kepala { display: flex; align-items: center; gap: 8px; }
+.ats-jenjang { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--at-kartu-2); color: var(--at-redup); border: 1px solid var(--at-garis); }
+.ats-nama { font-weight: 700; color: var(--at-teks); text-decoration: none; }
+a.ats-nama:hover { text-decoration: underline; }
+.ats-divisi { font-size: 12px; color: var(--at-redup); margin: 2px 0 6px; }
+.ats-orang { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--at-teks); text-decoration: none; }
+.ats-orang img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.ats-orang em { font-style: normal; font-size: 11px; font-weight: 700; color: #1F5F8B; background: #E3EEF8; padding: 1px 7px; border-radius: 999px; }
+a.ats-orang:hover span { text-decoration: underline; }
+.ats-orang-kosong { color: #9A6B0C; font-size: 13px; font-weight: 600; }
+.dark .ats-orang em { background: #1C3447; color: #9CC8EA; }
+.dark .ats-orang-kosong { color: #F1C75B; }
+@media (max-width: 47.99rem) {
+    .ats-pohon ul { margin-left: 8px; padding-left: 12px; }
+    .ats-pohon ul > .ats-node::before { left: -12px; width: 10px; }
+    .ats-kartu { min-width: 0; width: 100%; max-width: none; }
+}

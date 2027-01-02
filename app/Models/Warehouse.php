@@ -22,4 +22,6 @@ class Warehouse extends Model
     {
         return (int) $this->nursery_capacity > 0 ? round((int) $this->nursery_overhead_monthly / 30 / (int) $this->nursery_capacity, 4) : 0.0;
     }
+
+    public function branch(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(Branch::class); }
 }

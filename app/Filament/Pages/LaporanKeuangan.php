@@ -42,6 +42,10 @@ class LaporanKeuangan extends Page
     #[Url]
     public ?int $akun = null;
 
+    /** Cabang untuk laba rugi & buku besar; kosong = gabungan semua cabang. */
+    #[Url]
+    public ?int $cabang = null;
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->can('keuangan.lihat');
@@ -89,13 +93,16 @@ class LaporanKeuangan extends Page
     {
         $dari = $this->dari ?: Pembukuan::mulai();
         $sampai = $this->sampai ?: today()->toDateString();
-        $data = ['dari' => $dari, 'sampai' => $sampai, 'nama' => \App\Support\Situs::cfg()['badan_usaha'] ?? \App\Support\Situs::cfg()['nama'] ?? 'AkarTanah'];
+        $data = ['dari' => $dari, 'sampai' => $sampai, 'daftarCabang' => \App\Models\Branch::pilihan(), 'namaCabang' => $this->cabang ? \App\Models\Branch::query()->whereKey($this->cabang)->value('name') : null, 'nama' => \App\Support\Situs::cfg()['badan_usaha'] ?? \App\Support\Situs::cfg()['nama'] ?? 'AkarTanah'];
 
         if ($this->lap === 'laba-rugi') {
-            $data['lr'] = Pembukuan::labaRugi($dari, $sampai);
+            $data['lr'] = Pembukuan::labaRugi($dari, $sampai, $this->cabang);
+            if (! $this->cabang) {
+                $data['perCabang'] = \App\Models\Branch::query()->orderBy('sort')->get()->map(fn ($c) => ['nama' => $c->name, 'lr' => Pembukuan::labaRugi($dari, $sampai, $c->id)])->all();
+            }
             $lama = \Carbon\Carbon::parse($dari)->diffInDays(\Carbon\Carbon::parse($sampai)) + 1;
             $dariLalu = \Carbon\Carbon::parse($dari)->subDays($lama)->toDateString();
-            $data['lalu'] = $dariLalu >= Pembukuan::mulai() ? Pembukuan::labaRugi($dariLalu, \Carbon\Carbon::parse($dari)->subDay()->toDateString()) : null;
+            $data['lalu'] = $dariLalu >= Pembukuan::mulai() ? Pembukuan::labaRugi($dariLalu, \Carbon\Carbon::parse($dari)->subDay()->toDateString(), $this->cabang) : null;
         } elseif ($this->lap === 'neraca') {
             $data['nr'] = Pembukuan::neraca($sampai);
             $data['stokGudang'] = Pembukuan::nilaiStokGudang();
@@ -104,10 +111,10 @@ class LaporanKeuangan extends Page
             $data['akunDipilih'] = $a;
             $data['daftarAkun'] = Account::query()->orderBy('code')->get();
             if ($a) {
-                $awal = (int) (Pembukuan::saldoAkun(null, \Carbon\Carbon::parse($dari)->subDay()->toDateString())[$a->id] ?? 0);
+                $awal = (int) (Pembukuan::saldoAkun(null, \Carbon\Carbon::parse($dari)->subDay()->toDateString(), $this->cabang)[$a->id] ?? 0);
                 $data['saldoAwal'] = Pembukuan::nilai($a, $awal);
                 $data['baris'] = DB::table('journal_lines')->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-                    ->where('journal_lines.account_id', $a->id)->whereDate('journals.date', '>=', $dari)->whereDate('journals.date', '<=', $sampai)
+                    ->where('journal_lines.account_id', $a->id)->when($this->cabang, fn ($q) => $q->where('journals.branch_id', $this->cabang))->whereDate('journals.date', '>=', $dari)->whereDate('journals.date', '<=', $sampai)
                     ->orderBy('journals.date')->orderBy('journals.id')
                     ->select('journals.id', 'journals.date', 'journals.number', 'journals.description', 'journals.kind', 'journal_lines.debit', 'journal_lines.credit', 'journal_lines.memo')->get();
             }

@@ -8,7 +8,7 @@ class JamKerjaBorongan extends HalamanSegera
 {
     protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 6;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
@@ -18,7 +18,7 @@ class JamKerjaBorongan extends HalamanSegera
 
     protected static ?string $slug = 'sdm/jam-kerja';
 
-    protected static string $izinLihat = 'keuangan.lihat';
+    protected static string $izinLihat = 'sdm.lihat';
 
     protected static string $guna = 'Catat jam kerja per produksi dan per batch bibit, serta hasil borongan per satuan, sebagai dasar upah dan biaya tenaga aktual.';
 

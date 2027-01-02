@@ -18,8 +18,11 @@ class CreateJournal extends CreateRecord
     {
         $baris = collect($data['baris'] ?? [])->map(fn ($b) => [(int) $b['account_id'], (int) ($b['debit'] ?? 0), (int) ($b['credit'] ?? 0), $b['memo'] ?? null])->all();
         try {
-            return Pembukuan::posting(null, $data['date'], 'Manual', $data['description'], $baris)
+            $j = Pembukuan::posting(null, $data['date'], 'Manual', $data['description'], $baris)
                 ?? throw new \RuntimeException('Isi minimal satu baris dengan nilai.');
+            $j->forceFill(['branch_id' => $data['branch_id'] ?? \App\Models\Branch::pusatId()])->save();
+
+            return $j;
         } catch (\RuntimeException $e) {
             Notification::make()->title('Belum tersimpan')->body($e->getMessage())->danger()->send();
             $this->halt();

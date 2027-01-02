@@ -65,6 +65,8 @@ class JournalResource extends Resource
         $akun = fn () => Account::query()->where('is_active', true)->orderBy('code')->get()->groupBy('type')->map(fn ($g) => $g->pluck('label', 'id')->all())->all();
 
         return $schema->columns(3)->components([
+            \Filament\Forms\Components\Select::make('branch_id')->label('Cabang')->options(fn () => \App\Models\Branch::pilihan())->required()->native(false)
+                ->default(fn () => \App\Models\Branch::pusatId())->helperText('Menentukan laba rugi cabang mana yang terkena transaksi ini.'),
             DatePicker::make('date')->label('Tanggal')->required()->default(today())->native(false)->maxDate(today())
                 ->minDate(Pembukuan::tutupSampai() ? \Carbon\Carbon::parse(Pembukuan::tutupSampai())->addDay() : \Carbon\Carbon::parse(Pembukuan::mulai())),
             TextInput::make('description')->label('Keterangan')->required()->maxLength(200)->columnSpan(2)->placeholder('Mis. Koreksi salah kategori, reklasifikasi, piutang'),

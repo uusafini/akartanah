@@ -30,6 +30,7 @@ class Aktivitas
             $M.'Promo' => 'Promo', $M.'Popup' => 'Popup promo',
             $M.'Supplier' => 'Pemasok', $M.'Purchase' => 'Pembelian', $M.'PurchasePayment' => 'Pembayaran pembelian',
             $M.'Item' => 'Barang', $M.'Warehouse' => 'Lokasi', $M.'StockCount' => 'Opname',
+            $M.'Employee' => 'SDM', $M.'Position' => 'SDM', $M.'Branch' => 'SDM', $M.'Division' => 'SDM',
             $M.'Recipe' => 'Resep', $M.'Production' => 'Produksi', $M.'Batch' => 'Batch & Kartu Mutu',
             $M.'PlantProtocol' => 'Protokol tanaman', $M.'NurseryBatch' => 'Pembibitan',
             $M.'CashTransaction' => 'Uang masuk & keluar', $M.'FixedAsset' => 'Aset tetap', $M.'Account' => 'Daftar akun', $M.'Journal' => 'Jurnal',
@@ -225,7 +226,7 @@ class Aktivitas
 
     private static function rahasia(string $k): bool
     {
-        return (bool) preg_match('/password|token|secret|api_?key|_key$|^key$|kunci|bank_number|nomor_rekening|pin/i', $k);
+        return (bool) preg_match('/password|token|secret|api_?key|_key$|^key$|kunci|bank_number|bank_account|nomor_rekening|^nik$|npwp|pin/i', $k);
     }
 
     private static function samar(string $v): string

@@ -14,11 +14,11 @@ class Penggajian extends HalamanSegera
     protected static string|\UnitEnum|null $navigationGroup = 'SDM';
 
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $slug = 'sdm/penggajian';
 
-    protected static string $izinLihat = 'keuangan.lihat';
+    protected static string $izinLihat = 'sdm.gaji';
 
     protected static string $guna = 'Hitung gaji dan upah dari data absensi, lalu catat otomatis ke Keuangan.';
 

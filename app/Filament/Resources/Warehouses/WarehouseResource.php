@@ -68,6 +68,8 @@ class WarehouseResource extends Resource
     {
         return $schema->columns(static::$kolomForm)->components([
             TextInput::make('code')->label('Kode')->required()->unique(ignoreRecord: true),
+            \Filament\Forms\Components\Select::make('branch_id')->label('Cabang')->options(fn () => \App\Models\Branch::pilihan())->required()->native(false)
+                ->helperText('Transaksi dari lokasi ini (stok, pesanan, pembelian, produksi) masuk laba rugi cabang ini.'),
             TextInput::make('name')->label('Nama')->required(),
             Textarea::make('address')->label('Alamat')->rows(2)->columnSpanFull(),
             Toggle::make('is_active')->label('Aktif')->default(true),

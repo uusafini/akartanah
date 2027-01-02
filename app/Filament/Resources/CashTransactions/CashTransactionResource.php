@@ -69,6 +69,8 @@ class CashTransactionResource extends Resource
 
         return [
             Grid::make(2)->schema([
+                \Filament\Forms\Components\Select::make('branch_id')->label('Cabang')->options(fn () => \App\Models\Branch::pilihan())->required()->native(false)
+                ->default(fn () => \App\Models\Branch::pusatId())->helperText('Menentukan laba rugi cabang mana yang terkena transaksi ini.'),
                 DatePicker::make('date')->label('Tanggal')->required()->default(today())->native(false)->maxDate(today())->minDate($minTgl),
                 \App\Filament\Forms\Components\Rupiah::make('amount')->label('Jumlah')->required()->numeric()->integer()->minValue(1)->prefix('Rp'),
                 Select::make('cash_account_id')->label(match ($jenis) { 'Masuk' => 'Masuk ke', 'Keluar' => 'Dibayar dari', default => 'Dari' })
