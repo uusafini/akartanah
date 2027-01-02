@@ -74,7 +74,7 @@ class PengaturanSitus extends Page
                     Section::make('Identitas dan kontak')->columns(2)->schema([
                         TextInput::make('nama')->label('Nama toko')->required(),
                         TextInput::make('badan_usaha')->label('Nama usaha (untuk halaman legal)'),
-                        TextInput::make('whatsapp')->label('Nomor WhatsApp')->helperText('Format 62…, tanpa spasi. Dipakai semua tombol WhatsApp di situs.')->required()->regex('/^62\d{8,13}$/'),
+                        \App\Filament\Forms\Components\Telepon::make('whatsapp')->label('Nomor WhatsApp')->helperText('Format 62…, tanpa spasi. Dipakai semua tombol WhatsApp di situs.')->required()->regex('/^62\d{8,13}$/'),
                         TextInput::make('email')->label('Email penjualan')->email(),
                         TextInput::make('alamat')->label('Alamat singkat')->columnSpanFull(),
                         TextInput::make('domain')->label('Domain tampil di kaki situs'),
@@ -84,7 +84,7 @@ class PengaturanSitus extends Page
                 \Filament\Schemas\Components\Tabs\Tab::make('Pembayaran & belanja')->icon(Heroicon::OutlinedBanknotes)->schema([
                     Section::make('Pembayaran')->description('Rekening resmi yang dikirim ke pelanggan setelah pesanan dikonfirmasi. Pastikan atas nama usaha atau pemilik yang sah.')->schema([
                         Repeater::make('rekening')->label('Rekening')->schema([
-                            TextInput::make('bank')->label('Bank')->required(),
+                            ...\App\Support\Bank::isian('bank', 'Bank', true),
                             TextInput::make('nomor')->label('Nomor rekening')->required(),
                             TextInput::make('atas_nama')->label('Atas nama')->required(),
                         ])->columns(3)->defaultItems(0)->addActionLabel('Tambah rekening'),

@@ -71,7 +71,7 @@ class UserResource extends Resource
                 FileUpload::make('photo')->label('Foto')->image()->avatar()->disk('public')->directory('media/pegawai')->columnSpanFull(),
                 TextInput::make('name')->label('Nama')->required(),
                 TextInput::make('email')->label('Email login')->email()->required()->unique(ignoreRecord: true),
-                TextInput::make('phone')->label('No. WhatsApp')->tel(),
+                \App\Filament\Forms\Components\Telepon::make('phone')->label('No. WhatsApp'),
                 TextInput::make('job_title')->label('Jabatan'),
                 Select::make('roles')->label('Peran')->relationship('roles', 'name')->multiple()->preload()->required(),
                 Toggle::make('is_active')->label('Aktif, boleh masuk dashboard')->default(true),

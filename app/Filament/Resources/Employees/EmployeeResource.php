@@ -80,12 +80,12 @@ class EmployeeResource extends Resource
                         TextInput::make('code')->label('Nomor karyawan')->placeholder('Otomatis, mis. KRY-001')->unique(ignoreRecord: true)->maxLength(20),
                         Select::make('gender')->label('Jenis kelamin')->options(['L' => 'Laki-laki', 'P' => 'Perempuan'])->native(false),
                         DatePicker::make('birth_date')->label('Tanggal lahir')->native(false)->maxDate(today()),
-                        TextInput::make('phone')->label('Nomor WhatsApp')->tel()->maxLength(30),
+                        \App\Filament\Forms\Components\Telepon::make('phone')->label('Nomor WhatsApp'),
                         TextInput::make('nik')->label('NIK (KTP)')->maxLength(20)->visible($ubah)
                             ->helperText('Disimpan terenkripsi.'),
                         Textarea::make('address')->label('Alamat')->rows(2)->columnSpanFull(),
                         TextInput::make('emergency_name')->label('Kontak darurat')->maxLength(120),
-                        TextInput::make('emergency_phone')->label('Nomor kontak darurat')->tel()->maxLength(30),
+                        \App\Filament\Forms\Components\Telepon::make('emergency_phone')->label('Nomor kontak darurat'),
                     ]),
                 ]),
                 Tab::make('Pekerjaan')->icon(Heroicon::OutlinedBriefcase)->schema([
@@ -125,7 +125,7 @@ class EmployeeResource extends Resource
                 ]),
                 Tab::make('Rekening & upah')->icon(Heroicon::OutlinedBanknotes)->visible($gaji)->schema([
                     Section::make()->columns(3)->description('Hanya terlihat oleh Owner dan Superadmin.')->schema([
-                        TextInput::make('bank_name')->label('Bank')->maxLength(50)->placeholder('BCA / BRI / Mandiri'),
+                        ...\App\Support\Bank::isian('bank_name'),
                         TextInput::make('bank_account')->label('Nomor rekening')->maxLength(30)->helperText('Disimpan terenkripsi.'),
                         TextInput::make('bank_holder')->label('Atas nama')->maxLength(120),
                         Rupiah::make('base_salary')->label('Gaji pokok / bulan')->prefix('Rp')->minValue(0),

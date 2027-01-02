@@ -56,7 +56,7 @@ class SupplierResource extends Resource
                 TextInput::make('name')->label('Nama usaha / pemasok')->required()->maxLength(255)->columnSpan(2),
                 Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
                 TextInput::make('contact_person')->label('Nama kontak')->maxLength(255),
-                TextInput::make('phone')->label('WhatsApp / telepon')->tel()->maxLength(30)->placeholder('0812…'),
+                \App\Filament\Forms\Components\Telepon::make('phone')->label('WhatsApp / telepon')->placeholder('0812…'),
                 TextInput::make('email')->label('Email')->email()->maxLength(255),
                 TextInput::make('address')->label('Alamat')->maxLength(255)->columnSpan(2),
                 TextInput::make('city')->label('Kota')->maxLength(80),

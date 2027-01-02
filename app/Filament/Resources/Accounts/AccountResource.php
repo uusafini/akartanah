@@ -63,7 +63,7 @@ class AccountResource extends Resource
             Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
             Toggle::make('is_cash')->label('Kas / rekening bank')->inline(false)->live()->visible(fn (Get $get) => $get('type') === 'Aset')->disabled(fn (?Account $record) => (bool) $record?->key)
                 ->helperText('Muncul sebagai pilihan "masuk ke / dibayar dari".'),
-            TextInput::make('bank_name')->label('Nama bank')->maxLength(60)->visible(fn (Get $get) => (bool) $get('is_cash')),
+            ...\App\Support\Bank::isian('bank_name', 'Nama bank', false, fn (Get $get) => (bool) $get('is_cash')),
             TextInput::make('bank_number')->label('Nomor rekening')->maxLength(40)->visible(fn (Get $get) => (bool) $get('is_cash')),
             Toggle::make('for_in')->label('Kategori uang masuk')->inline(false)->visible(fn (Get $get) => ! $get('is_cash')),
             Toggle::make('for_out')->label('Kategori uang keluar')->inline(false)->visible(fn (Get $get) => ! $get('is_cash')),

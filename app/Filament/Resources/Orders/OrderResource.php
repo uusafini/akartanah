@@ -94,7 +94,7 @@ class OrderResource extends Resource
                 TextInput::make('number')->label('Nomor')->required()->unique(ignoreRecord: true)
                     ->default(fn () => 'AT-'.now()->format('ymd').'-'.Str::upper(Str::random(4))),
                 Select::make('customer_id')->label('Pelanggan')->relationship('customer', 'name')->searchable()->preload()
-                    ->createOptionForm([TextInput::make('name')->label('Nama')->required(), TextInput::make('phone')->label('No. WA')->required()]),
+                    ->createOptionForm([TextInput::make('name')->label('Nama')->required(), \App\Filament\Forms\Components\Telepon::make('phone')->label('No. WA')->required()]),
                 Select::make('channel')->label('Kanal')->options(Order::KANAL)->default('web')->required(),
                 Select::make('warehouse_id')->label('Dikirim dari gudang')->relationship('warehouse', 'name', fn ($query) => $query->where('is_active', true))
                     ->default(fn () => \App\Models\Warehouse::query()->where('is_active', true)->value('id'))
@@ -128,7 +128,7 @@ class OrderResource extends Resource
                     ->helperText(fn ($record) => $record?->weight_gram ? 'Berat dihitung '.number_format($record->weight_gram, 0, ',', '.').' g'.($record->shipping_etd ? ' · estimasi '.$record->shipping_etd.' hari' : '') : null)
                     ->visible(fn ($record) => filled($record?->destination_label)),
                 TextInput::make('recipient_name')->label('Nama penerima'),
-                TextInput::make('recipient_phone')->label('WhatsApp penerima')->helperText('Format 62…'),
+                \App\Filament\Forms\Components\Telepon::make('recipient_phone')->label('WhatsApp penerima')->helperText('Format 62…'),
                 TextInput::make('city')->label('Kota/kabupaten'),
                 Textarea::make('shipping_address')->label('Alamat kirim')->rows(2)->columnSpanFull(),
                 TextInput::make('postal_code')->label('Kode pos'),

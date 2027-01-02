@@ -160,7 +160,7 @@ class PurchaseResource extends Resource
                                 ->relationship('supplier', 'name', fn ($query) => $query->where('is_active', true))
                                 ->createOptionModalHeading('Pemasok baru')->createOptionForm([
                                     TextInput::make('name')->label('Nama pemasok')->required(),
-                                    TextInput::make('phone')->label('WhatsApp / telepon'),
+                                    \App\Filament\Forms\Components\Telepon::make('phone')->label('WhatsApp / telepon'),
                                     TextInput::make('city')->label('Kota'),
                                     TextInput::make('payment_terms_days')->label('Termin bayar (hari)')->numeric()->default(0),
                                 ])

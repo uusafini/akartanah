@@ -73,7 +73,7 @@ class PersonaResource extends Resource
                 TextInput::make('role')->label('Jabatan / bidang')->required(),
                 TextInput::make('nickname')->label('Nama panggilan di chat'),
                 TextInput::make('code')->label('Kode')->required()->unique(ignoreRecord: true),
-                TextInput::make('whatsapp')->label('Nomor WhatsApp tujuan')->tel()->required()->placeholder('62812…'),
+                \App\Filament\Forms\Components\Telepon::make('whatsapp')->label('Nomor WhatsApp tujuan')->required()->placeholder('62812…'),
                 TextInput::make('intro')->label('Perkenalan')->placeholder('dari tim agronomi AkarTanah'),
                 Textarea::make('focus')->label('Fokus topik')->rows(3)->columnSpanFull(),
                 Toggle::make('is_active')->label('Aktif, tampil di daftar chat pelanggan')->default(true),

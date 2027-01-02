@@ -77,7 +77,7 @@ class CustomerResource extends Resource
         return $schema->columns(static::$kolomForm)->components([
             Section::make('Pelanggan')->columns(2)->schema([
                 TextInput::make('name')->label('Nama')->required(),
-                TextInput::make('phone')->label('No. WhatsApp')->tel()->required()->unique(ignoreRecord: true)->helperText('Kunci unik pelanggan, format 62812…'),
+                \App\Filament\Forms\Components\Telepon::make('phone')->label('No. WhatsApp')->required()->unique(ignoreRecord: true)->helperText('Kunci unik pelanggan, format 62812…'),
                 TextInput::make('email')->label('Email')->email(),
                 TextInput::make('city')->label('Kota'),
                 Select::make('type')->label('Jenis')->options(['Pelanggan' => 'Pelanggan', 'Reseller' => 'Reseller', 'Mitra' => 'Mitra'])->default('Pelanggan'),

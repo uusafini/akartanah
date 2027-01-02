@@ -64,7 +64,7 @@ class BranchResource extends Resource
                 Select::make('type')->label('Jenis')->options(['Pusat' => 'Kantor Pusat', 'Cabang' => 'Cabang'])->default('Cabang')->required()->native(false),
                 CheckboxList::make('functions')->label('Fungsi')->options(Branch::FUNGSI)->columns(3)->columnSpan(2),
                 Textarea::make('address')->label('Alamat')->rows(2)->columnSpan(2),
-                TextInput::make('phone')->label('Telepon / WA')->tel()->maxLength(30),
+                \App\Filament\Forms\Components\Telepon::make('phone')->label('Telepon / WA'),
                 Select::make('head_employee_id')->label('Kepala cabang')->searchable()
                     ->options(fn () => Employee::query()->where('status', 'Aktif')->orderBy('name')->pluck('name', 'id')->all())
                     ->placeholder('Belum ditunjuk (dipegang Direktur)'),
