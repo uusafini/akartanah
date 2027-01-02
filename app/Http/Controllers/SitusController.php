@@ -53,7 +53,7 @@ class SitusController extends Controller
         $cari = trim($request->string('q')->toString());
         $urut = $request->string('urut', 'rekomendasi')->toString();
 
-        $dasar = fn () => Product::query()->whereIn('status', ['Aktif', 'Uji pasar']);
+        $dasar = fn () => Product::query()->tayang();
 
         $query = $dasar()->with(['category:id,name,menu', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('sort')])
             ->withMin(['variants' => fn ($q) => $q->where('is_active', true)], 'price')
@@ -95,13 +95,13 @@ class SitusController extends Controller
 
     public function produk(string $slug)
     {
-        $produk = Product::query()->where('slug', $slug)->whereIn('status', ['Aktif', 'Uji pasar'])
+        $produk = Product::query()->where('slug', $slug)->tayang()
             ->with(['category:id,name,slug,menu', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('sort')])
             ->firstOrFail();
 
         $batch = Batch::query()->where('product_id', $produk->id)->where('status', 'Lolos')->latest('id')->first();
 
-        $terkait = Product::query()->whereIn('status', ['Aktif', 'Uji pasar'])->where('id', '!=', $produk->id)
+        $terkait = Product::query()->tayang()->where('id', '!=', $produk->id)
             ->where('category_id', $produk->category_id)
             ->withMin(['variants' => fn ($q) => $q->where('is_active', true)], 'price')
             ->withCount(['variants' => fn ($q) => $q->where('is_active', true)])
@@ -134,7 +134,7 @@ class SitusController extends Controller
 
         $produk = collect();
         if ($artikel->related_products) {
-            $produk = Product::query()->whereIn('code', $artikel->related_products)->whereIn('status', ['Aktif', 'Uji pasar'])
+            $produk = Product::query()->whereIn('code', $artikel->related_products)->tayang()
                 ->withMin(['variants' => fn ($q) => $q->where('is_active', true)], 'price')->get();
         }
 
@@ -198,7 +198,7 @@ class SitusController extends Controller
         $produk = collect();
         $artikel = collect();
         if (mb_strlen($q) >= 2) {
-            $produk = Product::query()->whereIn('status', ['Aktif', 'Uji pasar'])
+            $produk = Product::query()->tayang()
                 ->where(fn ($w) => $w->where('name', 'like', "%$q%")->orWhere('short_description', 'like', "%$q%"))
                 ->withMin(['variants' => fn ($v) => $v->where('is_active', true)], 'price')->limit(8)->get();
             $artikel = $this->artikelTerbit()->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('excerpt', 'like', "%$q%"))->limit(6)->get();
@@ -231,7 +231,7 @@ class SitusController extends Controller
                 ['loc' => route('layanan'), 'prio' => '0.6'],
                 ['loc' => route('profil'), 'prio' => '0.5'],
             ]);
-            Product::query()->whereIn('status', ['Aktif', 'Uji pasar'])->get(['slug', 'updated_at'])
+            Product::query()->tayang()->get(['slug', 'updated_at'])
                 ->each(fn ($p) => $url->push(['loc' => route('produk', $p->slug), 'mod' => $p->updated_at, 'prio' => '0.8']));
             $this->artikelTerbit()->get(['slug', 'updated_at'])
                 ->each(fn ($a) => $url->push(['loc' => route('panduan.show', $a->slug), 'mod' => $a->updated_at, 'prio' => '0.7']));
@@ -280,7 +280,7 @@ class SitusController extends Controller
     {
         $cfg = (array) \App\Models\Setting::ambil('terlaris', []);
         $daftar = collect($cfg['daftar'] ?? [])->filter(fn ($b) => ! empty($b['product_id']))->values();
-        $dasar = fn () => Product::query()->whereIn('status', ['Aktif', 'Uji pasar'])
+        $dasar = fn () => Product::query()->tayang()
             ->with(['variants' => fn ($q) => $q->where('is_active', true)->orderBy('sort')]);
 
         if ($daftar->isEmpty()) {
@@ -316,7 +316,7 @@ class SitusController extends Controller
     private function hitungKoleksi(): array
     {
         $hitung = [];
-        Product::query()->whereIn('status', ['Aktif', 'Uji pasar'])->pluck('collections')
+        Product::query()->tayang()->pluck('collections')
             ->each(function ($k) use (&$hitung) {
                 foreach ((array) $k as $x) {
                     $hitung[$x] = ($hitung[$x] ?? 0) + 1;

@@ -108,16 +108,28 @@ class ProductResource extends Resource
                     ]),
                 ]),
                 \Filament\Schemas\Components\Tabs\Tab::make('Varian & harga')->icon('heroicon-o-swatch')->schema([
-                    Section::make('Varian dan harga')->description('Harga ditulis sebagai angka rupiah tanpa titik, mis. 39000.')->schema([
+                    Section::make('Varian dan harga')->description(fn () => \App\Support\Harga::bolehUbah()
+                        ? 'Harga ditulis sebagai angka rupiah tanpa titik, mis. 39000.'
+                        : 'Harga jual hanya bisa diubah Owner atau Superadmin. Varian baru akan disimpan nonaktif sampai Owner mengisi harganya.')->schema([
                         Repeater::make('variants')->label('Varian')->addActionLabel('Tambah varian')->relationship()->orderColumn('sort')->schema([
                             TextInput::make('name')->label('Nama varian')->required(),
                             TextInput::make('sku')->label('SKU')->required()->distinct(),
-                            TextInput::make('price')->label('Harga (Rp)')->numeric()->minValue(0)->required(),
+                            TextInput::make('price')->label('Harga (Rp)')->numeric()->minValue(0)
+                                ->required(fn () => \App\Support\Harga::bolehUbah())->disabled(fn () => ! \App\Support\Harga::bolehUbah())
+                                ->placeholder(fn () => \App\Support\Harga::bolehUbah() ? null : 'Diisi Owner')
+                                ->helperText(fn (\Filament\Schemas\Components\Utilities\Get $get) => match (true) {
+                                    (bool) $get('price_pending') => 'Menunggu harga Owner.',
+                                    ! \App\Support\Harga::bolehUbah() => 'Diatur Owner.',
+                                    default => null,
+                                }),
+                            \Filament\Forms\Components\Hidden::make('price_pending')->dehydrated(false),
                             TextInput::make('compare_price')->label('Harga coret (Rp)')->numeric()->minValue(0)
+                                ->disabled(fn () => ! \App\Support\Harga::bolehUbah())
                                 ->helperText('Hanya bila harga ini benar pernah berlaku.')
                                 ->rule(fn ($get) => fn ($attr, $value, $fail) => $value && $value <= (int) $get('price') ? $fail('Harga coret harus lebih tinggi dari harga jual.') : null),
                             TextInput::make('weight_gram')->label('Berat (gram)')->numeric()->minValue(0),
-                            Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
+                            Toggle::make('is_active')->label('Aktif')->default(true)->inline(false)
+                                ->disabled(fn (\Filament\Schemas\Components\Utilities\Get $get) => (bool) $get('price_pending') && ! \App\Support\Harga::bolehUbah()),
                             Select::make('item_id')->label('Barang (stok)')->columnSpan(4)->searchable()->live()
                                 ->relationship('item', 'name', fn ($query) => $query->whereIn('type', ['Produk']))
                                 ->getOptionLabelFromRecordUsing(fn (\App\Models\Item $r) => $r->code.' · '.$r->name)
@@ -156,6 +168,25 @@ class ProductResource extends Resource
                 \Filament\Schemas\Components\View::make('filament.pratinjau.produk'),
             ]),
         ]);
+    }
+
+    public static function ingatkanHarga(Product $record): void
+    {
+        $record->load(['variants.item']);
+        $menunggu = $record->variants->where('price_pending', true)->count();
+        if ($menunggu && ! \App\Support\Harga::bolehUbah()) {
+            \Filament\Notifications\Notification::make()->info()->title("$menunggu varian menunggu harga")
+                ->body('Varian disimpan nonaktif. Owner akan mengisi harganya di Katalog › Harga jual, lalu varian otomatis tayang.')
+                ->persistent()->send();
+        }
+        if (! \App\Support\Harga::bolehUbah() || ! \App\Support\Stok::bolehLihatHarga()) {
+            return;
+        }
+        $pesan = $record->variants->where('price_pending', false)->map(fn ($v) => \App\Support\Harga::peringatan($v))->filter()->values();
+        if ($pesan->isNotEmpty()) {
+            \Filament\Notifications\Notification::make()->warning()->title('Periksa harga')
+                ->body($pesan->map(fn ($t) => e($t))->implode('<br>'))->persistent()->send();
+        }
     }
 
     /** Unit siap jual (jumlah semua varian aktif); null bila stok belum dihubungkan atau tidak dilacak. */

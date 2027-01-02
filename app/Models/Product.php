@@ -32,4 +32,11 @@ class Product extends Model
     public function batches(): HasMany { return $this->hasMany(Batch::class); }
 
     public function hargaTerendah(): ?int { return $this->variants->min('price'); }
+
+    /** Produk yang tampil di website: status Aktif/Uji pasar dan punya minimal satu varian aktif berharga. */
+    public function scopeTayang($query)
+    {
+        return $query->whereIn('status', ['Aktif', 'Uji pasar'])
+            ->whereHas('variants', fn ($v) => $v->where('is_active', true)->where('price', '>', 0));
+    }
 }

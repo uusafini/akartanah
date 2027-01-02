@@ -38,7 +38,7 @@ class Keranjang
                 'coret' => $v->compare_price ? (int) $v->compare_price : null,
                 'gambar' => Situs::gambar($v->image ?: $v->product?->image),
                 'url' => $v->product ? route('produk', $v->product->slug) : null,
-                'tersedia' => $v->is_active && in_array($v->product?->status, ['Aktif', 'Uji pasar'], true) && Ketersediaan::bolehBeli($v),
+                'tersedia' => $v->is_active && (int) $v->price > 0 && in_array($v->product?->status, ['Aktif', 'Uji pasar'], true) && Ketersediaan::bolehBeli($v),
                 'stok' => Ketersediaan::status($v),
             ])->keyBy('id');
     }
@@ -129,7 +129,7 @@ class Keranjang
         $item = [];
         foreach ($jumlah as $id => $q) {
             $v = $varian->get($id);
-            if (! $v || ! $v->is_active || ! in_array($v->product?->status, ['Aktif', 'Uji pasar'], true)) {
+            if (! $v || ! $v->is_active || (int) $v->price <= 0 || ! in_array($v->product?->status, ['Aktif', 'Uji pasar'], true)) {
                 return [null, 'Ada produk di keranjang yang sudah tidak tersedia. Muat ulang halaman keranjang lalu coba lagi.'];
             }
             $q = min($q, self::MAKS_JUMLAH);

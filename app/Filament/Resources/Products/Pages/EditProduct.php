@@ -20,4 +20,15 @@ class EditProduct extends EditRecord
             RestoreAction::make(),
         ];
     }
+
+    /** Setelah simpan: ingatkan bila ada harga di bawah HPP/target margin, atau varian yang menunggu harga Owner. */
+    protected function afterSave(): void
+    {
+        \App\Filament\Resources\Products\ProductResource::ingatkanHarga($this->record);
+    }
+
+    protected function afterCreate(): void
+    {
+        \App\Filament\Resources\Products\ProductResource::ingatkanHarga($this->record);
+    }
 }

@@ -19,6 +19,57 @@ class Harga
         ['nama' => 'Tokopedia / TikTok Shop', 'jenis' => 'marketplace', 'potongan' => 12, 'biaya' => 0, 'margin' => 40],
     ];
 
+    /** Hanya Owner dan Superadmin yang boleh mengubah harga jual (izin produk.harga). */
+    public static function bolehUbah(): bool
+    {
+        return (bool) auth()->user()?->can('produk.harga');
+    }
+
+    /** Saluran utama (website / WhatsApp) sebagai acuan target margin. */
+    public static function saluranUtama(): array
+    {
+        $s = self::saluran();
+
+        return collect($s)->firstWhere('jenis', 'langsung') ?? $s[0];
+    }
+
+    /**
+     * Periksa harga satu varian terhadap HPP dan target margin website.
+     * @return array{hpp:?float,margin:?float,target:float,saran:?int,status:string}
+     *   status: 'kosong' (belum ada harga), 'rugi' (di bawah HPP), 'tipis' (di bawah target), 'aman', 'tanpa-hpp'
+     */
+    public static function cek(\App\Models\ProductVariant $v): array
+    {
+        $utama = self::saluranUtama();
+        $hpp = self::hppBarang($v->item);
+        $harga = (float) $v->price;
+        $margin = $hpp ? self::margin($harga, $hpp, $utama) : null;
+        $saran = $hpp ? (collect(self::saran($hpp))->firstWhere('jenis', 'langsung')['harga'] ?? null) : null;
+        $status = match (true) {
+            $harga <= 0 => 'kosong',
+            ! $hpp => 'tanpa-hpp',
+            $harga < $hpp => 'rugi',
+            $margin !== null && $margin < $utama['margin'] => 'tipis',
+            default => 'aman',
+        };
+
+        return ['hpp' => $hpp, 'margin' => $margin, 'target' => (float) $utama['margin'], 'saran' => $saran, 'status' => $status];
+    }
+
+    /** Kalimat peringatan untuk varian yang harganya di bawah HPP atau di bawah target margin; null bila aman. */
+    public static function peringatan(\App\Models\ProductVariant $v): ?string
+    {
+        $c = self::cek($v);
+        $nama = trim(($v->product?->name ?? '').' – '.$v->name, ' –');
+        $rp = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+
+        return match ($c['status']) {
+            'rugi' => "$nama: harga {$rp($v->price)} di bawah HPP {$rp($c['hpp'])} (rugi per unit).",
+            'tipis' => "$nama: margin {$c['margin']}% di bawah target {$c['target']}%".($c['saran'] ? " (saran {$rp($c['saran'])})" : '').'.',
+            default => null,
+        };
+    }
+
     /** @return list<array{nama:string,jenis:string,potongan:float,biaya:int,margin:float}> */
     public static function saluran(): array
     {

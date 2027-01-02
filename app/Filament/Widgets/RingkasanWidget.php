@@ -65,12 +65,14 @@ class RingkasanWidget extends Widget
             ->whereNotNull('due_on')->whereDate('due_on', '<=', today()->addDays(7))->count() : 0;
         $belumDiterima = $user->can('stok.lihat') || $user->can('pembelian.lihat') ? \App\Models\Purchase::query()->where('is_cancelled', false)->where('receive_status', '!=', 'Diterima')->count() : 0;
 
+        $menungguHarga = \App\Support\Harga::bolehUbah() ? \App\Models\ProductVariant::query()->where('price_pending', true)->whereHas('product')->count() : 0;
         $batchUji = \App\Models\Batch::query()->where('status', 'Menunggu uji')->count();
         $loginGagal = $user->can('log.lihat') ? \App\Models\ActivityLog::query()->where('event', 'login_gagal')->where('created_at', '>=', now()->subDay())->count() : 0;
         $jadwalBibit = $user->can('pembibitan.lihat') ? collect(\App\Models\NurseryBatch::jadwalJatuhTempo()) : collect();
         $bibitTelat = $jadwalBibit->where('terlambat', true)->count();
 
         $perhatian = array_values(array_filter([
+            $menungguHarga ? ['teks' => "$menungguHarga varian produk baru menunggu harga jual", 'url' => \App\Filament\Resources\HargaJual\HargaJualResource::getUrl('index', ['tab' => 'menunggu'])] : null,
             $hutangTempo ? ['teks' => "$hutangTempo nota pembelian jatuh tempo dalam 7 hari", 'url' => \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'hutang'])] : null,
             $belumDiterima ? ['teks' => "$belumDiterima nota pembelian barangnya belum diterima lengkap", 'url' => \App\Filament\Resources\Purchases\PurchaseResource::canViewAny() ? \App\Filament\Resources\Purchases\PurchaseResource::getUrl('index', ['tab' => 'terima']) : null] : null,
             $konfirmasi ? ['teks' => "$konfirmasi pesanan baru dari situs menunggu konfirmasi ongkir", 'url' => $user->can('pesanan.lihat') ? OrderResource::getUrl('index', ['tableFilters' => ['status' => ['value' => 'Menunggu konfirmasi']]]) : null] : null,
