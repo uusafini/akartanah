@@ -1033,3 +1033,43 @@ a.atb-tombol { text-decoration: none; }
   .fi-page-sub-navigation-tabs::-webkit-scrollbar { display: none; }
   .fi-page-sub-navigation-tabs .fi-tabs-item { flex-shrink: 0; white-space: nowrap; }
 }
+
+/* ---------- Tab & sub-menu: tab aktif harus jelas terlihat (kontras tinggi, terang & gelap) ---------- */
+.fi-tabs { padding: 5px; gap: 4px; border: 1px solid var(--at-garis); }
+.fi-tabs-item {
+    border-radius: 10px; color: var(--at-redup); font-weight: 500;
+    transition: background-color .15s ease, color .15s ease;
+}
+.fi-tabs-item .fi-tabs-item-label { color: inherit !important; }
+.fi-tabs-item > .fi-icon { color: inherit !important; opacity: .85; }
+.fi-tabs-item:not(.fi-active):hover { background: color-mix(in srgb, var(--at-hijau) 8%, transparent); color: var(--at-teks); }
+.fi-tabs-item.fi-active,
+.fi-tabs-item.fi-active:hover {
+    background: var(--at-hijau) !important; color: #fff !important; font-weight: 700;
+    box-shadow: 0 1px 2px rgba(30, 61, 34, .18), 0 4px 10px rgba(30, 61, 34, .18);
+}
+.fi-tabs-item.fi-active > .fi-icon { opacity: 1; }
+.fi-tabs-item.fi-active .fi-badge { background: #fff !important; color: var(--at-hijau-tua) !important; --tw-ring-color: transparent; }
+.fi-tabs-item:focus-visible { outline: 2px solid var(--at-daun); outline-offset: 2px; }
+.dark .fi-tabs-item:not(.fi-active):hover { background: rgba(255, 255, 255, .06); }
+.dark .fi-tabs-item.fi-active,
+.dark .fi-tabs-item.fi-active:hover { background: var(--at-lime) !important; color: #10190F !important; box-shadow: none; }
+.dark .fi-tabs-item.fi-active .fi-badge { background: #10190F !important; color: var(--at-lime) !important; }
+.dark .fi-tabs-item:focus-visible { outline-color: var(--at-lime); }
+
+/* Tab buatan sendiri (laporan keuangan, dll.) mengikuti gaya yang sama */
+.atk-tab button:not(.aktif):hover { background: color-mix(in srgb, var(--at-hijau) 8%, var(--at-kartu)); }
+.atk-tab button:focus-visible { outline: 2px solid var(--at-daun); outline-offset: 2px; }
+.dark .atk-tab button.aktif { background: var(--at-lime); border-color: var(--at-lime); color: #10190F; }
+
+/* Menu sidebar: item aktif lebih tegas (latar lebih pekat + garis tepi kiri berwarna grup) */
+.fi-sidebar-group-items .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-group[data-group-label=""] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: color-mix(in srgb, var(--at-grup, var(--at-hijau)) 16%, transparent);
+    box-shadow: inset 3px 0 0 var(--at-grup, var(--at-hijau));
+}
+.dark .fi-sidebar-group-items .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.dark .fi-sidebar-group[data-group-label=""] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: color-mix(in srgb, var(--at-grup, var(--at-lime)) 24%, transparent);
+}
+.fi-sidebar-item-btn:focus-visible, .fi-sidebar-group-btn:focus-visible { outline: 2px solid var(--at-daun); outline-offset: 1px; }
